@@ -5,7 +5,7 @@ slug: pin-tumbler-explorer
 title: "Pin Tumbler Explorer"
 subtitle_ja: "鍵とピンの動きでわかる錠前の仕組み"
 subtitle_en: "Explore how keys, pins and a lock work together"
-description_ja: "鍵を挿入し、鍵山に沿うピンの動きと内筒が回る条件を学びます。3本の鍵の比較、鍵とピックのドラッグ、テンションと穴のずれの模式図、9枚の座学カードと5問の確認問題を備えています。"
+description_ja: "ピンタンブラー錠に鍵を挿入し、鍵山に沿うピンの動きと内筒が回る条件を学びます。3本の鍵の比較、鍵とピックのドラッグ、テンションと穴のずれの模式図、9枚の座学カードと5問の確認問題を備えています。"
 description_en: "Insert a key to follow the pins and learn when the plug can turn. Compare three keys, drag a key or pick, explore a simplified tension and hole-offset model, and study nine illustrated cards with five questions."
 category_ja:
   - 物理的セキュリティ
