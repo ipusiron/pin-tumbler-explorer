@@ -51,7 +51,7 @@
   function shell() {
     document.documentElement.lang = state.lang;
     document.title = 'Pin Tumbler Explorer — ' + U('鍵とピンの動きでわかる錠前の仕組み', 'Explore how keys, pins and a lock work together');
-    document.querySelector('meta[name="description"]').content = U('鍵を入れて回す動きと、ピックでピンを押し上げる動きを自分で操作して、ピンタンブラー錠が開くしくみを図で学べます。', 'Move the key and the pick yourself, and see in diagrams why a pin tumbler lock opens.');
+    document.querySelector('meta[name="description"]').content = U('合う鍵を入れると、なぜピンタンブラー錠は開くのでしょうか。図の中の鍵とピックを自分で動かし、ピンの動きを見て確かめる教材です。', 'Why does a pin tumbler lock open with the right key? Move the key and the pick in the diagrams yourself and watch the pins to find out.');
     document.documentElement.dataset.theme = state.theme;
     $('app').innerHTML = `
       <header><div class="header-inner"><div class="header-copy"><h1>Pin Tumbler Explorer</h1><p class="subtitle">${U('鍵とピンの動きで<wbr>わかる錠前の仕組み', 'Explore how keys, pins and a lock work together')}</p></div><div class="header-actions">${button('language', state.lang === 'ja' ? 'EN' : 'JA', state.lang === 'ja' ? 'EN' : 'JA')}${button('theme', state.theme === 'dark' ? '☀' : '☾', state.theme === 'dark' ? '☀' : '☾', 'icon-button')}${button('help-open', '?', '?', 'icon-button')}</div></div></header>
