@@ -43,10 +43,44 @@ test('all learning and quiz destinations exist in both rendered language edition
   for (const lang of ['ja', 'en']) {
     const html = context.PinContent.learning(lang);
     const cards = [...html.matchAll(/id="(theory-\d+)"/g)].map(m => m[1]);
-    assert.equal(cards.length, 9);
-    assert.equal((html.match(/class="quiz-feedback"/g) || []).length, 5);
-    for (const [, id] of html.matchAll(/href="#(theory-\d+)"/g)) assert.ok(cards.includes(id), id);
+    assert.deepEqual(cards, ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'].map(number => 'theory-' + number));
+    // Two groups: six cards on how the lock opens, four on the words for a key.
+    const groups = html.split('<section class="theory-group"').slice(1).map(part => (part.match(/<article /g) || []).length);
+    assert.deepEqual(groups, [6, 4]);
+    assert.equal((html.match(/<fieldset class="quiz-item"/g) || []).length, 5);
+    assert.equal((html.match(/class="quiz-option"/g) || []).length, 15);
+    assert.equal((html.match(/class="quiz-feedback sr-only"/g) || []).length, 5);
+    const links = [...html.matchAll(/href="#(theory-\d+)"/g)].map(m => m[1]);
+    assert.ok(links.length >= 6);
+    for (const id of links) assert.ok(cards.includes(id), id);
+    for (const [, id] of html.matchAll(/href="#([a-z][^"]*)"/g)) assert.ok(html.includes('id="' + id + '"'), id);
+    // Each question sends a wrong answer to the card that explains it.
+    const answers = context.PinContent.quiz(lang);
+    assert.equal(answers.length, 5);
+    answers.forEach((answer, i) => {
+      assert.ok([0, 1, 2].includes(answer.correct));
+      assert.ok(html.includes('id="quiz-review-' + i + '" href="#theory-' + answer.card + '"'), 'question ' + (i + 1));
+    });
+    assert.equal(answers.map(answer => answer.card).join(' '), '03 04 07 06 05');
   }
+});
+
+test('the four cards on the words for a key keep their text', () => {
+  const context = {};
+  vm.runInNewContext(read('content.js'), context);
+  const html = context.PinContent.learning('ja');
+  for (const sentence of [
+    'この教材では、下ピンが当たる各刻みを「鍵山（かぎやま）」と呼びます。',
+    '鍵山の高さは、背中（この図の下端）から、下ピンが接する刻みの底までの垂直距離です。',
+    'この教材の「削る深さ」は、削る前の上端から刻みの底までの垂直距離です。',
+    'ピッチは、隣り合うピンの接触位置の中心どうしを結ぶ横の間隔です。'
+  ]) assert.ok(html.includes(sentence), sentence);
+});
+
+test('help has four sections in both languages', () => {
+  const context = {};
+  vm.runInNewContext(read('content.js'), context);
+  for (const lang of ['ja', 'en']) assert.equal((context.PinContent.help(lang).match(/<h3>/g) || []).length, 4);
 });
 
 test('the standalone page has local assets and a restrictive CSP without inline executable content', () => {

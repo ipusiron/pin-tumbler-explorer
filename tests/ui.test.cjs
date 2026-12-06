@@ -37,7 +37,7 @@ function boot(lang) {
       contains() { return false; },
       get innerHTML() { return id === 'app' ? markup : ''; },
       set innerHTML(value) { if (id === 'app') markup = String(value); },
-      textContent: '', dataset: {}
+      textContent: '', dataset: {}, hidden: false, disabled: false
     };
     return standIn(own);
   };
@@ -76,7 +76,7 @@ for (const lang of ['ja', 'en']) {
     const page = boot(lang);
     // Visit each tab and press the main controls so the handlers run too.
     for (const tab of ['tool', 'compare', 'learn', 'key']) page.listeners.get('tab-' + tab + ':click')();
-    for (const id of ['key-A', 'key-action', 'key-action', 'turn-action', 'reset', 'tool-turn', 'tool-release', 'tool-reset', 'tool-view-toggle', 'cut-lower', 'cut-correct', 'transfer', 'help-open', 'theme']) {
+    for (const id of ['key-A', 'key-action', 'key-action', 'turn-action', 'reset', 'tool-turn', 'tool-release', 'tool-reset', 'tool-view-toggle', 'compare-pin-3', 'cut-lower', 'cut-higher', 'cut-correct', 'transfer', 'quiz-opt-0-1', 'quiz-opt-0-0', 'quiz-reset', 'help-open', 'theme']) {
       const handler = page.listeners.get(id + ':click');
       assert.equal(typeof handler, 'function', id + ' has no click handler');
       handler({ target: { closest() { return null; } } });
@@ -149,4 +149,73 @@ test('the pick tab button does nothing while driver pins still block the plug', 
   page.listeners.get('tool-tension:change')({ target: { checked: true } });
   assert.equal(panel.dataset.tension, true);
   assert.equal(panel.dataset.binding, 3);
+});
+
+test('the comparison tab changes one cut at a time and says when a change is put back', () => {
+  const page = boot('ja');
+  const click = id => page.listeners.get(id + ':click')({ target: { closest() { return null; } } });
+  const panel = page.elements.get('panel-compare');
+  const text = id => page.elements.get(id).textContent;
+  click('tab-compare');
+  assert.equal(panel.dataset.changed, false);
+  assert.equal(text('compare-title'), 'そろったピン：5/5本');
+  click('cut-lower');
+  assert.deepEqual([panel.dataset.pin, panel.dataset.value, panel.dataset.changed], [3, 1, true]);
+  assert.equal(text('compare-title'), '変えた鍵でそろったピン：4/5本');
+  assert.match(text('compare-aha-text'), /1＋下ピンの長さ8＝9。10に1足りません。/);
+  // Choosing another number puts cut 3 back and tells the user.
+  click('compare-pin-3');
+  assert.deepEqual([panel.dataset.pin, panel.dataset.value, panel.dataset.changed], [4, 4, false]);
+  assert.match(text('compare-body'), /^3番の鍵山は元に戻しました。変えられるのは1か所だけです。/);
+  click('cut-higher');
+  assert.match(text('compare-aha-text'), /5＋下ピンの長さ6＝11。10を1超えています。/);
+  assert.doesNotMatch(text('compare-body'), /元に戻しました/);
+  // The changed key arrives in the key tab marked as a key the user made.
+  click('transfer');
+  assert.equal(page.elements.get('key-custom').hidden, false);
+  assert.equal(text('key-custom-cuts'), '3・5・2・5・3');
+  assert.equal(page.elements.get('panel-key').hidden, false);
+  click('key-B');
+  assert.equal(page.elements.get('key-custom').hidden, true);
+});
+
+test('a wrong answer points to a card, can be tried again, and only first tries count', () => {
+  const page = boot('ja');
+  const click = id => page.listeners.get(id + ':click')({ target: { closest() { return null; } }, preventDefault() {} });
+  const item = q => page.elements.get('quiz-q-' + q).dataset.result;
+  assert.equal(item(0), 'none');
+  assert.equal(page.elements.get('quiz-score').textContent, '正解した問題：0/5問');
+  click('quiz-opt-0-1');
+  assert.equal(item(0), 'wrong');
+  assert.equal(page.elements.get('quiz-mark-0-1').textContent, '×');
+  assert.equal(page.elements.get('quiz-mark-0-0').textContent, '');
+  click('quiz-review-0');
+  assert.equal(page.elements.get('theory-back-03').hidden, false);
+  assert.equal(page.elements.get('theory-back-03').textContent, '問1に戻る');
+  assert.equal(page.elements.get('theory-back-04').hidden, true);
+  click('quiz-opt-0-0');
+  assert.equal(item(0), 'right');
+  assert.equal(page.elements.get('quiz-mark-0-0').textContent, '○');
+  // A solved question ignores further choices.
+  click('quiz-opt-0-2');
+  assert.equal(page.elements.get('quiz-mark-0-2').textContent, '');
+  for (const id of ['quiz-opt-1-1', 'quiz-opt-2-2', 'quiz-opt-3-1', 'quiz-opt-4-2']) click(id);
+  assert.equal(page.elements.get('quiz-score').textContent, '5問中4問 正解（1回目の答え）');
+  click('quiz-reset');
+  assert.equal(item(0), 'none');
+  assert.equal(page.elements.get('quiz-score').textContent, '正解した問題：0/5問');
+});
+
+test('the comparison tab and the cards on how the lock opens use the plain words', () => {
+  const page = boot('ja');
+  const markup = page.markup();
+  const compare = markup.slice(markup.indexOf('<section id="panel-compare"'), markup.indexOf('<section id="panel-learn"'));
+  const opening = markup.slice(markup.indexOf('id="theory-01"'), markup.indexOf('id="theory-07"'));
+  const quiz = markup.slice(markup.indexOf('id="quiz-title"'), markup.indexOf('id="sources-title"'));
+  const help = markup.slice(markup.indexOf('<dialog id="help"'));
+  for (const part of [compare, opening, quiz, help]) {
+    assert.ok(part.length > 200);
+    assert.doesNotMatch(part, /揃|一致|境界|持ち上げ|接触面|拘束|保持|抜去|回転を戻す|元の角度|側面図|断面|上面図|模式図|ばね|キーウェイ|参考表示|追従|解除|過剰|おすすめ/);
+  }
+  assert.equal((compare.match(/role="status"/g) || []).length, 1);
 });

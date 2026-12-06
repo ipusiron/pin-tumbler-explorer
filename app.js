@@ -12,14 +12,19 @@
     theme: read('theme', ['light', 'dark'], matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
     speed: read('speed', ['normal', 'slow'], 'normal'), tab: 'key',
     key: [...presets.B], preset: 'B', insertion: 0, angle: 0, selected: 2,
-    phase: 'insert', keyPhase: 'insert', playing: false, comparison: [...presets.A], compareSelected: 2,
+    phase: 'insert', keyPhase: 'insert', playing: false, comparison: [...presets.B], compareSelected: 2,
     toolInserted: 0, toolSelected: 2, toolLift: 0, toolPhase: 'toolInsert',
     toolMechanism: C.createToolState(), toolAngle: 0, toolView: 'side',
     // What the pick tab last saw: the order in which driver pins stayed up,
     // the pin that stayed up most recently, and a one-off note for the status.
     toolOrder: [], toolLastSet: null, toolNote: '',
     view: 'side', frontSeen: false, tried: { A: false, B: false, C: false },
-    open: { edit: false, slow: false, top: false, toolSlow: false }
+    open: { edit: false, slow: false, top: false, toolSlow: false },
+    // Comparison tab: the cut that was put back when another number was chosen.
+    compareNote: null,
+    // Questions: wrong choices so far, whether it is solved, and whether the
+    // first choice was right. quizBack is the question a card was opened from.
+    quiz: [0, 1, 2, 3, 4].map(() => ({ wrong: [], right: false, first: false })), quizBack: null
   };
   let raf = 0, last = null, toolDrag = null, keyDrag = null;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -32,7 +37,6 @@
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
   const on = (id, event, fn) => $(id).addEventListener(event, fn);
   const button = (id, ja, en, cls = '') => `<button type="button" id="${id}" class="${cls}">${U(ja, en)}</button>`;
-  const pinButtons = (prefix, chosen) => `<div class="pin-buttons" aria-label="${U('ピン番号', 'Pin number')}">${[0,1,2,3,4].map(i => `<button type="button" id="${prefix}-${i}" aria-pressed="${chosen === i}" aria-label="${U('ピン', 'Pin')} ${i + 1}">${i + 1}</button>`).join('')}</div>`;
   const svg = (id, cls = '') => `<svg id="${id}" class="${cls}" role="img"></svg>`;
   const setText = (id, value) => { const node = $(id); if (node.textContent !== value) node.textContent = value; };
   const pinNames = (indexes) => {
@@ -46,7 +50,7 @@
   function shell() {
     document.documentElement.lang = state.lang;
     document.title = 'Pin Tumbler Explorer — ' + U('鍵とピンの動きでわかる錠前の仕組み', 'Explore how keys, pins and a lock work together');
-    document.querySelector('meta[name="description"]').content = U('鍵の挿入・回転とピックの動きを操作し、ピンタンブラー錠のシアライン、鍵山、テンションの関係を断面図で学べます。', 'Explore key insertion, plug rotation, and pick movement to understand the shear line, key cuts, and tension in a pin tumbler lock.');
+    document.querySelector('meta[name="description"]').content = U('鍵を入れて回す動きと、ピックでピンを押し上げる動きを自分で操作して、ピンタンブラー錠が開くしくみを図で学べます。', 'Move the key and the pick yourself, and see in diagrams why a pin tumbler lock opens.');
     document.documentElement.dataset.theme = state.theme;
     $('app').innerHTML = `
       <header><div class="header-inner"><div class="header-copy"><h1>Pin Tumbler Explorer</h1><p class="subtitle">${U('鍵とピンの動きで<wbr>わかる錠前の仕組み', 'Explore how keys, pins and a lock work together')}</p></div><div class="header-actions">${button('language', state.lang === 'ja' ? 'EN' : 'JA', state.lang === 'ja' ? 'EN' : 'JA')}${button('theme', state.theme === 'dark' ? '☀' : '☾', state.theme === 'dark' ? '☀' : '☾', 'icon-button')}${button('help-open', '?', '?', 'icon-button')}</div></div></header>
@@ -60,7 +64,7 @@
             <button type="button" id="view-toggle" class="view-toggle" role="switch" aria-checked="${state.view==='front'}" aria-label="${U('正面から見る', 'Front view')}"><span class="view-toggle-track"><span data-view="side">${U('横から', 'Side')}</span><span data-view="front">${U('正面から', 'Front')}</span></span></button>
             ${svg('side','stage-side')}${svg('front','stage-front')}
           </div>
-          <div id="key-status" class="status status-fixed" role="status"><strong id="alignment"></strong><p id="reason"></p><p id="aha" class="aha"><b class="aha-label">${U('なるほど', 'Aha')}</b><span id="aha-text"></span></p></div>
+          <div id="key-status" class="status status-fixed" role="status"><div class="status-head"><strong id="alignment"></strong><span id="key-custom" class="custom-key" hidden>${U('作った鍵','Your key')}<span id="key-custom-cuts" class="custom-key-cuts"></span></span></div><p id="reason"></p><p id="aha" class="aha"><b class="aha-label">${U('なるほど', 'Aha')}</b><span id="aha-text"></span></p></div>
           <div class="actions">${button('key-action','鍵を入れる','Insert key')}${button('turn-action','内筒を回す','Turn the plug')}</div>
           <p id="key-why" class="why"></p>
           <details id="key-slow"${state.open.slow?' open':''}><summary>${U('ゆっくり動かす', 'Move it slowly')}</summary><div class="fold">
@@ -108,8 +112,25 @@
           <p class="small tool-warning">${U('この模型では、穴のずれだけで挟まれる順番が決まります。力の強さや摩擦、開けにくくするための特別な形のピンは再現していません。', 'In this model, only the hole offsets decide the order in which pins get pinched. It does not reproduce how strong the force is, friction, or the specially shaped pins that make a lock harder to open.')}</p>
         </div>
       </section>
-      <section id="panel-compare" class="panel" role="tabpanel" aria-labelledby="tab-compare"><div class="card"><p class="guide">${U('鍵山を1か所だけ変えると、何が起こるでしょうか。合う鍵と並べて見比べます。', 'What happens if you change just one cut? Compare it side by side with the matching key.')}</p><h2>${U('1か所の違いを見比べる','Compare one changed cut')}</h2><p>${U('選んだ位置の接触面を高く・低くして、どちらのピンが回転を止めるか確認します。変更できる刻みは1か所です。','Raise or lower one cut to see which pin blocks rotation. Only one cut is changed at a time.')}</p>${pinButtons('compare-pin',state.compareSelected)}<div class="controls">${button('cut-lower','接触面を低くする','Lower the cut')}${button('cut-higher','接触面を高くする','Raise the cut')}${button('cut-correct','合う鍵に戻す','Restore matching key')}</div><p class="small" id="compare-shear-note">${U('シアラインは内筒と外筒の境界です。合う鍵では上下ピンの境目がこの線に揃い、違う鍵では境目がずれます。','The shear line is the boundary between the plug and housing. A matching key aligns the pin junction with this line; a wrong key leaves it above or below.')}</p><div class="compare-grid"><div><h3>${U('合う鍵','Matching key')}</h3><div class="front-wrap">${svg('compare-correct')}</div></div><div><h3>${U('変更した鍵','Edited key')}</h3><div class="front-wrap">${svg('compare-edited')}</div></div></div><p id="compare-status" class="status" role="status"></p>${button('transfer','この鍵を挿入する','Try inserting this key','primary')}<p class="small">${U('鍵挿入タブへ移り、鍵が外にある状態から始めます。','Opens Insert a key, with the key outside the lock.')}</p></div></section>
-      <section id="panel-learn" class="panel" role="tabpanel" aria-labelledby="tab-learn"><h2>${U('図で学ぶ錠前の仕組み','Learn the mechanism through diagrams')}</h2>${globalThis.PinContent.learning(state.lang)}</section>
+      <section id="panel-compare" class="panel" role="tabpanel" aria-labelledby="tab-compare">
+        <div class="card flow">
+          <p class="guide">${U('鍵山を1か所だけ変えると、何が起こるでしょうか。番号を選んで鍵山の高さを変え、合う鍵と見比べてください。', 'What happens if you change just one cut? Choose a number, change the height of that cut, and compare it with the matching key.')}</p>
+          <div class="compare-pick" role="group" aria-label="${U('変える鍵山の番号', 'Number of the cut to change')}">${[0,1,2,3,4].map(i=>`<button type="button" id="compare-pin-${i}" aria-pressed="${state.compareSelected===i}">${U(`${i+1}番`,`Cut ${i+1}`)}</button>`).join('')}</div>
+          <div class="actions">${button('cut-lower','鍵山を低くする','Lower the cut')}${button('cut-higher','鍵山を高くする','Raise the cut')}</div>
+          <div class="compare-grid">
+            <h3 class="compare-head"><span>${U('合う鍵','Matching key')}</span><span id="compare-value-correct" class="compare-value"></span></h3>
+            <h3 class="compare-head"><span id="compare-edited-name"></span><span id="compare-value-edited" class="compare-value"></span></h3>
+            <div class="front-wrap">${svg('compare-correct')}</div>
+            <div class="front-wrap">${svg('compare-edited')}</div>
+          </div>
+          <div id="compare-status" class="status status-fixed status-compare" role="status"><strong id="compare-title"></strong><p id="compare-body"></p><p id="compare-aha" class="aha"><b class="aha-label">${U('なるほど', 'Aha')}</b><span id="compare-aha-text"></span></p></div>
+          <div class="actions">${button('transfer','この鍵を入れてみる','Try this key in the lock')}${button('cut-correct','合う鍵に戻す','Back to the matching key')}</div>
+          <p class="why">${U('「この鍵を入れてみる」を押すと、「鍵挿入」のタブに移ります。', '“Try this key in the lock” opens the Insert a key tab.')}</p>
+          <div class="legend"><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="aligned-line">${U('緑の線：シアラインにそろった切れ目','Green line: gap lined up with the shear line')}</span><span class="blocked-mark">${U('赤茶の×：内筒を止めているピン','Red-brown ×: pin stopping the plug')}</span></div>
+          <p class="small">${U('2つの図は、選んだ番号のピンを正面から見た図です。変えられる鍵山は1か所だけです。', 'Both diagrams show the pin with the chosen number, seen from the front. Only one cut can be changed at a time.')}</p>
+        </div>
+      </section>
+      <section id="panel-learn" class="panel" role="tabpanel" aria-labelledby="tab-learn">${globalThis.PinContent.learning(state.lang)}</section>
       <p class="small">${U('5組のピンを持つ架空の錠前です。寸法は実在の製品のものではありません。ピンの当たり方と内筒の回り方は、簡単にして描いています。','A fictional five-pin lock. Its dimensions do not come from any real product. How the pins touch and how the plug turns are drawn in a simplified way.')}</p>
       </main><footer><p>© 2026 IPUSIRON</p><div class="footer-links"><a href="https://hackinglab.online/" target="_blank" rel="noopener noreferrer">${U('ハッキング・ラボ・オンライン','Hacking Lab Online')}</a><span class="footer-separator" aria-hidden="true"></span><a href="https://github.com/ipusiron/pin-tumbler-explorer" target="_blank" rel="noopener noreferrer">GitHub</a></div></footer>
       <dialog id="help" aria-labelledby="help-title"><div class="dialog-head"><h2 id="help-title">${U('使い方','Help')}</h2><button id="help-close" type="button" class="icon-button" aria-label="${U('ヘルプを閉じる','Close help')}">×</button></div>${globalThis.PinContent.help(state.lang)}</dialog>`;
@@ -118,7 +139,7 @@
     $('language').setAttribute('aria-label',state.lang==='ja'?'Switch to English':'日本語に切り替える');
     $('speed').value = state.speed;
     for (const name of Object.keys(presets)) D.renderKey($('key-shape-'+name),presets[name]);
-    bind(); render();
+    bind(); render(); renderQuiz();
     document.querySelectorAll('.theory-svg').forEach(el=>D.renderLearning(el,el.dataset.example,state.lang));
   }
 
@@ -421,7 +442,13 @@
     for(let i=0;i<5;i++){
       on('cut-'+i,'focus',()=>{if(state.playing){pause();render();}});
       on('cut-'+i,'change',e=>{const value=Number(e.target.value);if(!Number.isInteger(value)||value<1||value>5){e.target.value=state.key[i];return;}const key=[...state.key];key[i]=value;selectKey('custom',key);});
-      on('compare-pin-'+i,'click',()=>{state.compareSelected=i;render();});
+      on('compare-pin-'+i,'click',()=>{
+        if(i===state.compareSelected)return;
+        // Only one cut differs at a time: the earlier change goes back, and
+        // the status says so.
+        state.compareNote=state.comparison[state.compareSelected]===C.CORRECT[state.compareSelected]?null:state.compareSelected;
+        state.comparison=[...C.CORRECT];state.compareSelected=i;render();
+      });
     }
     on('key-action','click',moveKey);
     on('turn-action','click',turnPlug);
@@ -446,18 +473,97 @@
     on('tool-top-fold','toggle',e=>{state.open.top=e.target.open;});
     on('tool-slow','toggle',e=>{state.open.toolSlow=e.target.open;});
     bindKeyDiagram();bindToolDiagram();
-    const editComparison=delta=>{const i=state.compareSelected,value=clamp(state.comparison[i]+delta,1,5);state.comparison=[...C.CORRECT];state.comparison[i]=value;render();};
-    on('cut-lower','click',()=>editComparison(-1));on('cut-higher','click',()=>editComparison(1));on('cut-correct','click',()=>{state.comparison=[...C.CORRECT];render();});
-    on('transfer','click',()=>{selectKey('custom',state.comparison);state.keyPhase='insert';switchTab('key',true);});
-    document.querySelectorAll('[data-quiz]').forEach(el=>el.addEventListener('click',()=>{
-      const q=Number(el.dataset.quiz), question=el.closest('fieldset');
-      $('quiz-feedback-'+q).textContent=(el.dataset.answer===question.dataset.correct?U('正解です。','Correct. '):U('もう一度確認しましょう。','Take another look. '))+question.dataset.explanation;
-    }));
+    const editComparison=delta=>{const i=state.compareSelected,value=clamp(state.comparison[i]+delta,1,5);state.comparison=[...C.CORRECT];state.comparison[i]=value;state.compareNote=null;render();};
+    on('cut-lower','click',()=>editComparison(-1));on('cut-higher','click',()=>editComparison(1));on('cut-correct','click',()=>{state.comparison=[...C.CORRECT];state.compareNote=null;render();});
+    on('transfer','click',()=>{
+      // An unchanged key is key B. Anything else arrives as a key the user made.
+      const same=state.comparison.every((value,i)=>value===C.CORRECT[i]);
+      selectKey(same?'B':'custom',state.comparison);state.selected=state.compareSelected;state.keyPhase='insert';switchTab('key',true);
+      // Arrive with the diagram and both buttons on screen. When they fit
+      // from the very top of the page, start there.
+      if($('turn-action').getBoundingClientRect().bottom+window.scrollY<=window.innerHeight)window.scrollTo(0,0);
+    });
+    bindQuiz();
+  }
+  function showCard(number) {
+    const card=$('theory-'+number);
+    card.scrollIntoView({block:'start'});card.focus({preventScroll:true});
+  }
+  function bindQuiz() {
+    globalThis.PinContent.quiz(state.lang).forEach((answer,q)=>{
+      for(let j=0;j<3;j++)on(`quiz-opt-${q}-${j}`,'click',()=>{
+        const record=state.quiz[q];
+        if(record.right||record.wrong.includes(j))return;
+        if(j===answer.correct){record.right=true;record.first=record.wrong.length===0;}
+        else record.wrong.push(j);
+        renderQuiz();
+        // The visible message is switched with CSS; this one is read aloud.
+        $('quiz-feedback-'+q).textContent=$('quiz-q-'+q).querySelector(record.right?'.quiz-right':'.quiz-wrong p').textContent;
+      });
+      on('quiz-review-'+q,'click',event=>{event.preventDefault();state.quizBack={card:answer.card,q};renderQuiz();showCard(answer.card);});
+    });
+    on('quiz-reset','click',()=>{
+      state.quiz.forEach(record=>{record.wrong=[];record.right=false;record.first=false;});state.quizBack=null;renderQuiz();
+      $('quiz-title').scrollIntoView({block:'start'});$('quiz-title').focus({preventScroll:true});
+    });
+    // Links from one card to another, and the way back from a card to the
+    // question it was opened from.
+    on('panel-learn','click',event=>{
+      const link=event.target.closest('a[href^="#"]');
+      if(!link||link.classList.contains('quiz-review'))return;
+      if(link.classList.contains('quiz-back')){
+        event.preventDefault();
+        const item=$('quiz-q-'+(state.quizBack?state.quizBack.q:0));
+        state.quizBack=null;renderQuiz();
+        item.scrollIntoView({block:'start'});item.focus({preventScroll:true});
+      }else if(/^#theory-\d\d$/.test(link.getAttribute('href'))){
+        event.preventDefault();showCard(link.getAttribute('href').slice(8));
+      }
+    });
+  }
+  function renderQuiz() {
+    globalThis.PinContent.quiz(state.lang).forEach((answer,q)=>{
+      const record=state.quiz[q];
+      $('quiz-q-'+q).dataset.result=record.right?'right':record.wrong.length?'wrong':'none';
+      for(let j=0;j<3;j++){
+        const option=$(`quiz-opt-${q}-${j}`),right=record.right&&j===answer.correct,wrong=record.wrong.includes(j);
+        option.setAttribute('aria-pressed',right);
+        option.setAttribute('aria-disabled',wrong||(record.right&&!right));
+        option.dataset.mark=right?'right':wrong?'wrong':'none';
+        // A mark as well as a color: a circle or check for right, a cross for wrong.
+        setText(`quiz-mark-${q}-${j}`,right?U('○','✓'):wrong?'×':'');
+        setText(`quiz-note-${q}-${j}`,right?U('（正解）',' (correct)'):wrong?U('（ちがう）',' (not this one)'):'');
+      }
+    });
+    const solved=state.quiz.filter(record=>record.right).length,first=state.quiz.filter(record=>record.first).length;
+    setText('quiz-score',solved<5?U(`正解した問題：${solved}/5問`,`Solved: ${solved} of 5`):
+      first===5?U('5問中5問 正解。全問正解です。','5 of 5 correct. A perfect score.'):
+      U(`5問中${first}問 正解（1回目の答え）`,`${first} of 5 correct (first answers)`));
+    for(let n=1;n<=10;n++){
+      const number=String(n).padStart(2,'0'),show=state.quizBack!==null&&state.quizBack.card===number;
+      $('theory-back-'+number).hidden=!show;
+      if(show)setText('theory-back-'+number,U(`問${state.quizBack.q+1}に戻る`,`Back to question ${state.quizBack.q+1}`));
+    }
   }
 
-  function describe(model,pin) {
-    if(pin.aligned)return U('上下ピンの境目がシアラインに揃っています。','The pin junction aligns with the shear line.');
-    return U(`${pin.index}番は${pin.blocker==='upper'?'持ち上げ不足で上ピン':'持ち上げすぎで下ピン'}が境界をまたいでいます。`,`Pin ${pin.index}: ${pin.blocker==='upper'?'too low; the driver pin':'too high; the key pin'} crosses the boundary.`);
+  // Title, up to three sentences, and an "aha" note for the comparison tab.
+  function compareStatus() {
+    const i=state.compareSelected,n=i+1,value=state.comparison[i],correct=C.CORRECT[i],length=C.LENGTHS[i],sum=value+length;
+    const total=U(`鍵山の高さ${value}＋下ピンの長さ${length}＝${sum}。`,`Cut height ${value} + key-pin length ${length} = ${sum}. `);
+    if(value===correct){
+      const back=state.compareNote===null?'':U(`${state.compareNote+1}番の鍵山は元に戻しました。変えられるのは1か所だけです。`,`Cut ${state.compareNote+1} is back to its original height. Only one cut can be changed at a time. `);
+      const next=value===5?U(`${n}番の鍵山は、いちばん高い5です。低くするほうだけ試せます。`,`Cut ${n} is already 5, the highest. You can only lower it.`):
+        value===1?U(`${n}番の鍵山は、いちばん低い1です。高くするほうだけ試せます。`,`Cut ${n} is already 1, the lowest. You can only raise it.`):
+        back?U(`次は${n}番の鍵山を変えてみてください。`,`Now try changing cut ${n}.`):
+        U(`いまは合う鍵と同じ形です。上のボタンで、${n}番の鍵山を1段変えてみてください。`,`Right now this key is the same as the matching key. Use the buttons above to change cut ${n} by one step.`);
+      return {tone:'',title:U('そろったピン：5/5本','Lined-up pins: 5/5'),body:back+next,
+        aha:total+U('この10が、シアラインの高さです。','That 10 is the height of the shear line.')};
+    }
+    const low=value<correct,steps=Math.abs(value-correct),off=Math.abs(sum-C.H),step=steps>1?'steps':'step';
+    return {tone:'warn',title:U('変えた鍵でそろったピン：4/5本','Lined-up pins with the changed key: 4/5'),
+      body:low?U(`${n}番の鍵山が合う鍵より${steps}段低く、上ピンを押し上げきれません。青い上ピンがシアラインをまたぐので、ほかの4本がそろっていても内筒は回りません。`,`Cut ${n} is ${steps} ${step} too low. The blue driver pin stays across the shear line, so the plug cannot turn, even with the other four lined up.`):
+        U(`${n}番の鍵山が合う鍵より${steps}段高く、下ピンを押し上げすぎています。橙の下ピンがシアラインをまたぐので、ほかの4本がそろっていても内筒は回りません。`,`Cut ${n} is ${steps} ${step} too high. The orange key pin is pushed across the shear line, so the plug cannot turn, even with the other four lined up.`),
+      aha:total+(low?U(`10に${off}足りません。`,`That is ${off} short of 10.`):U(`10を${off}超えています。`,`That is ${off} more than 10.`))};
   }
   function keyResult(key) {
     const pins=C.sample(key,1).pins.filter(pin=>!pin.aligned);
@@ -518,6 +624,7 @@
       setText('key-result-'+name,state.tried[name]?keyResult(presets[name]):U('まだ試して​いません','Not tried yet'));
       $('key-'+name).dataset.tried=state.tried[name];
     }
+    $('key-custom').hidden=state.preset!=='custom';setText('key-custom-cuts',state.key.join(U('・','-')));
     state.key.forEach((v,i)=>{$('cut-'+i).value=v;$('cut-'+i).disabled=!keyMovable;$('compare-pin-'+i).setAttribute('aria-pressed',state.compareSelected===i);});
     $('insertion').value=Math.round(state.insertion*1000);$('insertion').disabled=!keyMovable;
     $('insertion-value').textContent=Math.round(state.insertion*100)+'%';
@@ -545,11 +652,23 @@
       if(focusedPin&&(wide.matches||state.view==='side'))$('side').querySelector(`[data-pin-select="${focusedPin.dataset.pinSelect}"]`).focus({preventScroll:true});
     }
     if(state.tab==='compare'){
-      const edited=C.sample(state.comparison,1),chosen=edited.pins[state.compareSelected];
-      D.renderFront($('compare-correct'),{key:C.CORRECT,insertion:1,angle:0,selected:state.compareSelected,lang:state.lang});
-      D.renderFront($('compare-edited'),{key:state.comparison,insertion:1,angle:0,selected:state.compareSelected,lang:state.lang});
-      $('compare-status').textContent=U('全体の一致：','Total aligned: ')+edited.alignedCount+'/5 · '+describe(edited,chosen);
-      $('cut-lower').disabled=state.comparison[state.compareSelected]<=1;$('cut-higher').disabled=state.comparison[state.compareSelected]>=5;
+      const i=state.compareSelected,value=state.comparison[i],changed=value!==C.CORRECT[i];
+      D.renderFront($('compare-correct'),{key:C.CORRECT,insertion:1,angle:0,selected:i,lang:state.lang,compact:true});
+      D.renderFront($('compare-edited'),{key:state.comparison,insertion:1,angle:0,selected:i,lang:state.lang,compact:true,showBlockers:true});
+      const cut=height=>U(`${i+1}番の鍵山：${height}`,`Cut ${i+1}: ${height}`);
+      setText('compare-value-correct',cut(C.CORRECT[i]));setText('compare-value-edited',cut(value));
+      setText('compare-edited-name',changed?U('変えた鍵','Changed key'):U('変える鍵','Key to change'));
+      const compared=compareStatus();
+      setText('compare-title',compared.title);setText('compare-body',compared.body);setText('compare-aha-text',compared.aha);
+      $('compare-status').classList.toggle('warn',compared.tone==='warn');
+      const panel=$('panel-compare');panel.dataset.pin=i+1;panel.dataset.value=value;panel.dataset.changed=changed;
+      // A disabled button drops the keyboard focus; hand it to the chosen number.
+      const limits={'cut-lower':value<=1,'cut-higher':value>=5,'cut-correct':!changed};
+      for(const id of Object.keys(limits)){
+        if(limits[id]&&document.activeElement===$(id))$('compare-pin-'+i).focus({preventScroll:true});
+        $(id).disabled=limits[id];
+      }
+      $('transfer').classList.toggle('primary',changed);
     }
     if(state.tab==='tool')renderTool();
   }

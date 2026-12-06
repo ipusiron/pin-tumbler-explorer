@@ -7,17 +7,47 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
     });
   }
+  function pad(value) { return String(value).padStart(2, '0'); }
 
+  // Each card: title, diagram name, paragraphs, description of the diagram.
+  // {NN} inside a paragraph becomes a link to card NN.
   const cards = {
     ja: [
-      ['内筒と外筒の位置', 'parts',
-        '鍵穴のある円柱が内筒で、その周囲を外筒が囲んでいます。鍵を回すと内筒が回り、外筒は固定されたままです。',
-        '内筒と外筒を入口側から見た断面図'],
-      ['上下ピンとばねの働き', 'pair',
-        '下ピンは鍵に接し、その上に上ピンとばねが並んでいます。鍵が下ピンを持ち上げると、上ピンも上がってばねが縮みます。鍵の低い部分が来ると、ばねに押されて上下のピンが下がります。',
-        '下ピン、上ピン、ばねが並んだ1組の図'],
+      ['内筒と外筒', 'parts',
+        ['ピンタンブラー錠は、家のドアなどに広く使われている錠前です。2つの筒を重ねた形をしています。',
+          '内側の筒が「内筒（ないとう）」です。鍵穴があり、鍵と一緒に回ります。外側の筒が「外筒（がいとう）」です。扉に固定されていて、動きません。',
+          '内筒が回ると、その奥につながった部品が動いて、扉が開きます。錠前を開けるとは、内筒を回すことです。'],
+        '内筒と外筒を、鍵を入れる側から見た図'],
+      ['上下のピンとバネ', 'pair',
+        ['内筒と外筒には、縦の穴が開いています。この模型では、穴は5つです。どの穴にも、上から順にバネ、上ピン、下ピンが入っています。上ピンは「トップピン」、下ピンは「ボトムピン」とも呼びます。',
+          'バネは、2本のピンをいつも下へ押しています。鍵を入れると、鍵が下ピンを押し上げます。上ピンも一緒に上がり、バネが縮みます。鍵を抜くと、ピンはバネに押されて元の高さに下がります。',
+          '下ピンの長さは、穴ごとに違います。上ピンは、5本とも同じ長さです。'],
+        'バネ、上ピン、下ピンが縦に並んだ1組の図'],
+      ['シアラインと回る条件', 'aligned',
+        ['内筒と外筒の境目を「シアライン」と呼びます。内筒は、この境目に沿って回ります。',
+          '鍵がないとき、上ピンはバネに押されて下がり、シアラインをまたいでいます。上ピンが内筒と外筒の両方に入っているので、内筒は回りません。扉の閂（かんぬき）と同じ働きです。',
+          '合う鍵を奥まで入れると、5本とも、上ピンと下ピンの切れ目がシアラインにそろいます。シアラインをまたぐピンがなくなり、内筒を回せます。',
+          'ピンを押し上げるのは、鍵のギザギザです。ギザギザのうち、ピンが乗る所を「鍵山（かぎやま）」と呼びます（くわしくは{07}）。この模型では、鍵山の高さと下ピンの長さを足すと、5か所とも10になります。この10が、シアラインの高さです。鍵山が高い所ほど、下ピンは短くなっています。'],
+        '5本とも、上ピンと下ピンの切れ目がシアラインにそろった図。鍵山の高さと下ピンの長さの足し算を、ピンの下に示す'],
+      ['合わない鍵で止まる理由', 'wrong',
+        ['鍵山が低い所では、ピンを押し上げきれません。上ピンがシアラインをまたいだままになり、内筒を止めます。',
+          '鍵山が高い所では、ピンを押し上げすぎます。今度は下ピンの上の端がシアラインを越え、外筒の穴に入ります。この下ピンが内筒を止めます。',
+          '5本のうち4本がそろっていても、残りの1本が1段ずれているだけで、内筒は回りません。「鍵を比べる」のタブで確かめられます。'],
+        '上げ足りないときは上ピンが、上げすぎのときは下ピンが、シアラインをまたぐ図'],
+      ['回した後に鍵を抜くまで', 'return',
+        ['内筒を回すと、鍵と下ピンは内筒と一緒に回ります。上ピンとバネは、外筒の穴に残ります。',
+          '回した位置では、鍵を抜けません。鍵を抜くには、下ピンが鍵山に押されて上下に動く必要があります。ところが、回した位置では下ピンの真上が外筒の壁です。下ピンが上へ動けないので、鍵山が下ピンに当たって止まります。',
+          '内筒を元の位置に戻すと、下ピンの真上に外筒の穴が並びます。ピンが上下に動けるようになり、鍵を抜けます。鍵を抜き終えると、上ピンがまたシアラインをまたぎ、内筒は回らなくなります。'],
+        '内筒を回した位置では下ピンの真上が外筒の壁になり、元の位置では真上に穴が並ぶ図'],
+      ['鍵がなくても開く理由', 'binding',
+        ['鍵がなくても、5本の上ピンをシアラインの上へどかせば、内筒は回ります。そのために、道具を2つ使います。1つは、内筒に回す力をかける「テンションレンチ」です。もう1つは、ピンを1本ずつ押し上げる細い棒「ピック」です。',
+          '回す力のことを「テンション」と呼びます。英語では、道具をtension wrench、力をtensionと呼び分けます。日本では、道具も「テンション」と呼ぶことが多いです。',
+          '5つの穴は、まっすぐ1列に並んでいるように見えます。しかし、工作にはわずかな誤差があり、穴の位置は少しずつずれています（図は、ずれを実際より大きく描いています）。そのため、テンションをかけても、5本の上ピンが同時に当たることはありません。最初に穴のふちに当たった1本だけが、内筒と外筒に挟まれます。これを「バインド」と呼びます。',
+          '挟まれたピンをピックで押し上げ、上ピンと下ピンの切れ目がシアラインに届くと、内筒がわずかに回ります。ピックを下げても、上ピンは内筒の上に乗り、シアラインの上に残ります。これを「セット」と呼びます。内筒がわずかに回ったので、今度は別の1本が挟まれます。',
+          'これを5本くり返すと、かんぬきがなくなり、内筒が回ります。挟まれる順番は錠前1個ごとに違い、外からは見えません。実物の錠前は、ピンの形を変えたり穴のずれを小さくしたりして、この開け方を難しくしています。「解錠ツール挿入」のタブで確かめられます。'],
+        '5つの穴を上から見た図。外筒の穴と内筒の穴が少しずつずれていて、3番の上ピンだけが穴のふちに当たっている'],
       ['鍵山はピンが当たる刻み', 'key-bitting',
-        'この教材では、下ピンが当たる各刻みを「鍵山（かぎやま）」と呼びます。図で色を付けた部分が、ピンを支える接触面です。鍵山はショルダー（つまみ寄りの段）の近くから数えます。',
+        ['この教材では、下ピンが当たる各刻みを「鍵山（かぎやま）」と呼びます。図で色を付けた部分が、ピンを支える接触面です。鍵山はショルダー（つまみ寄りの段）の近くから数えます。'],
         'ピンが当たる5か所の刻みを強調し、ショルダー側から鍵山を数える図'],
       ['鍵山の高さは背中から測る', 'key-height',
         ['鍵山の高さは、背中（この図の下端）から、下ピンが接する刻みの底までの垂直距離です。この教材でいう「残る高さ」で、英語の root depth に当たります。',
@@ -30,26 +60,44 @@
       ['ピッチは接触位置の横間隔', 'pitch',
         ['ピッチは、隣り合うピンの接触位置の中心どうしを結ぶ横の間隔です。残る高さや削る深さとは別の寸法で、このモデルでは5か所を等間隔に配置しています。',
           '隣の刻みと高さが同じだと、上面がつながって平らに見えることがあります。その場合も、接するピンの位置は別々です。'],
-        '隣り合うピンの接触位置を示す縦線と、中心間の横のピッチを示す図'],
-      ['シアラインと回る条件', 'aligned',
-        'シアラインは内筒と外筒の境界で、鍵がないときも存在します。上下ピンの境目がすべてこの境界にそろうと、ピンに妨げられず内筒を回せます。本ツールでは、完全挿入して全組がそろった状態で止まります。「内筒を回す」を押すと回転します。',
-        '5組の上下ピンの境目がシアラインにそろった図'],
-      ['合わない鍵で止まる理由', 'wrong',
-        '持ち上げ不足では上ピンが、持ち上げすぎでは下ピンが内筒と外筒の境界をまたぎます。1組でもまたがっていれば、そのピンが内筒の回転を妨げます。',
-        '上ピンが妨げる例と下ピンが妨げる例の比較図'],
-      ['回した後に鍵を抜くまで', 'return',
-        '回転中は、鍵と下ピンが内筒と一緒に動き、上ピンとばねは外筒側に残ります。このモデルでは元の角度に戻してから鍵を抜きます。抜くときも鍵の輪郭に沿ってピンが上下し、最後は上ピンが再び境界をまたぎます。',
-        '回転した内筒を元の角度に戻す図']
+        '隣り合うピンの接触位置を示す縦線と、中心間の横のピッチを示す図']
     ],
     en: [
       ['The plug and the housing', 'parts',
-        'The cylinder containing the keyway is the plug. The housing surrounds it. Turning the key rotates the plug while the housing stays still.',
-        'Front cross-section showing the plug and housing'],
-      ['Key pins, driver pins, and springs', 'pair',
-        'Each key pin rests on the key, with a driver pin and a spring above it. A rising tooth lifts both pins and compresses the spring. As a lower part of the key passes underneath, the spring pushes the pins down.',
-        'One pair of pins with its spring'],
+        ['A pin tumbler lock is a kind of lock widely used on house doors and elsewhere. It is built from two cylinders, one inside the other.',
+          'The inner cylinder is the plug. It has the keyhole and turns together with the key. The outer cylinder is the housing. It is fixed to the door and does not move.',
+          'When the plug turns, a part connected behind it moves and the door opens. Opening the lock means turning the plug.'],
+        'The plug and the housing, seen from the side where the key goes in'],
+      ['Two pins and a spring', 'pair',
+        ['The plug and the housing have vertical holes drilled through them. This model has five. Each hole holds a spring, a driver pin, and a key pin, in that order from the top. The driver pin is also called the top pin, and the key pin is also called the bottom pin.',
+          'The spring always pushes the two pins down. When a key goes in, the key pushes the key pin up. The driver pin rises with it and the spring gets shorter. When the key comes out, the spring pushes the pins back down to where they were.',
+          'The key pins have a different length in each hole. All five driver pins are the same length.'],
+        'A spring, a driver pin, and a key pin stacked in one hole'],
+      ['The shear line and when the plug turns', 'aligned',
+        ['The boundary between the plug and the housing is called the shear line. The plug turns along this boundary.',
+          'With no key, the spring pushes each driver pin down so that it sits across the shear line. The driver pin is in both the plug and the housing, so the plug cannot turn. It works like a bolt on a door.',
+          'When the right key is all the way in, the gap between the driver pin and the key pin lines up with the shear line on all five. No pin is across the shear line any more, so the plug can turn.',
+          'The teeth of the key push the pins up. The part of a tooth where a pin rests is called a cut (see {07}). In this model, the cut height plus the key-pin length is 10 at all five positions. That 10 is the height of the shear line. Where the cut is higher, the key pin is shorter.'],
+        'On all five, the gap between the driver pin and the key pin lines up with the shear line. The sum of cut height and key-pin length is shown under each pin'],
+      ['Why a wrong key gets stopped', 'wrong',
+        ['Where a cut is too low, the pins are not pushed up far enough. The driver pin stays across the shear line and stops the plug.',
+          'Where a cut is too high, the pins are pushed up too far. This time the top end of the key pin passes the shear line and enters the hole in the housing. That key pin stops the plug.',
+          'Even with four of the five lined up, the plug cannot turn if the last one is off by a single step. You can check this in the Compare keys tab.'],
+        'Lifted too little, the driver pin is across the shear line. Lifted too far, the key pin is across it'],
+      ['From turning to pulling the key out', 'return',
+        ['When the plug turns, the key and the key pins turn with it. The driver pins and springs stay in the holes of the housing.',
+          'The key cannot come out while the plug is turned. For the key to come out, the cuts must push the key pins up and down. But in the turned position, the housing wall is right above each key pin. The key pins cannot move up, so the cuts catch on them.',
+          'When the plug is turned back, the holes in the housing are above the key pins again. The pins can move up and down, and the key can come out. Once the key is out, the driver pins sit across the shear line again and the plug cannot turn.'],
+        'In the turned position the housing wall is right above the key pin. In the starting position the hole is above it'],
+      ['Why a lock can open with no key', 'binding',
+        ['Even with no key, the plug turns if all five driver pins are moved above the shear line. Two tools are used for this. One is the tension wrench, which applies a turning force to the plug. The other is the pick, a thin rod that pushes the pins up one at a time.',
+          'The turning force is called tension. In English, the tool is called a tension wrench and the force is called tension. In Japan, the tool itself is often called just “tension.”',
+          'The five holes look as if they sit in a perfectly straight row. But machining always leaves tiny errors, so each hole is slightly out of place (the diagram draws the offsets larger than they really are). Because of that, the five driver pins do not all touch at once when tension is applied. Only the one that touches the edge of its hole first gets pinched between the plug and the housing. This is called binding.',
+          'When the pick pushes the pinched pin up and the gap between the two pins reaches the shear line, the plug turns a tiny bit. Even after the pick is lowered, the driver pin rests on top of the plug and stays above the shear line. This is called setting. Because the plug has turned a tiny bit, a different pin gets pinched next.',
+          'Repeat this for all five and no bolt is left, so the plug turns. Every lock has its own order, and it cannot be seen from outside. Real locks make this harder by using specially shaped pins and by keeping the hole offsets very small. You can try it in the Insert a tool tab.'],
+        'The five holes seen from above. The housing holes and the plug holes are slightly out of line, and only the driver pin of pin 3 touches the edge of its hole'],
       ['Cuts at pin positions', 'key-bitting',
-        'Here, the Japanese term kagiyama refers to each cut where a key pin rests. The highlighted surfaces support the pins. Count the cuts from the shoulder, the step near the bow.',
+        ['Here, the Japanese term kagiyama refers to each cut where a key pin rests. The highlighted surfaces support the pins. Count the cuts from the shoulder, the step near the bow.'],
         'Five cuts are highlighted at the pin-contact surfaces and numbered from the shoulder'],
       ['Measuring cut height from the back', 'key-height',
         ['Kagiyama height is measured vertically from the back of the blade, shown at the bottom, to the cut root where the key pin rests. This is the remaining height in this model, or root depth.',
@@ -62,72 +110,113 @@
       ['Pitch is the horizontal spacing', 'pitch',
         ['Pitch is the horizontal distance between the centers of neighboring pin-contact positions. It is separate from the surface height or how deeply a cut is made. This model places all five contact positions at equal intervals.',
           'Cuts at the same height can join into a flat-looking surface. They still correspond to separate pin positions.'],
-        'Vertical lines mark neighboring pin-contact centers and a horizontal dimension shows their pitch'],
-      ['The shear line and the turning condition', 'aligned',
-        'The shear line is the boundary between the plug and housing; it exists even without a key. When every junction between a key pin and driver pin meets this boundary, the plug can turn. This tool stops after full insertion, even when all five junctions align. Press Turn the plug to start the rotation.',
-        'Five pin junctions aligned with the shear line'],
-      ['Why an incorrect key blocks rotation', 'wrong',
-        'If a key pin is too low, its driver pin crosses the boundary between plug and housing. If it is too high, the key pin crosses that boundary instead. A single pin crossing the boundary is enough to block the plug.',
-        'A driver pin blocking rotation compared with a key pin blocking rotation'],
-      ['Returning the plug and removing the key', 'return',
-        'The key and key pins turn with the plug, while the driver pins and springs remain in the housing. In this model, return the plug to its starting angle before removing the key. During withdrawal the pins follow the key profile again, and the driver pins finally cross the boundary.',
-        'The rotated plug returning to its starting angle']
+        'Vertical lines mark neighboring pin-contact centers and a horizontal dimension shows their pitch']
     ]
   };
 
-  const quizzes = {
+  // The cards are read in two groups: [heading, lead, number of cards].
+  const groups = {
     ja: [
-      ['1組だけ上下ピンの境目がずれていても、内筒は回りますか？', 'no',
-        '1組でもピンが内筒と外筒の境界をまたぐと、回転を妨げます。', 'aligned'],
-      ['持ち上げすぎでは、下ピンが内筒の回転を妨げますか？', 'yes',
-        '下ピンの上端がシアラインを越えて外筒側へ入り、回転を妨げます。', 'wrong'],
-      ['このモデルでは、回転後に鍵を抜く前に内筒を元の角度へ戻しますか？', 'yes',
-        '元の角度に戻すと上下ピンの通り道がそろい、鍵の抜去に合わせてピンが上下できます。', 'return'],
-      ['鍵の下端をそろえて比べると、深く削った刻みほど上面は高くなりますか？', 'no',
-        '深く削るほど上面は低く残り、下ピンの持ち上がりは小さくなります。', 'key'],
-      ['ピッチは、隣り合う刻みの上面の高さの差ですか？', 'no',
-        'ピッチは接触位置の中心どうしの横間隔です。同じ高さが続いても、別々のピン位置にはピッチがあります。', 'pitch']
+      ['開くしくみ', '錠前の中の部品と、内筒が回る条件を、順に読みます。', 6],
+      ['鍵の形を読む言葉', '鍵のギザギザの形を表す、4つの言葉です。', 4]
     ],
     en: [
-      ['Can the plug turn if just one pin junction is out of alignment?', 'no',
-        'Even one pin crossing the boundary between plug and housing blocks rotation.', 'aligned'],
-      ['If a key pin is lifted too high, does that key pin block rotation?', 'yes',
-        'The top of the key pin extends past the shear line into the housing and blocks rotation.', 'wrong'],
-      ['In this model, should you return the plug to its starting angle before removing the key?', 'yes',
-        'Returning the plug aligns the pin chambers, allowing the pins to move as the key is withdrawn.', 'return'],
-      ['With the key bottoms aligned, does a deeper cut leave a higher contact surface?', 'no',
-        'A deeper cut leaves a lower surface and lifts the key pin less.', 'key'],
-      ['Is pitch the difference in height between neighboring cut surfaces?', 'no',
-        'Pitch is the horizontal spacing between contact centers. Separate pin positions still have this spacing when their cuts are at the same height.', 'pitch']
+      ['How the lock opens', 'Read about the parts inside the lock and when the plug can turn, in order.', 6],
+      ['Words for the shape of a key', 'Four words that describe the shape of the teeth on a key.', 4]
     ]
   };
+
+  // Each question: text, three choices, index of the right one, the reason
+  // shown after a right answer, the card to read after a wrong one, and an
+  // optional hint for a wrong answer that does not give the answer away.
+  const quizzes = {
+    ja: [
+      ['鍵を入れていないとき、内筒を止めているのはどれですか。', ['上ピン', '下ピン', 'バネ'], 0,
+        '鍵がないとき、上ピンはバネに押されてシアラインをまたいでいます。この上ピンが、かんぬきの働きをします。', 3, ''],
+      ['合う鍵より鍵山が高い鍵を入れると、内筒を止めるのはどれですか。', ['上ピン', '下ピン', 'どちらも止めない'], 1,
+        '鍵山が高いと、下ピンを押し上げすぎます。下ピンの上の端が外筒の穴に入り、内筒を止めます。', 4, ''],
+      ['鍵山の高さが5通り、鍵山が5か所なら、鍵は全部で何通りですか。', ['25通り', '125通り', '3125通り'], 2,
+        '5×5×5×5×5＝3125通りです。この模型の錠前に合う鍵は、そのうち1本だけです。', 7,
+        '鍵山が2か所なら、5×5＝25通りです。'],
+      ['回す力をかけると、1本だけが先に挟まれるのはなぜですか。', ['バネの強さが違うから', '穴の位置がわずかにずれているから', 'ピンの長さが違うから'], 1,
+        '穴の位置には、工作のわずかな誤差があります。そのため、最初に穴のふちに当たった1本だけが挟まれます。', 6, ''],
+      ['内筒を回した位置で、鍵が抜けないのはなぜですか。', ['バネが強くなるから', '鍵が曲がるから', '下ピンが上へ動けないから'], 2,
+        '回した位置では、下ピンの真上が外筒の壁です。下ピンが上へ動けないので、鍵山が下ピンに当たって止まります。', 5, '']
+    ],
+    en: [
+      ['With no key in the lock, which part stops the plug?', ['The driver pin', 'The key pin', 'The spring'], 0,
+        'With no key, the spring pushes each driver pin across the shear line. The driver pins act as bolts.', 3, ''],
+      ['If a key has a cut higher than the matching key, which part stops the plug?', ['The driver pin', 'The key pin', 'Neither one'], 1,
+        'A cut that is too high pushes the key pin up too far. The top end of the key pin enters the hole in the housing and stops the plug.', 4, ''],
+      ['With five possible heights at each of five cuts, how many different keys are there?', ['25', '125', '3,125'], 2,
+        '5×5×5×5×5 = 3,125. Only one of them fits the lock in this model.', 7,
+        'With two cuts, there would be 5×5 = 25 keys.'],
+      ['When a turning force is applied, why does just one pin get pinched first?', ['The springs differ in strength', 'The holes are slightly out of line', 'The pins differ in length'], 1,
+        'Machining leaves tiny errors in where the holes are. So only the pin that touches the edge of its hole first gets pinched.', 6, ''],
+      ['Why can the key not come out while the plug is turned?', ['The springs get stronger', 'The key bends', 'The key pins cannot move up'], 2,
+        'In the turned position, the housing wall is right above each key pin. The key pins cannot move up, so the cuts catch on them.', 5, '']
+    ]
+  };
+
+  function quiz(lang) {
+    return quizzes[lang === 'en' ? 'en' : 'ja'].map(function (question) {
+      return { correct: question[2], card: pad(question[4]) };
+    });
+  }
 
   function learning(lang) {
     const language = lang === 'en' ? 'en' : 'ja';
     const en = language === 'en';
-    const cardNumbers = Object.fromEntries(cards[language].map(function (card, i) {
-      return [card[1], String(i + 1).padStart(2, '0')];
-    }));
+    const cardLink = function (number) {
+      return '<a href="#theory-' + number + '">' + (en ? 'card ' : 'カード') + number + '</a>';
+    };
     const cardHTML = cards[language].map(function (card, i) {
-      const number = String(i + 1).padStart(2, '0');
-      const paragraphs = Array.isArray(card[2]) ? card[2] : [card[2]];
+      const number = pad(i + 1);
       return '<article class="card theory-card" id="theory-' + number + '" tabindex="-1">' +
         '<h3><span class="kicker">' + number + '</span> ' + escape(card[0]) + '</h3>' +
+        '<a class="quiz-back" id="theory-back-' + number + '" href="#quiz-title" hidden></a>' +
         '<svg class="theory-svg" data-example="' + card[1] + '" role="img" aria-label="' + escape(card[3]) + '"></svg>' +
-        paragraphs.map(function (paragraph) { return '<p>' + escape(paragraph) + '</p>'; }).join('') + '</article>';
+        card[2].map(function (paragraph) {
+          return '<p>' + escape(paragraph).replace(/\{(\d\d)\}/g, function (_, number) { return cardLink(number); }) + '</p>';
+        }).join('') + '</article>';
+    });
+    let first = 0;
+    const groupHTML = groups[language].map(function (group, i) {
+      const part = cardHTML.slice(first, first + group[2]).join('');
+      first += group[2];
+      return '<section class="theory-group" aria-labelledby="theory-group-' + (i + 1) + '">' +
+        '<h2 id="theory-group-' + (i + 1) + '">' + escape(group[0]) + '</h2>' +
+        '<p class="small">' + escape(group[1]) + '</p>' +
+        '<div class="cards-grid">' + part + '</div></section>';
     }).join('');
     const quizHTML = quizzes[language].map(function (question, i) {
-      const referenceNumber = cardNumbers[question[3]];
-      return '<fieldset data-correct="' + question[1] + '" data-explanation="' + escape(question[2]) + '">' +
-        '<legend>' + (i + 1) + '. ' + escape(question[0]) + '</legend>' +
-        '<div class="controls">' +
-        '<button type="button" data-quiz="' + i + '" data-answer="yes" aria-describedby="quiz-feedback-' + i + '">' + (en ? 'Yes' : 'はい') + '</button>' +
-        '<button type="button" data-quiz="' + i + '" data-answer="no" aria-describedby="quiz-feedback-' + i + '">' + (en ? 'No' : 'いいえ') + '</button></div>' +
-        '<p class="quiz-feedback" id="quiz-feedback-' + i + '" role="status" aria-live="polite" aria-atomic="true"></p>' +
-        '<a href="#theory-' + referenceNumber + '">' + (en ? 'Review card ' : 'カード') + referenceNumber + (en ? '' : 'を読む') + '</a></fieldset>';
+      const number = pad(question[4]);
+      const wrong = (en ? 'Not quite. ' : 'ちがいます。') + question[5] +
+        (en ? (question[5] ? ' ' : '') + 'Read card ' + number + ', then choose again.' : 'カード' + number + 'を読んで、もう一度選んでください。');
+      return '<fieldset class="quiz-item" id="quiz-q-' + i + '" tabindex="-1">' +
+        '<legend>' + (en ? 'Q' + (i + 1) + '. ' : '問' + (i + 1) + '　') + escape(question[0]) + '</legend>' +
+        '<div class="quiz-options">' + question[1].map(function (choice, j) {
+          return '<button type="button" class="quiz-option" id="quiz-opt-' + i + '-' + j + '" aria-pressed="false">' +
+            '<span class="quiz-mark" id="quiz-mark-' + i + '-' + j + '" aria-hidden="true"></span>' +
+            '<span>' + escape(choice) + '</span><span class="sr-only" id="quiz-note-' + i + '-' + j + '"></span></button>';
+        }).join('') + '</div>' +
+        // Both messages are always laid out in the same place, so the box is
+        // as tall as the longer one and nothing below moves after an answer.
+        '<div class="quiz-result">' +
+        '<p class="quiz-wait">' + (en ? 'The result appears here after you choose.' : '答えを選ぶと、ここに結果が出ます。') + '</p>' +
+        '<p class="quiz-right"><b>' + (en ? 'Correct. ' : '正解です。') + '</b>' + escape(question[3]) + '</p>' +
+        '<div class="quiz-wrong"><p>' + escape(wrong) + '</p>' +
+        '<a class="quiz-review" id="quiz-review-' + i + '" href="#theory-' + number + '">' + (en ? 'Read card ' + number : 'カード' + number + 'を読む') + '</a></div>' +
+        '</div>' +
+        '<p class="quiz-feedback sr-only" id="quiz-feedback-' + i + '" role="status" aria-live="polite" aria-atomic="true"></p>' +
+        '</fieldset>';
     }).join('');
-    return '<div class="cards-grid">' + cardHTML + '</div>' +
-      '<section class="card quiz" aria-labelledby="quiz-title"><h2 id="quiz-title">' + (en ? 'Check your understanding' : '理解を確かめる') + '</h2>' + quizHTML + '</section>' +
+    return '<p class="guide">' + (en ? 'Short texts and diagrams explain how the lock works. Five questions at the end let you check what you have read.' : '図と短い文で、錠前のしくみを読みます。最後に、5問の確認問題があります。') + '</p>' +
+      groupHTML +
+      '<section class="card quiz" aria-labelledby="quiz-title"><h2 id="quiz-title" tabindex="-1">' + (en ? 'Check your understanding' : '確認問題') + '</h2>' +
+      '<p class="small">' + (en ? 'Choose one of the three answers. If you get one wrong, you can choose again as many times as you like.' : '3つの中から1つ選んでください。まちがえても、何度でも選び直せます。') + '</p>' +
+      quizHTML +
+      '<div class="quiz-end"><p id="quiz-score" role="status"></p><button type="button" id="quiz-reset">' + (en ? 'Start the questions over' : '最初からやり直す') + '</button></div></section>' +
       '<section class="card" aria-labelledby="sources-title"><h2 id="sources-title">' + (en ? 'Model and sources' : '表示するモデルと参考資料') + '</h2>' +
       '<p>' + (en ? 'This fictional five-pair model shows the mechanism up to rotation of the plug. Its dimensions do not match a particular product. The diagrams are original illustrations.' : '5組のピンを持つ架空の錠前で、内筒が回るまでを表示します。寸法は特定の製品に対応していません。図は本ツール用に作成しています。') + '</p>' +
       '<p class="small">' + (en ? 'The Japanese terms for key cuts, their height, and pitch follow IPUSIRON’s book ハッカーの学校 鍵開けの教科書, in the section on parts of a key.' : '鍵山・高さ・ピッチの呼び方は、IPUSIRON『ハッカーの学校 鍵開けの教科書』の「鍵の部分名称」を参考にしています。') + '</p>' +
@@ -145,31 +234,77 @@
       '</div></section>';
   }
 
+  // Each help section is a heading with paragraphs (strings) and lists (arrays).
   function help(lang) {
     const en = lang === 'en';
     const sections = en ? [
-      ['Inserting and turning a key', 'Select a key and start the insertion animation. The pins follow the teeth as the key moves in. Insertion stops with the plug at its starting angle. If every pin junction is aligned, press Turn the plug. Use Return plug to return to the starting angle. Each rotation button also pauses and resumes its motion.'],
-      ['Moving the key directly', 'With the plug at its starting angle, drag the key left or right in the side view to insert or withdraw it. The key moves horizontally and stays where you release it. You can also use the insertion slider and the insertion or withdrawal buttons.'],
-      ['Reading the cross-sections and pin numbers', 'The side view numbers the pin pairs from 1 at the entrance to 5 at the back. Select a number to inspect that pair from the front. The front view shows the current rotation; during rotation, the side view keeps the pin positions from before the turn for reference.'],
-      ['Comparing keys and changing cuts', 'Try the matching key and keys with different cuts. After editing a cut, start with the key outside the lock and watch the insertion again. Key pins are orange and driver pins are blue; the labels also identify them.'],
-      ['When the plug does not turn', 'The status shows which pin is too low or too high. With the plug at its starting angle and the animation paused, you can withdraw an incorrect key or a partly inserted key. Return a rotated plug to its starting angle before withdrawing the key.'],
-      ['Moving the pick directly', 'Drag the pick sideways in the side view to position its tip near a pin, then upward to lift. Moving to another pin lowers the pick first. A numbered circle or a pin button places the tip directly beneath that pin. Releasing the drag lowers the pick without changing its horizontal position. Driver pins held by tension stay in place. The lift slider keeps its set height for observation; use Lower the pick to stop lifting.'],
-      ['Tension and hole offsets', 'In Insert a tool, compare a pick alone with a pick under tension. The top diagram exaggerates hole-center offsets and the small movement of the plug. Direction and layout change which pin binds first. A held driver pin stays above the shear line when its key pin drops. Releasing tension clears the held pins.'],
-      ['What the model shows', 'A fictional lock with five standard pin pairs. The tension model isolates hole-center offsets; it does not reproduce force magnitude, real friction, or security pins. Door, latch, and bolt motion are outside this display.']
+      ['What this tool shows',
+        'A pin tumbler lock is a kind of lock widely used on house doors and elsewhere. With moving diagrams, you can see why it opens with the right key and why it can open with no key.',
+        ['Insert a key: put a key in and turn the plug',
+          'Insert a tool: lift the pins one at a time with a pick',
+          'Compare keys: change one cut and compare with the matching key',
+          'Learn: ten cards and five questions']],
+      ['Moving the key and the pick',
+        ['Key: drag the key in the diagram left or right. The Insert key button moves it too',
+          'Key with a keyboard: select the key, then press the left and right arrow keys to move it 5% at a time, or Home and End to go to either end',
+          'Plug: when the key is all the way in and all five pins are lined up, Turn the plug turns it. Turn it back before pulling the key out',
+          'Numbered circles in Insert a key: the diagram switches to that pin seen from the front',
+          'Pick: select a numbered circle and the tip goes under that pin. Drag the pick up, down, left, or right. It drops when you let go',
+          'Pick with a keyboard: select a numbered circle, then press the up and down arrow keys',
+          'Tension (the turning force): use the switch above the diagram. When all five driver pins stay up, Turn the plug turns the plug',
+          'Compare keys: choose a number, then lower or raise that one cut',
+          'Moving around: Tab goes to the next control. In the row of tabs, use the left and right arrow keys. Close this help with × or Esc']],
+      ['Colors and words',
+        ['Blue: driver pin (top pin)',
+          'Orange: key pin (bottom pin)',
+          'Gold: key',
+          'Purple dashes: shear line (the boundary between the plug and the housing)',
+          'Green: a pin that is lined up, or a driver pin that stayed up',
+          'Red-brown × and ↑: a pin stopping the plug, or the pin pinched right now',
+          'Gray rod: pick. Purple bar: tension wrench',
+          'Plug: the inner cylinder that turns with the key. Housing: the outer cylinder that does not move',
+          'Cut: the part of a tooth on the key where a pin rests']],
+      ['What this tool leaves out',
+        'This is a fictional lock with five pins. Its dimensions do not come from any real product.',
+        'It does not reproduce how strong the force is, friction, or the specially shaped pins that make a lock harder to open. It does not show how a door or its bolt moves, and it does not teach techniques for opening a lock without a key.']
     ] : [
-      ['鍵を入れて回す手順', '鍵を選び、挿入のアニメーションを再生します。鍵が進むと、鍵山に沿ってピンが上下します。完全挿入で止まるので、全組の境目を確認して「内筒を回す」を押します。「回転を戻す」で元の角度に戻せます。回転と戻りは、それぞれのボタンで一時停止と再開ができます。'],
-      ['鍵を直接動かす', '内筒が元の角度のとき、側面図の鍵を左右にドラッグして挿入や抜去ができます。鍵は水平に動き、離した位置で止まります。スライダーや挿入、抜去のボタンでも操作できます。'],
-      ['断面図とピン番号の見方', '横の断面図では、入口から奥へ1〜5番と数えます。番号を選ぶと、その1組を正面から確認できます。回転中は正面図が現在の角度を示し、横の断面図は回す前のピン位置を参考として残します。'],
-      ['正しい鍵と違う鍵の比較', '合う鍵と刻みが違う鍵を選んで試せます。鍵山を変えたら、鍵を外した状態から再び挿入して比べます。下ピンは橙、上ピンは青で描き、文字のラベルでも区別します。'],
-      ['回せないときの表示', '持ち上げ不足や持ち上げすぎのピンを、番号と理由で表示します。内筒が元の角度で停止していれば、合わない鍵も挿入途中の鍵も抜けます。回転後は、内筒を元の角度へ戻してから鍵を抜きます。'],
-      ['ピックを直接動かす', '側面図のピックを左右にドラッグしてピンの近くへ合わせ、上へ動かすと持ち上がります。別のピンへ移すときは、ピックがいったん下がります。図の丸い番号やピン選択ボタンを押すと、先端がそのピンの下へ直接移ります。ドラッグを離すとピックが下がり、左右の位置とテンションで保持した上ピンはそのままです。持ち上げ量のスライダーは、観察用に指定した高さを保ちます。「ピックを下げる」で押す力を抜けます。'],
-      ['テンションと穴のずれ', '解錠ツール挿入タブで、ピックだけの場合とテンションをかけた場合を比べます。上面の模式図は穴の中心のずれと内筒の小さな動きを拡大しています。方向と配置を変えると、先に拘束されるピンが変わります。保持された上ピンは、下ピンが下がっても残ります。テンションを解除すると保持も外れます。'],
-      ['表示する錠前の範囲', '5組の標準的なピンを持つ架空の錠前です。テンションのモデルは穴の中心ずれに要因を絞り、力の強さ、実物の摩擦、特殊なピンは再現しません。扉やラッチ、ボルトの動きも扱いません。']
+      ['このツールでわかること',
+        'ピンタンブラー錠は、家のドアなどに広く使われている錠前です。合う鍵で開く理由と、鍵がなくても開く理由を、動く図で確かめられます。',
+        ['鍵挿入：鍵を入れて内筒を回す',
+          '解錠ツール挿入：ピックでピンを1本ずつ押し上げる',
+          '鍵を比べる：鍵山を1か所だけ変えて、合う鍵と見比べる',
+          '座学：10枚のカードと5問の確認問題']],
+      ['鍵とピックの動かし方',
+        ['鍵：図の鍵を左右にドラッグする。「鍵を入れる」のボタンでも動く',
+          '鍵（キーボード）：鍵を選び、左右の矢印キーで5%ずつ動かす。HomeとEndで端まで動く',
+          '内筒：鍵を奥まで入れてピンが5本そろうと、「内筒を回す」で回せる。鍵を抜く前に「元に戻す」を押す',
+          '鍵挿入の番号の丸：押した番号のピンを正面から見た図に替わる',
+          'ピック：番号の丸を押すと、先がそのピンの下に入る。上下左右にドラッグでき、手を離すと下がる',
+          'ピック（キーボード）：番号の丸を選び、上下の矢印キーで上げ下げする',
+          'テンション（回す力）：図の上のスイッチでかける。上ピンが5本とも上に残ると、「内筒を回す」で回せる',
+          '鍵を比べる：番号を選び、その鍵山を低くするか高くする',
+          '画面の移動：Tabキーで次の部品へ移る。タブの列では左右の矢印キーを使う。ヘルプは×かEscキーで閉じる']],
+      ['色と言葉',
+        ['青：上ピン（トップピン）',
+          '橙：下ピン（ボトムピン）',
+          '金：鍵',
+          '紫の点線：シアライン（内筒と外筒の境目）',
+          '緑：そろったピン、または上に残った上ピン',
+          '赤茶の×と↑：内筒を止めているピン、またはいま挟まれているピン',
+          '灰色の棒：ピック。紫の棒：テンションレンチ',
+          '内筒：鍵と一緒に回る内側の筒。外筒：動かない外側の筒',
+          '鍵山：鍵のギザギザのうち、ピンが乗る所']],
+      ['扱わないこと',
+        '5本のピンを持つ架空の錠前です。寸法は実在の製品のものではありません。',
+        '力の強さ、摩擦、開けにくくするための特別な形のピンは再現していません。扉やかんぬきの動きと、鍵を使わずに開けるためのこつも扱いません。']
     ];
     return '<div class="help-sections">' + sections.map(function (section) {
-      return '<section><h3>' + escape(section[0]) + '</h3><p>' + escape(section[1]) + '</p></section>';
-    }).join('') + '<p class="small">' + (en ? 'Use Tab to move between controls, and the arrow keys to adjust a focused slider. Close help with the × button at the top right or the Esc key.' : 'Tabキーで操作対象を移り、スライダーにフォーカスがあるときは矢印キーで調整できます。ヘルプは右上の×ボタン、またはEscキーで閉じます。') + '</p></div>';
+      return '<section><h3>' + escape(section[0]) + '</h3>' + section.slice(1).map(function (part) {
+        if (Array.isArray(part)) return '<ul>' + part.map(function (item) { return '<li>' + escape(item) + '</li>'; }).join('') + '</ul>';
+        return '<p>' + escape(part) + '</p>';
+      }).join('') + '</section>';
+    }).join('') + '</div>';
   }
 
-  root.PinContent = Object.freeze({ learning: learning, help: help });
+  root.PinContent = Object.freeze({ learning: learning, help: help, quiz: quiz });
 }(typeof globalThis === 'object' ? globalThis : this));
