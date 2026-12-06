@@ -14,7 +14,9 @@
   // the blade for narrow layouts, and the whole key for wide ones.
   const KEY_VIEW = Object.freeze({ crop: '362 27 562 373', full: '-110 60 1110 340' });
   // The pick tab adds a strip of numbers below a deeper lock.
-  const TOOL_VIEW = Object.freeze({ crop: '362 33 562 407', full: '-10 60 1010 380' });
+  // tall: on the narrowest screens the strip of numbers is deeper, so each
+  // number is still a full-size tap target.
+  const TOOL_VIEW = Object.freeze({ crop: '362 33 562 407', tall: '362 33 562 427', full: '-10 60 1010 380' });
   const KEY_LABEL = 23;
   let titleSequence = 0;
 
@@ -178,7 +180,8 @@
     // differs. Mechanical coordinates are shared.
     const cropped = state.crop !== false;
     const view = isTool ? TOOL_VIEW : KEY_VIEW;
-    svg.setAttribute('viewBox', cropped ? view.crop : view.full);
+    const tall = isTool && cropped && Boolean(state.tall);
+    svg.setAttribute('viewBox', tall ? view.tall : cropped ? view.crop : view.full);
     svg.setAttribute('data-window', cropped ? 'crop' : 'full');
     const background = svg.querySelector(':scope > rect');
     background.setAttribute('x', '-110');
@@ -248,6 +251,10 @@
         el(tool, 'path', { d: toolPath, fill: 'none', stroke: 'transparent', 'stroke-width': 24, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'pointer-events': 'stroke', 'data-tool-drag': 'true', 'data-part': 'tool-hit-path', 'aria-hidden': 'true' });
         el(tool, 'rect', { x: -445, y: 26, width: 80, height: 44, rx: 7, fill: 'transparent', 'pointer-events': 'all', 'data-tool-drag': 'true', 'data-part': 'tool-handle-hit', 'aria-hidden': 'true' });
       }
+      if (inserted === 0) {
+        // Until the pick goes in, name the rod that waits outside the lock.
+        text(svg, 366, 336, en ? 'Pick' : 'ピック', { 'font-size': KEY_LABEL, fill: C.tool, 'pointer-events': 'none', 'data-part': 'tool-label' });
+      }
       if (state.tension) {
         // The short inserted leg lies on the keyway floor and ends before the
         // first pin chamber. Its outside leg hangs down in front of the lock.
@@ -309,7 +316,7 @@
           class: 'tool-pin-target'
         });
         // The tap area is the whole strip below the lock, one pin pitch wide.
-        el(pinTarget, 'rect', { x: x - 36, y: lockBottom, width: 72, height: 72, fill: 'transparent', 'pointer-events': 'all', 'data-part': 'tool-pin-hit', 'aria-hidden': 'true' });
+        el(pinTarget, 'rect', { x: x - 36, y: lockBottom, width: 72, height: tall ? 92 : 72, fill: 'transparent', 'pointer-events': 'all', 'data-part': 'tool-pin-hit', 'aria-hidden': 'true' });
         el(pinTarget, 'circle', { cx: x, cy: pinLabelY, r: 17, fill: held ? C.good : C.bg, stroke: over || pinched ? C.blocked : held ? C.good : C.selected, 'stroke-width': over || pinched ? 3.5 : here ? 3 : 1.4, 'data-part': 'pin-number' });
         text(pinTarget, x, pinLabelY + 8, String(i + 1), { 'text-anchor': 'middle', 'font-size': KEY_LABEL, 'font-weight': 700, fill: held ? '#ffffff' : over || pinched ? C.blocked : C.text });
         if (over) crossBadge(pinTarget, x + 15, pinLabelY - 15, 9, 'pin-number-overset');
