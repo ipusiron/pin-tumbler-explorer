@@ -15,12 +15,12 @@
     phase: 'insert', keyPhase: 'insert', playing: false, comparison: [...presets.A], compareSelected: 2,
     toolInserted: 0, toolSelected: 2, toolLift: 0, toolPhase: 'toolInsert',
     toolMechanism: C.createToolState(), toolAngle: 0, toolFit: false,
-    view: 'side', tried: { A: false, B: false, C: false }, open: { edit: false, slow: false }
+    view: 'side', frontSeen: false, tried: { A: false, B: false, C: false }, open: { edit: false, slow: false }
   };
   let raf = 0, last = null, toolDrag = null, keyDrag = null;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   // From this width the side and front views sit next to each other.
-  const wide = matchMedia('(min-width: 900px)');
+  const wide = matchMedia('(min-width: 1024px)');
   const U = (ja, en) => state.lang === 'ja' ? ja : en;
   const save = (name) => { try { localStorage.setItem('pin-tumbler-' + name, state[name]); } catch (_) {} };
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
@@ -43,7 +43,7 @@
     document.querySelector('meta[name="description"]').content = U('鍵の挿入・回転とピックの動きを操作し、ピンタンブラー錠のシアライン、鍵山、テンションの関係を断面図で学べます。', 'Explore key insertion, plug rotation, and pick movement to understand the shear line, key cuts, and tension in a pin tumbler lock.');
     document.documentElement.dataset.theme = state.theme;
     $('app').innerHTML = `
-      <header><div class="header-inner"><div class="header-copy"><h1>Pin Tumbler Explorer</h1><p class="subtitle">${U('鍵とピンの動きでわかる錠前の仕組み', 'Explore how keys, pins and a lock work together')}</p></div><div class="header-actions">${button('language', state.lang === 'ja' ? 'EN' : 'JA', state.lang === 'ja' ? 'EN' : 'JA')}${button('theme', state.theme === 'dark' ? '☀' : '☾', state.theme === 'dark' ? '☀' : '☾', 'icon-button')}${button('help-open', '?', '?', 'icon-button')}</div></div></header>
+      <header><div class="header-inner"><div class="header-copy"><h1>Pin Tumbler Explorer</h1><p class="subtitle">${U('鍵とピンの動きで<wbr>わかる錠前の仕組み', 'Explore how keys, pins and a lock work together')}</p></div><div class="header-actions">${button('language', state.lang === 'ja' ? 'EN' : 'JA', state.lang === 'ja' ? 'EN' : 'JA')}${button('theme', state.theme === 'dark' ? '☀' : '☾', state.theme === 'dark' ? '☀' : '☾', 'icon-button')}${button('help-open', '?', '?', 'icon-button')}</div></div></header>
       <main>
       <nav class="tabs" role="tablist" aria-label="${U('学習内容', 'Explore')}">${[['key','鍵挿入','Insert a key'],['tool','解錠ツール<wbr>挿入','Insert a tool'],['compare','鍵を<wbr>比べる','Compare keys'],['learn','座学','Learn']].map(([id,ja,en])=>`<button role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${state.tab===id}" tabindex="${state.tab===id?0:-1}">${U(ja,en)}</button>`).join('')}</nav>
       <section id="panel-key" class="panel" role="tabpanel" aria-labelledby="tab-key">
@@ -57,14 +57,14 @@
           <div id="key-status" class="status status-fixed" role="status"><strong id="alignment"></strong><p id="reason"></p><p id="aha" class="aha"><b class="aha-label">${U('なるほど', 'Aha')}</b><span id="aha-text"></span></p></div>
           <div class="actions">${button('key-action','鍵を入れる','Insert key')}${button('turn-action','内筒を回す','Turn the plug')}</div>
           <p id="key-why" class="why"></p>
+          <details id="key-slow"${state.open.slow?' open':''}><summary>${U('ゆっくり動かす', 'Move it slowly')}</summary><div class="fold">
+            <div class="progress-control"><label class="progress-label" for="insertion"><span>${U('鍵の位置','Key position')}</span><output id="insertion-value">0%</output></label><input id="insertion" type="range" min="0" max="1000" step="1" value="0"></div>
+            <div class="speed-row"><label for="speed">${U('動きの速さ','Speed')}</label><select id="speed"><option value="normal">${U('ふつう（奥まで4秒）','Normal (4 seconds)')}</option><option value="slow">${U('ゆっくり（奥まで8秒）','Slow (8 seconds)')}</option></select>${button('reset','最初に戻す','Start over')}</div>
+          </div></details>
           <details id="key-edit"${state.open.edit?' open':''}><summary>${U('自分で鍵を作る', 'Make your own key')}</summary><div class="fold">
             <p class="small">${U('数字が大きいほど、その鍵山は高くなります。番号は、鍵を入れる側から順に1番〜5番です。数字を変えると、鍵は錠前の外に戻ります。', 'A larger number makes that cut higher. The cuts are numbered 1 to 5 from the side where the key goes in. Changing a number moves the key back outside the lock.')}</p>
             <div class="edit-grid">${state.key.map((v,i)=>`<label>${U(`${i+1}番`,`Cut ${i+1}`)}<input id="cut-${i}" type="number" min="1" max="5" step="1" value="${v}" inputmode="numeric"></label>`).join('')}</div>
             <p class="small">${U('この模型の鍵は、5×5×5×5×5＝3125通りあります。この錠前に合うのは、そのうち1本だけです。', 'This model has 5×5×5×5×5 = 3,125 possible keys. Only one of them fits this lock.')}</p>
-          </div></details>
-          <details id="key-slow"${state.open.slow?' open':''}><summary>${U('ゆっくり動かす', 'Move it slowly')}</summary><div class="fold">
-            <div class="progress-control"><label class="progress-label" for="insertion"><span>${U('鍵の位置','Key position')}</span><output id="insertion-value">0%</output></label><input id="insertion" type="range" min="0" max="1000" step="1" value="0"></div>
-            <div class="speed-row"><label for="speed">${U('動きの速さ','Speed')}</label><select id="speed"><option value="normal">${U('ふつう（奥まで4秒）','Normal (4 seconds)')}</option><option value="slow">${U('ゆっくり（奥まで8秒）','Slow (8 seconds)')}</option></select>${button('reset','最初に戻す','Start over')}</div>
           </div></details>
           <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="key">${U('金：鍵','Gold: key')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="aligned-mark">${U('緑の丸：そろったピン','Green circle: lined-up pin')}</span><span class="blocked-mark">${U('赤茶の×：内筒を止めているピン','Red-brown ×: pin stopping the plug')}</span></div>
           <p class="small">${U('図の下の番号を押すと、そのピンを正面から見た図になります。ピンの長さは変わりません。上下に動くだけです。', 'Select a number under the diagram to see that pin from the front. The pins never change length. They only move up and down.')}</p>
@@ -102,7 +102,7 @@
       </section>
       <section id="panel-compare" class="panel" role="tabpanel" aria-labelledby="tab-compare"><div class="card"><p class="guide">${U('鍵山を1か所だけ変えると、何が起こるでしょうか。合う鍵と並べて見比べます。', 'What happens if you change just one cut? Compare it side by side with the matching key.')}</p><h2>${U('1か所の違いを見比べる','Compare one changed cut')}</h2><p>${U('選んだ位置の接触面を高く・低くして、どちらのピンが回転を止めるか確認します。変更できる刻みは1か所です。','Raise or lower one cut to see which pin blocks rotation. Only one cut is changed at a time.')}</p>${pinButtons('compare-pin',state.compareSelected)}<div class="controls">${button('cut-lower','接触面を低くする','Lower the cut')}${button('cut-higher','接触面を高くする','Raise the cut')}${button('cut-correct','合う鍵に戻す','Restore matching key')}</div><p class="small" id="compare-shear-note">${U('シアラインは内筒と外筒の境界です。合う鍵では上下ピンの境目がこの線に揃い、違う鍵では境目がずれます。','The shear line is the boundary between the plug and housing. A matching key aligns the pin junction with this line; a wrong key leaves it above or below.')}</p><div class="compare-grid"><div><h3>${U('合う鍵','Matching key')}</h3><div class="front-wrap">${svg('compare-correct')}</div></div><div><h3>${U('変更した鍵','Edited key')}</h3><div class="front-wrap">${svg('compare-edited')}</div></div></div><p id="compare-status" class="status" role="status"></p>${button('transfer','この鍵を挿入する','Try inserting this key','primary')}<p class="small">${U('鍵挿入タブへ移り、鍵が外にある状態から始めます。','Opens Insert a key, with the key outside the lock.')}</p></div></section>
       <section id="panel-learn" class="panel" role="tabpanel" aria-labelledby="tab-learn"><h2>${U('図で学ぶ錠前の仕組み','Learn the mechanism through diagrams')}</h2>${globalThis.PinContent.learning(state.lang)}</section>
-      <p class="small">${U('5組のピンを持つ架空の錠前です。寸法は特定製品に対応せず、接触・回転を模式的に表示しています。','A fictional five-pin lock. Dimensions do not correspond to a specific product; contact and rotation are simplified.')}</p>
+      <p class="small">${U('5組のピンを持つ架空の錠前です。寸法は実在の製品のものではありません。ピンの当たり方と内筒の回り方は、簡単にして描いています。','A fictional five-pin lock. Its dimensions do not come from any real product. How the pins touch and how the plug turns are drawn in a simplified way.')}</p>
       </main><footer><p>© 2026 IPUSIRON</p><div class="footer-links"><a href="https://hackinglab.online/" target="_blank" rel="noopener noreferrer">${U('ハッキング・ラボ・オンライン','Hacking Lab Online')}</a><span class="footer-separator" aria-hidden="true"></span><a href="https://github.com/ipusiron/pin-tumbler-explorer" target="_blank" rel="noopener noreferrer">GitHub</a></div></footer>
       <dialog id="help" aria-labelledby="help-title"><div class="dialog-head"><h2 id="help-title">${U('使い方','Help')}</h2><button id="help-close" type="button" class="icon-button" aria-label="${U('ヘルプを閉じる','Close help')}">×</button></div>${globalThis.PinContent.help(state.lang)}</dialog>`;
     $('theme').setAttribute('aria-label', U(state.theme==='dark'?'ライトモードに切り替える':'ダークモードに切り替える',state.theme==='dark'?'Switch to light mode':'Switch to dark mode'));
@@ -174,7 +174,7 @@
   function selectPin(index) {
     if(!Number.isInteger(index)||index<0||index>=C.POSITIONS.length)return;
     state.selected=index;
-    if(!wide.matches)state.view='front';
+    if(!wide.matches){state.view='front';state.frontSeen=true;}
     render();
     if(state.view==='front'&&!wide.matches)$('view-toggle').focus({preventScroll:true});
   }
@@ -369,7 +369,7 @@
     if(state.insertion!==1||!C.sample(state.key,state.insertion).canTurn)return;
     const back=state.angle===35||(state.angle>0&&state.phase==='return');
     // The rotation is only visible from the front.
-    state.view='front';start(back?'return':'rotate');
+    state.view='front';state.frontSeen=true;start(back?'return':'rotate');
   }
   function bind() {
     on('language','click',()=>{pause();state.lang=state.lang==='ja'?'en':'ja';save('lang');shell();$('language').focus();});
@@ -387,7 +387,7 @@
     }
     on('key-action','click',moveKey);
     on('turn-action','click',turnPlug);
-    on('view-toggle','click',e=>{const part=e.target.closest('[data-view]');state.view=part?part.dataset.view:state.view==='side'?'front':'side';render();});
+    on('view-toggle','click',e=>{const part=e.target.closest('#view-toggle [data-view]');state.view=part?part.dataset.view:state.view==='side'?'front':'side';if(state.view==='front')state.frontSeen=true;render();});
     on('insertion','input',e=>{if(!canMoveKey())return;pause();setKeyInsertion(Number(e.target.value)/1000);render();});
     on('insertion','change',fullInsertion);
     on('reset','click',()=>{resetKey();render();});
@@ -452,14 +452,15 @@
       }
       return {tone:'',title,
         body:U('5本とも、上ピンと下ピンの切れ目がシアラインにそろいました。かんぬきがなくなったので、内筒を回せます。','On all five, the gap between the driver pin and the key pin now lines up with the shear line. No bolt is left, so the plug can turn.'),
-        aha:U(`鍵山の高さと下ピンの長さを足すと、5か所とも10です（${state.key.map((v,i)=>sum(i)).join('、')}）。鍵山が高い所ほど、下ピンは短くなっています。`,`Add each cut height to its key-pin length and you get 10 every time (${state.key.map((v,i)=>sum(i)).join(', ')}). Where the cut is higher, the key pin is shorter.`)};
+        aha:U(`鍵山の高さと下ピンの長さを足すと、5か所とも10です（1番から順に${state.key.map((v,i)=>sum(i)).join('、')}）。鍵山が高い所ほど、下ピンは短くなっています。`,`Add each cut height to its key-pin length and you get 10 every time (from pin 1: ${state.key.map((v,i)=>sum(i)).join(', ')}). Where the cut is higher, the key pin is shorter.`)};
     }
     const wrong=model.pins.filter(pin=>!pin.aligned);
     const low=wrong.filter(pin=>pin.blocker==='upper').map(pin=>pin.index-1),high=wrong.filter(pin=>pin.blocker==='lower').map(pin=>pin.index-1);
     const count=model.alignedCount,many=list=>list.length>1;
-    const still=count?U(`ほかの${count}本がそろっていても、内筒は回りません。`,`The plug cannot turn, even with the other ${count} lined up.`):U('内筒は回りません。','The plug cannot turn.');
-    const body=!high.length?U(`${pinNames(low)}の鍵山が低く、上ピンを押し上げきれません。青い上ピンがシアラインをまたいだままなので、${still}`,`The key is too low at ${pinNames(low)}, so the blue driver ${many(low)?'pins stay':'pin stays'} across the shear line. ${still}`):
-      !low.length?U(`${pinNames(high)}の鍵山が高く、下ピンを押し上げすぎています。橙の下ピンがシアラインをまたいでいるので、${still}`,`The key is too high at ${pinNames(high)}, so the orange key ${many(high)?'pins are':'pin is'} pushed across the shear line. ${still}`):
+    const where=list=>list.length===5?U('5か所とも','all five pins'):U(pinNames(list)+'の',pinNames(list));
+    const still=count>1?U(`ほかの${count}本がそろっていても、内筒は回りません。`,`The plug cannot turn, even with the other ${count} lined up.`):U('内筒は回りません。','The plug cannot turn.');
+    const body=!high.length?U(`${where(low)}鍵山が低く、上ピンを押し上げきれません。青い上ピンがシアラインをまたいだままなので、${still}`,`The key is too low at ${where(low)}, so the blue driver ${many(low)?'pins stay':'pin stays'} across the shear line. ${still}`):
+      !low.length?U(`${where(high)}鍵山が高く、下ピンを押し上げすぎています。橙の下ピンがシアラインをまたいでいるので、${still}`,`The key is too high at ${where(high)}, so the orange key ${many(high)?'pins are':'pin is'} pushed across the shear line. ${still}`):
       U(`${pinNames(low)}の鍵山が低く、上ピンがシアラインをまたいだままです。${pinNames(high)}の鍵山は高く、下ピンがシアラインをまたいでいます。`,`The key is too low at ${pinNames(low)}, so the driver ${many(low)?'pins stay':'pin stays'} across the shear line. It is too high at ${pinNames(high)}, so the key ${many(high)?'pins are':'pin is'} pushed across it.`);
     const total=i=>state.key[i]+C.LENGTHS[i],each=wrong.map(pin=>pin.index-1);
     const aha=each.length>2?U('鍵山の高さと下ピンの長さを足して、ぴったり10になる所だけがそろいます。','A pin lines up only where cut height plus key-pin length is exactly 10.'):
@@ -469,7 +470,7 @@
   function render() {
     const model=C.sample(state.key,state.insertion), turning=state.angle>0, keyMovable=canMoveKey();
     const draw={key:state.key,insertion:state.insertion,angle:state.angle,selected:state.selected,lang:state.lang,keyInteractive:keyMovable,
-      crop:!wide.matches,large:true,showBlockers:state.insertion===1,hint:state.insertion===0&&keyMovable&&!state.playing};
+      crop:!wide.matches,large:true,markSelected:wide.matches||state.frontSeen,showBlockers:state.insertion===1,hint:state.insertion===0&&keyMovable&&!state.playing};
     const panel=$('panel-key');
     panel.dataset.insertion=state.insertion;panel.dataset.angle=state.angle;panel.dataset.phase=state.phase;panel.dataset.playing=state.playing;panel.dataset.aligned=model.alignedCount;
     ['key','tool','compare','learn'].forEach(tab=>{$('panel-'+tab).hidden=tab!==state.tab;$('tab-'+tab).setAttribute('aria-selected',state.tab===tab);$('tab-'+tab).tabIndex=state.tab===tab?0:-1;});
@@ -495,7 +496,7 @@
     $('turn-action').disabled=!model.canTurn||moving;
     const turnNext=turning||rotating||(model.canTurn&&state.phase!=='ready');
     $('turn-action').classList.toggle('primary',turnNext);$('key-action').classList.toggle('primary',!turnNext);
-    setText('key-why',!keyMovable?U('元に戻すと、鍵を抜けます。','Turn the plug back to pull the key out.'):state.insertion<1?U('鍵を奥まで入れると回せます。','Insert the key all the way to turn the plug.'):!model.canTurn?U('ピンがそろっていないので回せません。','The pins are not lined up, so the plug cannot turn.'):'');
+    setText('key-why',!keyMovable?(turnBack||state.angle===0?U('元に戻すと、鍵を抜けます。','Turn the plug back to pull the key out.'):U('最後まで回してから元に戻すと、鍵を抜けます。','Finish turning, then turn back to pull the key out.')):state.insertion<1?U('鍵を奥まで入れると回せます。','Insert the key all the way to turn the plug.'):!model.canTurn?U('ピンがそろっていないので回せません。','The pins are not lined up, so the plug cannot turn.'):'');
     $('stage').dataset.view=state.view;$('view-toggle').setAttribute('aria-checked',state.view==='front');
     $('side').classList.toggle('is-dragging',!!keyDrag);$('side').dataset.keyInteractive=keyMovable;
     if(state.tab==='key'){

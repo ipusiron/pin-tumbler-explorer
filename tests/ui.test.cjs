@@ -37,7 +37,7 @@ function boot(lang) {
       contains() { return false; },
       get innerHTML() { return id === 'app' ? markup : ''; },
       set innerHTML(value) { if (id === 'app') markup = String(value); },
-      textContent: ''
+      textContent: '', dataset: {}
     };
     return standIn(own);
   };
@@ -66,7 +66,7 @@ function boot(lang) {
   // Drawing is not under test here; the diagram functions only need to exist.
   context.PinDiagrams = { renderSide() {}, renderFront() {}, renderTop() {}, renderKey() {}, renderLearning() {} };
   vm.runInContext(read('app.js'), context, { filename: 'app.js' });
-  return { requested, listeners, markup: () => markup };
+  return { requested, listeners, elements, markup: () => markup };
 }
 
 const idsIn = markup => [...markup.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
@@ -105,4 +105,23 @@ for (const lang of ['ja', 'en']) {
 test('the page keeps a strict CSP: no style attributes or inline style elements in the template', () => {
   const page = boot('ja');
   assert.doesNotMatch(page.markup(), /\sstyle=|<style\b|\son[a-z]+=/i);
+});
+
+test('the view switch flips on a key press, where the event target is the button itself', () => {
+  const page = boot('ja');
+  const stage = page.elements.get('stage');
+  // A key press reports the button as the target. Its nearest ancestor with
+  // data-view is the stage, which must not be mistaken for one of the labels.
+  const press = { target: { closest: selector => selector === '[data-view]' ? stage : null } };
+  const label = view => ({ target: { closest: () => ({ dataset: { view } }) } });
+  const click = page.listeners.get('view-toggle:click');
+  assert.equal(stage.dataset.view, 'side');
+  click(press);
+  assert.equal(stage.dataset.view, 'front');
+  click(press);
+  assert.equal(stage.dataset.view, 'side');
+  click(label('front'));
+  assert.equal(stage.dataset.view, 'front');
+  click(label('front'));
+  assert.equal(stage.dataset.view, 'front');
 });

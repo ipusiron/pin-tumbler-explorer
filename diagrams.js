@@ -150,6 +150,8 @@
     const x0 = 492, base = 300, sx = 3, sy = 8;
     const pinLabelY = isTool ? 422 : 367;
     const selected = Number(state.selected || 0);
+    // The key tab frames the chosen pin only while that choice is on screen.
+    const marked = state.markSelected !== false;
     const X = function (x) { return x0 + x * sx; };
     const Y = function (y) { return base - y * sy; };
     reset(svg, 1000, isTool ? 480 : 430,
@@ -196,7 +198,7 @@
     m.pins.forEach(function (pin, i) {
       const x = X(pin.x);
       el(svg, 'rect', { x: x - 13, y: Y(24) - 2, width: 26, height: 208, rx: 3, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1 });
-      if (i === selected) el(svg, 'rect', { x: x - 20, y: 101, width: 40, height: isTool ? 283 : 231, rx: 7, fill: 'none', stroke: C.selected, 'stroke-width': 2, 'stroke-dasharray': '4 4' });
+      if (i === selected && marked) el(svg, 'rect', { x: x - 20, y: 101, width: 40, height: isTool ? 283 : 231, rx: 7, fill: 'none', stroke: C.selected, 'stroke-width': 2, 'stroke-dasharray': '4 4' });
     });
     const keywayFloor = Y(isTool ? -8.8 : -2.9);
     el(svg, 'rect', { x: X(0), y: Y(5.5), width: 412, height: isTool ? keywayFloor - Y(5.5) : 66, fill: C.chamber, 'data-part': 'keyway-side' });
@@ -307,10 +309,10 @@
           'aria-label': (en ? 'View pin ' + (i + 1) + ' from the front' : (i + 1) + '番のピンを正面から見る') + note,
           class: 'pin-select-target'
         });
-        // The tap area fills the strip between the keyway floor and the
-        // bottom edge, one pin pitch wide.
-        el(pinTarget, 'rect', { x: x - 36, y: 327, width: 72, height: 73, fill: 'transparent', 'pointer-events': 'all', 'data-part': 'pin-select-hit', 'aria-hidden': 'true' });
-        el(pinTarget, 'circle', { cx: x, cy: pinLabelY, r: 17, fill: aligned ? C.good : C.bg, stroke: blocked ? C.blocked : aligned ? C.good : C.selected, 'stroke-width': blocked ? 3.5 : i === selected ? 3 : 1.4, 'data-part': 'pin-number' });
+        // The tap area fills the strip between the bottom of the blade and
+        // the bottom edge, one pin pitch wide.
+        el(pinTarget, 'rect', { x: x - 36, y: 320, width: 72, height: 80, fill: 'transparent', 'pointer-events': 'all', 'data-part': 'pin-select-hit', 'aria-hidden': 'true' });
+        el(pinTarget, 'circle', { cx: x, cy: pinLabelY, r: 17, fill: aligned ? C.good : C.bg, stroke: blocked ? C.blocked : aligned ? C.good : C.selected, 'stroke-width': blocked ? 3.5 : i === selected && marked ? 3 : 1.4, 'data-part': 'pin-number' });
         text(pinTarget, x, pinLabelY + 8, String(i + 1), { 'text-anchor': 'middle', 'font-size': KEY_LABEL, 'font-weight': 700, fill: aligned ? '#ffffff' : blocked ? C.blocked : C.text });
         if (blocked) crossBadge(pinTarget, x + 15, pinLabelY - 15, 9, 'pin-number-blocked');
       }
