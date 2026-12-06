@@ -25,7 +25,7 @@
         'バネ、上ピン、下ピンが縦に並んだ1組の図'],
       ['シアラインと回る条件', 'aligned',
         ['内筒と外筒の境目を「シアライン」と呼びます。内筒は、この境目に沿って回ります。',
-          '鍵がないとき、上ピンはバネに押されて下がり、シアラインをまたいでいます。上ピンが内筒と外筒の両方に入っているので、内筒は回りません。扉の閂（かんぬき）と同じ働きです。',
+          '鍵がないとき、上ピンはバネに押されて下がり、シアラインをまたいでいます。上ピンが内筒と外筒の両方に入っているので、内筒は回りません。扉が開かないように通す横棒、閂（かんぬき）と同じ働きです。',
           '合う鍵を奥まで入れると、5本とも、上ピンと下ピンの切れ目がシアラインにそろいます。シアラインをまたぐピンがなくなり、内筒を回せます。',
           'ピンを押し上げるのは、鍵のギザギザです。ギザギザのうち、ピンが乗る所を「鍵山（かぎやま）」と呼びます（くわしくは{07}）。この模型では、鍵山の高さと下ピンの長さを足すと、5か所とも10になります。この10が、シアラインの高さです。鍵山が高い所ほど、下ピンは短くなっています。'],
         '5本とも、上ピンと下ピンの切れ目がシアラインにそろった図。鍵山の高さと下ピンの長さの足し算を、ピンの下に示す'],
@@ -45,7 +45,7 @@
           '回す力のことを「テンション」と呼びます。英語では、道具をtension wrench、力をtensionと呼び分けます。日本では、道具のことも「テンション」と呼ぶことがあります。',
           '5つの穴は、まっすぐ1列に並んでいるように見えます。しかし、工作にはわずかな誤差があり、穴の位置は少しずつずれています（図は、ずれを実際より大きく描いています）。そのため、テンションをかけても、5本の上ピンが同時に当たることはありません。最初に穴のふちに当たった1本だけが、内筒の穴のふちと外筒の穴のふちに挟まれます。これを「バインド」と呼びます。',
           '挟まれたピンをピックで押し上げ、上ピンと下ピンの切れ目がシアラインに届くと、内筒がわずかに回ります。ピックを下げても、上ピンは下がりません。わずかに回った内筒のふちに乗って、シアラインの上に残ります。これを「セット」と呼びます。内筒がわずかに回ったので、今度は別の1本が挟まれます。',
-          'これを5本ともくり返すと、かんぬきがなくなり、内筒が回ります。挟まれる順番は錠前1個ごとに違い、外からは見えません。実物の錠前は、ピンの形を変えたり穴のずれを小さくしたりして、この開け方を難しくしています。「解錠ツール挿入」のタブで確かめられます。'],
+          '同じことを5本すべてでくり返すと、かんぬきがなくなり、内筒が回ります。挟まれる順番は錠前1個ごとに違い、外からは見えません。実物の錠前には、ピンの形を変えたり穴のずれを小さくしたりして、この開け方を難しくしたものがあります。「解錠ツール挿入」のタブで確かめられます。'],
         '5つの穴を上から見た図。外筒の穴と内筒の穴が少しずつずれていて、3番の上ピンだけが2つの穴のふちに挟まれている'],
       ['鍵山はピンが当たる刻み', 'key-bitting',
         ['この教材では、下ピンが当たる各刻みを「鍵山（かぎやま）」と呼びます。図で色を付けた部分が、ピンを支える接触面です。鍵山はショルダー（つまみ寄りの段）の近くから数えます。'],
@@ -76,14 +76,14 @@
         'A spring, a driver pin, and a key pin stacked in one hole'],
       ['The shear line and when the plug turns', 'aligned',
         ['The boundary between the plug and the housing is called the shear line. The plug turns along this boundary.',
-          'With no key, the spring pushes each driver pin down so that it sits across the shear line. The driver pin is in both the plug and the housing, so the plug cannot turn. It works like a bolt on a door.',
-          'When the right key is all the way in, the gap between the driver pin and the key pin lines up with the shear line on all five. No pin is across the shear line any more, so the plug can turn.',
+          'With no key, the spring pushes each driver pin down so that it sits across the shear line. The driver pin is in both the plug and the housing, so the plug cannot turn. It works like a bolt, the bar that holds a door shut.',
+          'When the right key is all the way in, the break between the driver pin and the key pin lines up with the shear line on all five. No pin is across the shear line any more, so the plug can turn.',
           'The teeth of the key push the pins up. The part of a tooth where a pin rests is called a cut (see {07}). In this model, the cut height plus the key-pin length is 10 at all five positions. That 10 is the height of the shear line. Where the cut is higher, the key pin is shorter.'],
-        'On all five, the gap between the driver pin and the key pin lines up with the shear line. The sum of cut height and key-pin length is shown under each pin'],
+        'On all five, the break between the driver pin and the key pin lines up with the shear line. The sum of cut height and key-pin length is shown under each pin'],
       ['Why a wrong key gets stopped', 'wrong',
         ['Where a cut is too low, the pins are not pushed up far enough. The driver pin stays across the shear line and stops the plug.',
           'Where a cut is too high, the pins are pushed up too far. This time the top end of the key pin passes the shear line and enters the hole in the housing. That key pin stops the plug.',
-          'Even with four of the five lined up, the plug cannot turn if the last one is off by a single step. You can check this in the Compare keys tab.',
+          'Even with four of the five lined up, the plug cannot turn if the last one is off by a single step. You can check this in the “Compare keys” tab.',
           'The key in this model has five cuts, and each cut can be one of five heights. That makes 5×5×5×5×5 = 3,125 different keys. Only one of them fits this lock.'],
         'Lifted too little, the driver pin is across the shear line. Lifted too far, the key pin is across it. A cross marks the pin that stops the plug'],
       ['From turning to pulling the key out', 'return',
@@ -93,38 +93,57 @@
         'In the turned position the housing wall is right above the key pin. In the starting position the hole is above it'],
       ['Why a lock can open with no key', 'binding',
         ['Even with no key, the plug turns if all five driver pins are moved above the shear line. Two tools are used for this. One is the tension wrench, which applies a turning force to the plug. The other is the pick, a thin rod that pushes the pins up one at a time.',
-          'The turning force is called tension. In English, the tool is called a tension wrench and the force is called tension. In Japan, the tool itself is sometimes called just “tension.”',
+          'The turning force is called tension, and the tool that applies it is a tension wrench. In Japan, the tool itself is sometimes called just “tension.”',
           'The five holes look as if they sit in a perfectly straight row. But machining always leaves tiny errors, so each hole is slightly out of place (the diagram draws the offsets larger than they really are). Because of that, the five driver pins do not all touch at once when tension is applied. Only the one that touches the edge of its hole first gets pinched between the edge of the plug hole and the edge of the housing hole. This is called binding.',
-          'When the pick pushes the pinched pin up and the gap between the two pins reaches the shear line, the plug turns a tiny bit. Even after the pick is lowered, the driver pin does not drop. It rests on the edge of the plug, which has turned a tiny bit, and stays above the shear line. This is called setting. Because the plug has turned a tiny bit, a different pin gets pinched next.',
-          'Repeat this for all five and no bolt is left, so the plug turns. Every lock has its own order, and it cannot be seen from outside. Real locks make this harder by using specially shaped pins and by keeping the hole offsets very small. You can try it in the Insert a tool tab.'],
-        'The five holes seen from above. The housing holes and the plug holes are slightly out of line, and only the driver pin of pin 3 is pinched between the edges of the two holes'],
+          'When the pick pushes the pinched pin up and the break between the two pins reaches the shear line, the plug turns a tiny bit. Even after the pick is lowered, the driver pin does not drop. It rests on the edge of the plug, which has turned a tiny bit, and stays above the shear line. This is called setting. Because the plug has turned a tiny bit, a different pin gets pinched next.',
+          'Do the same for all five and no bolt is left, so the plug turns. Every lock has its own order, and it cannot be seen from outside. Some real locks make this harder by using specially shaped pins and by keeping the hole offsets very small. You can try it in the “Insert a tool” tab.'],
+        'The five holes seen from above. The housing holes and the plug holes are slightly out of line, and only driver pin 3 is pinched between the edges of the two holes'],
       ['Cuts at pin positions', 'key-bitting',
-        ['Here, the Japanese term kagiyama refers to each cut where a key pin rests. The highlighted surfaces support the pins. Count the cuts from the shoulder, the step near the bow.'],
+        ['Here, a cut means each notch where a key pin rests. The highlighted surfaces are the contact surfaces that support the pins. Count the cuts from the shoulder, the step near the bow.'],
         'Five cuts are highlighted at the pin-contact surfaces and numbered from the shoulder'],
       ['Measuring cut height from the back', 'key-height',
-        ['Kagiyama height is measured vertically from the back of the blade, shown at the bottom, to the cut root where the key pin rests. This is the remaining height in this model, or root depth.',
-          'With the key supported at the same level, a larger root depth places the key pin higher. Values 1–5 adjust this height in the teaching model; they are separate from real key-cut codes.'],
-        'A key pin rests at a cut root, with a dimension line measuring from the back of the blade to the contact surface'],
-      ['Higher cut surface = shallower cut', 'key',
-        ['Here, cutting depth is the vertical distance from the original uncut top edge to the bottom of the cut. The locksmithing term is bitting depth.',
-          'On the same blade, a higher cut surface means a smaller cutting depth (a shallower cut). A lower cut surface means a greater cutting depth (a deeper cut). A higher cut surface lifts the key pin farther.'],
-        'Two cuts on one key blade compared from their shared bottom edge: a low surface in a deep cut and a high surface in a shallow cut'],
+        ['Cut height is the vertical distance from the back of the blade, shown at the bottom, to the bottom of the cut where the key pin rests. This model also calls it the remaining height. The locksmithing term is root depth.',
+          'With the key supported at the same level, a larger cut height places the key pin higher. Values 1–5 on the screen are teaching values that change the remaining height; they are separate from the cut codes of real keys.'],
+        'A key pin rests at the bottom of a cut, with a dimension line measuring the cut height from the back of the blade to the contact surface'],
+      ['Higher cut = smaller cut depth', 'key',
+        ['Here, cut depth is the vertical distance from the original uncut top edge to the bottom of the cut. The locksmithing term is bitting depth.',
+          'On the same blade, a higher cut means a smaller cut depth (a shallow cut). A lower cut means a greater cut depth (a deep cut). A higher cut also lifts the key pin farther.'],
+        'A deep cut and a shallow cut on one key blade, compared by the height of their contact surfaces above the shared bottom edge'],
       ['Pitch is the horizontal spacing', 'pitch',
-        ['Pitch is the horizontal distance between the centers of neighboring pin-contact positions. It is separate from the surface height or how deeply a cut is made. This model places all five contact positions at equal intervals.',
+        ['Pitch is the horizontal distance between the centers of neighboring pin-contact positions. It is separate from the remaining height and the cut depth. This model places all five contact positions at equal intervals.',
           'Cuts at the same height can join into a flat-looking surface. They still correspond to separate pin positions.'],
         'Vertical lines mark neighboring pin-contact centers and a horizontal dimension shows their pitch']
     ]
   };
 
-  // The cards are read in two groups: [heading, lead, number of cards].
+  // The cards are read in two groups: [heading, lead, number of cards,
+  // words to know before reading (optional)].
   const groups = {
     ja: [
       ['開くしくみ', '錠前の中の部品と、内筒が回る条件を、順に説明します。', 6],
-      ['鍵の形を読む言葉', '鍵のギザギザの形を表す、4つの言葉です。', 4]
+      ['鍵の形を読む言葉', '鍵のギザギザの形を表す、4つの言葉です。鍵を作る人が使う言葉なので、ここまでのカードより少し難しくなります。読む前に、次の言葉を確かめてください。', 4,
+        ['刻み：鍵を削ってできたへこみ',
+          '鍵山：ピンが当たる刻み。まわりより低くへこんだ所も「鍵山」と呼ぶ',
+          '接触面：鍵山のうち、ピンが乗る面',
+          '背中：ギザギザの反対側にある、まっすぐな辺',
+          '残る高さ：鍵山の高さの別の呼び方。削ったあとに、背中から鍵山まで残った高さ',
+          '垂直距離：まっすぐ縦に測った長さ',
+          '刃：鍵のうち、錠前の中に入る細長い部分',
+          'ショルダー：刃とつまみの間にある段。鍵を奥まで入れると、錠前の入口に当たる',
+          '刻み番号：実物の鍵で、刻みの深さを表す番号']]
     ],
     en: [
       ['How the lock opens', 'The parts inside the lock and when the plug can turn, explained in order.', 6],
-      ['Words for the shape of a key', 'Four words that describe the shape of the teeth on a key.', 4]
+      ['Words for the shape of a key', 'Four words that describe the shape of the teeth on a key. They are words used by people who make keys, so these cards are a little harder than the ones before. Check the words below before you read.', 4,
+        ['Notch: a dip made by cutting the key',
+          'Cut: a notch where a pin rests. The Japanese word for it means “key mountain,” even where the cut is a dip',
+          'Contact surface: the part of a cut where the pin rests',
+          'Back: the straight edge on the side opposite the teeth',
+          'Remaining height: another name for cut height. It is the height left between the back and the cut after cutting',
+          'Vertical distance: a length measured straight up and down',
+          'Blade: the long, thin part of the key that goes into the lock',
+          'Shoulder: the step between the blade and the bow. It meets the face of the lock when the key is all the way in',
+          'Cut code: on a real key, a number that stands for how deep a cut is']]
     ]
   };
 
@@ -189,6 +208,7 @@
       return '<section class="theory-group" aria-labelledby="theory-group-' + (i + 1) + '">' +
         '<h2 id="theory-group-' + (i + 1) + '">' + escape(group[0]) + '</h2>' +
         '<p class="small">' + escape(group[1]) + '</p>' +
+        (group[3] ? '<ul class="reading">' + group[3].map(function (word) { return '<li>' + escape(word) + '</li>'; }).join('') + '</ul>' : '') +
         '<div class="cards-grid">' + part + '</div></section>';
     }).join('');
     const quizHTML = quizzes[language].map(function (question, i) {
@@ -213,14 +233,14 @@
         '<p class="quiz-feedback sr-only" id="quiz-feedback-' + i + '" role="status" aria-live="polite" aria-atomic="true"></p>' +
         '</fieldset>';
     }).join('');
-    return '<p class="guide">' + (en ? 'Short texts and diagrams explain how the lock works. Five questions at the end let you check what you have read.' : '図と短い文で、錠前のしくみを説明します。最後に、5問の確認問題があります。') + '</p>' +
+    return '<p class="guide">' + (en ? 'Short texts and diagrams explain how the lock works. <a class="quiz-jump" href="#quiz-title">Five questions</a> at the end let you check what you have read.' : '図と短い文で、錠前のしくみを説明します。最後に、<a class="quiz-jump" href="#quiz-title">5問の確認問題</a>があります。') + '</p>' +
       groupHTML +
       '<section class="card quiz" aria-labelledby="quiz-title"><h2 id="quiz-title" tabindex="-1">' + (en ? 'Check your understanding' : '確認問題') + '</h2>' +
       '<p class="small">' + (en ? 'Choose one of the three answers. If you get one wrong, you can choose again as many times as you like.' : '3つの中から1つ選んでください。まちがえても、何度でも選び直せます。') + '</p>' +
       quizHTML +
       '<div class="quiz-end"><p id="quiz-score" role="status"></p><button type="button" id="quiz-reset">' + (en ? 'Start the questions over' : '最初からやり直す') + '</button></div></section>' +
       '<section class="card" aria-labelledby="sources-title"><h2 id="sources-title">' + (en ? 'This model and sources' : 'この模型と参考資料') + '</h2>' +
-      '<p>' + (en ? 'This model is a fictional lock with five pins. It shows the mechanism up to the point where the plug turns. Its dimensions do not come from any real product. The diagrams were drawn for this tool.' : 'この模型は、5本のピンを持つ架空の錠前です。内筒が回るまでのしくみを表示します。寸法は実在の製品のものではありません。図は、この教材のために描いたものです。') + '</p>' +
+      '<p>' + (en ? 'This model is a fictional lock with five pairs of pins. It covers the mechanism up to the point where the plug turns. Its dimensions do not come from any real product. The diagrams were drawn for this tool.' : 'この模型は、5組のピンを持つ架空の錠前です。内筒が回るまでのしくみを扱います。寸法は実在の製品のものではありません。図は、この教材のために描いたものです。') + '</p>' +
       '<p class="small">' + (en ? 'The Japanese terms for key cuts, their height, and pitch follow IPUSIRON’s book ハッカーの学校 鍵開けの教科書, in the section on parts of a key.' : '鍵山・高さ・ピッチの呼び方は、IPUSIRON『ハッカーの学校 鍵開けの教科書』の「鍵の部分名称」を参考にしています。') + '</p>' +
       '<p class="small">' + (en ? 'In reference material, depth and cut depth can mean either dimension. Do not rely on the word alone. Check where the measurement starts.' : '資料のdepthやcut depthは、削る深さにも残る高さにも使われます。名称だけで判断せず、どこから測った寸法かを確かめてください。') + '</p>' +
       '<div class="reference-links">' +
@@ -247,27 +267,30 @@
           'Compare keys: change one cut and compare with the matching key',
           'Learn: ten cards and five questions']],
       ['Moving the key and the pick',
-        ['Key: drag the key in the diagram left or right. The Insert key button moves it too',
-          'Key with a keyboard: select the key, then press the left and right arrow keys to move it 5% at a time, or Home and End to go to either end',
-          'Plug: when the key is all the way in and all five pins are lined up, Turn the plug turns it. Turn it back before pulling the key out',
-          'Numbered circles in Insert a key: the diagram switches to that pin seen from the front',
+        ['Key: drag the key in the diagram left or right. The “Insert key” button moves it too',
+          'Plug: when the key is all the way in and all five pins are lined up, “Turn the plug” turns it. Press “Turn back” before pulling the key out',
+          'Numbered circles in “Insert a key”: the diagram switches to that pin seen from the front',
           'Pick: select a numbered circle and the tip goes under that pin. Drag the pick up, down, left, or right. It drops when you let go',
-          'Pick with a keyboard: select a numbered circle, then press the up and down arrow keys',
-          'Tension (the turning force): use the switch above the diagram. When all five driver pins stay up, Turn the plug turns the plug',
+          'Tension (the turning force): use the switch above the diagram. When all five driver pins stay above the shear line, “Turn the plug” turns the plug',
           'Compare keys: choose a number, then lower or raise that one cut',
-          'Moving around: Tab goes to the next control. In the row of tabs, use the left and right arrow keys. Close this help with × or Esc']],
+          'Help: press × or the dimmed page around it to close'],
+        'With a keyboard, the controls work as follows.',
+        ['Key: press Tab until the key is selected, then press the left and right arrow keys to move it 5% at a time, or Home and End to go to either end',
+          'Pick: select a numbered circle, then press the up and down arrow keys',
+          'Moving around: Tab goes to the next control. In the row of tabs, use the left and right arrow keys',
+          'Help: Esc closes it']],
       ['Colors and words',
         ['Blue: driver pin (top pin)',
           'Orange: key pin (bottom pin)',
           'Gold: key',
           'Purple dashes: shear line (the boundary between the plug and the housing)',
           'Green: a pin that is lined up, or a driver pin that stayed up',
-          'Red-brown × and ↑: a pin stopping the plug, or the pin pinched right now',
+          'Red-brown × and arrow: a pin stopping the plug, or the pin pinched right now',
           'Gray rod: pick. Purple bar: tension wrench',
           'Plug: the inner cylinder that turns with the key. Housing: the outer cylinder that does not move',
           'Cut: the part of a tooth on the key where a pin rests']],
       ['What this tool leaves out',
-        'This is a fictional lock with five pins. Its dimensions do not come from any real product.',
+        'This is a fictional lock with five pairs of pins. Its dimensions do not come from any real product.',
         'It does not reproduce how strong the force is, friction, or the specially shaped pins that make a lock harder to open. It does not show how the door itself opens, and it does not teach techniques for opening a lock without a key.']
     ] : [
       ['このツールでわかること',
@@ -278,26 +301,29 @@
           '座学：10枚のカードと5問の確認問題']],
       ['鍵とピックの動かし方',
         ['鍵：図の鍵を左右にドラッグする。「鍵を入れる」のボタンでも動く',
-          '鍵（キーボード）：鍵を選び、左右の矢印キーで5%ずつ動かす。HomeとEndで端まで動く',
           '内筒：鍵を奥まで入れてピンが5本そろうと、「内筒を回す」で回せる。鍵を抜く前に「元に戻す」を押す',
           '鍵挿入の番号の丸：押した番号のピンを正面から見た図に替わる',
           'ピック：番号の丸を押すと、先がそのピンの下に入る。上下左右にドラッグでき、手を離すと下がる',
-          'ピック（キーボード）：番号の丸を選び、上下の矢印キーで上げ下げする',
-          'テンション（回す力）：図の上のスイッチでかける。上ピンが5本とも上に残ると、「内筒を回す」で回せる',
+          'テンション（回す力）：図の上のスイッチでかける。上ピンが5本ともシアラインの上に残ると、「内筒を回す」で回せる',
           '鍵を比べる：番号を選び、その鍵山を低くするか高くする',
-          '画面の移動：Tabキーで次の部品へ移る。タブの列では左右の矢印キーを使う。ヘルプは×かEscキーで閉じる']],
+          'ヘルプ：×か、まわりの暗い所を押して閉じる'],
+        'キーボードでは、次のように動かします。',
+        ['鍵：Tabキーで鍵を選び、左右の矢印キーで5%ずつ動かす。HomeとEndで端まで動く',
+          'ピック：番号の丸を選び、上下の矢印キーで上げ下げする',
+          '画面の移動：Tabキーで次の部品へ移る。タブの列では左右の矢印キーを使う',
+          'ヘルプ：Escキーで閉じる']],
       ['色と言葉',
         ['青：上ピン（トップピン）',
           '橙：下ピン（ボトムピン）',
           '金：鍵',
           '紫の点線：シアライン（内筒と外筒の境目）',
           '緑：そろったピン、または上に残った上ピン',
-          '赤茶の×と↑：内筒を止めているピン、またはいま挟まれているピン',
+          '赤茶の×と矢印：内筒を止めているピン、またはいま挟まれているピン',
           '灰色の棒：ピック。紫の棒：テンションレンチ',
           '内筒：鍵と一緒に回る内側の筒。外筒：動かない外側の筒',
           '鍵山：鍵のギザギザのうち、ピンが乗る所']],
       ['扱わないこと',
-        '5本のピンを持つ架空の錠前です。寸法は実在の製品のものではありません。',
+        '5組のピンを持つ架空の錠前です。寸法は実在の製品のものではありません。',
         '力の強さ、摩擦、開けにくくするための特別な形のピンは再現していません。扉が開くまでの動きと、鍵を使わずに開けるためのこつも扱いません。']
     ];
     return '<div class="help-sections">' + sections.map(function (section) {

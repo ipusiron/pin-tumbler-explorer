@@ -57,8 +57,8 @@ function boot(lang) {
     location: { search: '?lang=' + lang },
     localStorage: { getItem() { return null; }, setItem() {} },
     matchMedia() { return { matches: false, addEventListener() {} }; },
-    requestAnimationFrame() { return 0; }, cancelAnimationFrame() {},
-    addEventListener() {}, scrollTo() {}, scrollY: 0, DOMPoint: standIn()
+    requestAnimationFrame() { return 0; }, cancelAnimationFrame() {}, setTimeout() { return 0; },
+    addEventListener() {}, scrollTo() {}, scrollBy() {}, scrollY: 0, innerHeight: 700, DOMPoint: standIn()
   };
   context.window = context;
   vm.createContext(context);
@@ -170,13 +170,68 @@ test('the comparison tab changes one cut at a time and says when a change is put
   click('cut-higher');
   assert.match(text('compare-aha-text'), /5＋下ピンの長さ6＝11。10を1超えています。/);
   assert.doesNotMatch(text('compare-body'), /元に戻しました/);
-  // The changed key arrives in the key tab marked as a key the user made.
+  // The changed key arrives in the key tab under the name it had here, and
+  // the status says which key it is and what to do with it.
   click('transfer');
   assert.equal(page.elements.get('key-custom').hidden, false);
+  assert.equal(text('key-custom-name'), '変えた鍵');
   assert.equal(text('key-custom-cuts'), '3・5・2・5・3');
+  assert.equal(text('reason'), '「鍵を比べる」で4番の鍵山を1段高くした鍵です。図の鍵を右へ動かすか、「鍵を入れる」を押してください。');
   assert.equal(page.elements.get('panel-key').hidden, false);
   click('key-B');
   assert.equal(page.elements.get('key-custom').hidden, true);
+  assert.match(text('reason'), /^鍵がないとき、青い上ピン5本が紫の点線（シアライン）をまたいでいます。/);
+  // A key made with the number boxes is called a key the user made.
+  page.listeners.get('cut-0:change')({ target: { value: '4' } });
+  assert.equal(text('key-custom-name'), '作った鍵');
+  assert.equal(text('key-custom-cuts'), '4・5・2・4・3');
+});
+
+test('switching the turning force off after a pin went too far says that the pins dropped back', () => {
+  const page = boot('ja');
+  const text = id => page.elements.get(id).textContent;
+  const panel = page.elements.get('panel-tool');
+  page.listeners.get('tab-tool:click')();
+  assert.match(text('tool-body'), /^まず、上のスイッチでテンション（回す力）をかけてください。/);
+  assert.equal(text('tool-why'), '上ピンが5本ともシアラインの上に残ると、回せます。');
+  page.listeners.get('tool-tension:change')({ target: { checked: true } });
+  page.listeners.get('tool-side:click')({ target: { closest: selector => selector === '[data-tool-pin]' ? { dataset: { toolPin: '2' } } : null } });
+  assert.equal(panel.dataset.pick, 3);
+  const lift = value => page.listeners.get('tool-lift:input')({ target: { value: String(value) } });
+  lift(2);
+  assert.equal(panel.dataset.setCount, 1);
+  lift(3);
+  assert.equal(text('tool-title'), '上げすぎです');
+  page.listeners.get('tool-tension:change')({ target: { checked: false } });
+  assert.equal(panel.dataset.setCount, 0);
+  assert.equal(text('tool-body'), '回す力を切ったので、ピンはすべて元に戻りました。もう一度スイッチを入れて、最初からやり直してください。');
+  // The note is shown once: the next move of the pick replaces it.
+  page.listeners.get('tool-release:click')();
+  assert.doesNotMatch(text('tool-body'), /回す力を切ったので/);
+});
+
+test('under a finger the pick slider rests where the driver pin stays up; arrow keys move it freely', () => {
+  const page = boot('ja');
+  const panel = page.elements.get('panel-tool');
+  const lift = value => page.listeners.get('tool-lift:input')({ target: { value: String(value) } });
+  page.listeners.get('tab-tool:click')();
+  page.listeners.get('tool-tension:change')({ target: { checked: true } });
+  page.listeners.get('tool-side:click')({ target: { closest: selector => selector === '[data-tool-pin]' ? { dataset: { toolPin: '2' } } : null } });
+  page.listeners.get('tool-lift:pointerdown')();
+  lift(1.9);
+  assert.deepEqual([panel.dataset.lift, panel.dataset.setCount], [2, 1]);
+  lift(2.5);
+  assert.deepEqual([panel.dataset.lift, panel.dataset.setCount], [2, 1]);
+  lift(2.7);
+  assert.equal(page.elements.get('tool-title').textContent, '上げすぎです');
+  // With the keyboard, one step past the height is already too far.
+  page.listeners.get('tool-tension:change')({ target: { checked: false } });
+  page.listeners.get('tool-tension:change')({ target: { checked: true } });
+  page.listeners.get('tool-lift:change')();
+  lift(2);
+  assert.equal(panel.dataset.setCount, 1);
+  lift(2.05);
+  assert.equal(page.elements.get('tool-title').textContent, '上げすぎです');
 });
 
 test('a wrong answer points to a card, can be tried again, and only first tries count', () => {
@@ -233,7 +288,7 @@ test('the comparison tab and the cards on how the lock opens use the plain words
   const page = boot('ja');
   const markup = page.markup();
   const compare = markup.slice(markup.indexOf('<section id="panel-compare"'), markup.indexOf('<section id="panel-learn"'));
-  const opening = markup.slice(markup.indexOf('id="theory-01"'), markup.indexOf('id="theory-07"'));
+  const opening = markup.slice(markup.indexOf('id="theory-01"'), markup.indexOf('aria-labelledby="theory-group-2"'));
   const quiz = markup.slice(markup.indexOf('id="quiz-title"'), markup.indexOf('id="sources-title"'));
   const help = markup.slice(markup.indexOf('<dialog id="help"'));
   for (const part of [compare, opening, quiz, help]) {
@@ -262,11 +317,15 @@ test('only the matching key all the way in lets the plug turn, and the screen sa
   // Which key fits is not shown until a key has been tried.
   for (const name of ['A', 'B', 'C']) assert.equal(text('key-result-' + name).replace(/​/g, ''), 'まだ試していません');
   assert.equal(text('alignment'), 'そろったピン：0/5本');
-  assert.equal(turn.disabled, true);
+  // The button stays focusable while it cannot be used; it is marked as
+  // unavailable and tied to the line that gives the reason.
+  assert.equal(turn.dataset.locked, true);
+  assert.match(page.markup(), /<button type="button" id="turn-action" aria-describedby="key-why">/);
+  assert.match(page.markup(), /<button type="button" id="tool-turn" aria-describedby="tool-why">/);
   assert.equal(text('key-why'), '鍵を奥まで入れると回せます。');
   insert();
   assert.equal(text('alignment'), 'そろったピン：5/5本');
-  assert.equal(turn.disabled, false);
+  assert.equal(turn.dataset.locked, false);
   assert.equal(text('key-why'), '');
   assert.equal(text('key-action'), '鍵を抜く');
   assert.equal(text('key-result-B'), '合う鍵');
@@ -275,12 +334,32 @@ test('only the matching key all the way in lets the plug turn, and the screen sa
     assert.equal(page.elements.get('panel-key').dataset.insertion, 0);
     insert();
     assert.equal(text('alignment'), 'そろったピン：4/5本');
-    assert.equal(turn.disabled, true);
+    assert.equal(turn.dataset.locked, true);
     assert.equal(text('key-why'), 'ピンがそろっていないので回せません。');
     assert.equal(text('key-result-' + name), result);
     // Pressing the button anyway leaves the plug where it is.
     click('turn-action');
     assert.equal(page.elements.get('panel-key').dataset.angle, 0);
+  }
+});
+
+test('the English page keeps one word for each thing', () => {
+  const markup = boot('en').markup();
+  // "Gap" is only the space that opens under a driver pin that stayed up.
+  assert.doesNotMatch(markup, /gap between|gap lined up|gaps line up/i);
+  assert.doesNotMatch(read('app.js') + read('diagrams.js'), /The driver pin of|Lower pin|Kagiyama|Root depth is measured/);
+  assert.doesNotMatch(markup, /cutting depth|cut surface|turning force off once/i);
+  assert.match(markup, /Explore how keys, pins, and a lock work together/);
+});
+
+test('the style sheet covers forced colors and print, and has no rules for parts that are gone', () => {
+  const css = read('style.css');
+  assert.match(css, /@media\(forced-colors:active\)\{[\s\S]*Highlight/);
+  assert.match(css, /@media print\{[\s\S]*color-scheme:light/);
+  // Focus inside the white diagram frame keeps the color that shows on white.
+  assert.match(css, /\.stage\{[^}]*--focus:#005eae/);
+  for (const name of ['card-head', 'controls', 'front-svg', 'section-gap', 'unpublished']) {
+    assert.ok(!css.includes('.' + name), name + ' is still in style.css');
   }
 });
 

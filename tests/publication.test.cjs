@@ -80,6 +80,18 @@ test('the four cards on the words for a key keep their text', () => {
   ]) assert.ok(html.includes(sentence), sentence);
 });
 
+test('the second group of cards lists the words to know first, and the lead links to the questions', () => {
+  const context = {};
+  vm.runInNewContext(read('content.js'), context);
+  for (const lang of ['ja', 'en']) {
+    const html = context.PinContent.learning(lang);
+    const lead = html.slice(html.indexOf('id="theory-group-2"'), html.indexOf('id="theory-07"'));
+    assert.equal((lead.match(/<li>/g) || []).length, 9, lang);
+    assert.match(lead, lang === 'en' ? /Cut: a notch where a pin rests/ : /鍵山：ピンが当たる刻み。まわりより低くへこんだ所も「鍵山」と呼ぶ/);
+    assert.match(html.slice(0, html.indexOf('<section')), /<a class="quiz-jump" href="#quiz-title">/);
+  }
+});
+
 test('help has four sections in both languages', () => {
   const context = {};
   vm.runInNewContext(read('content.js'), context);
@@ -99,7 +111,7 @@ test('button and section names in both README files are the ones on the screen',
   const app = read('app.js'), ja = read('README.md'), en = read('README.en.md');
   for (const [japanese, english] of [
     ['鍵を入れる', 'Insert key'], ['鍵を抜く', 'Pull key out'], ['内筒を回す', 'Turn the plug'], ['元に戻す', 'Turn back'], ['止める', 'Stop'],
-    ['ゆっくり動かす', 'Move it slowly'], ['最初に戻す', 'Start over'], ['自分で鍵を作る', 'Make your own key'],
+    ['鍵の位置と速さ', 'Key position and speed'], ['最初に戻す', 'Start over'], ['自分で鍵を作る', 'Make your own key'],
     ['テンション（回す力）をかける', 'Apply tension (a turning force)'], ['スライダーで動かす', 'Move it with a slider'],
     ['ピックを下げる', 'Lower the pick'], ['ピックを抜いて最初に戻す', 'Take the pick out and start over'],
     ['なぜ1本だけ挟まれるの？（上から見た図）', 'Why is only one pin pinched? (top view)'],

@@ -1,6 +1,6 @@
 English · [日本語](README.md)
 
-# Pin Tumbler Explorer - Explore how keys, pins and a lock work together
+# Pin Tumbler Explorer - Explore how keys, pins, and a lock work together
 
 ![GitHub Repo stars](https://img.shields.io/github/stars/ipusiron/pin-tumbler-explorer?style=social)
 ![GitHub forks](https://img.shields.io/github/forks/ipusiron/pin-tumbler-explorer?style=social)
@@ -25,9 +25,9 @@ For local use, open [index.html](index.html) from this folder in your browser.
 
 ![The Insert a key tab with key B all the way in and all five pins lined up](assets/en/screenshot1.png)
 
-*Insert a key: with key B all the way in, the gap between the driver pin and the key pin lines up with the shear line on all five pins.*
+*Insert a key: with key B all the way in, the break between the driver pin and the key pin lines up with the shear line on all five pins.*
 
-![The Insert a tool tab with the driver pin of pin 3 staying up and the top view opened](assets/en/screenshot2.png)
+![The Insert a tool tab with driver pin 3 staying up and the top view opened](assets/en/screenshot2.png)
 
 *Insert a tool: with tension applied, pushing pin 3 up leaves its driver pin above the shear line, and pin 5 is pinched next. The lower diagram shows the hole offsets from above.*
 
@@ -38,7 +38,7 @@ For local use, open [index.html](index.html) from this folder in your browser.
 | Insert a key | Insert keys A, B, and C and watch the pins rise and fall along the cuts. When all five pins are lined up, turn the plug with a button. Change the cut heights to make your own key |
 | Insert a tool | Apply tension (a turning force) and push the pins up one at a time with a pick. A top view shows why just one pin gets pinched first |
 | Compare keys | Change just one cut and compare the key with the matching key side by side. Try the changed key in the Insert a key tab |
-| Learn | Ten illustrated cards (six on how the lock opens, four on words for the shape of a key) and five questions with three choices each |
+| Learn | Ten illustrated cards (six on how the lock opens, four on words for the shape of a key) and five questions with three choices each. A list of words to check comes before the cards on the shape of a key |
 
 - Controls inside the diagrams: drag the key left and right, drag the pick in any direction, and select the numbered circles 1 to 5
 - Few buttons: the Insert a key tab has two, Insert key / Pull key out and Turn the plug / Turn back. While something is moving, the button you pressed becomes Stop
@@ -63,8 +63,9 @@ The key cannot come out while the plug is turned, so turn the plug back first.
 On a wide screen, the side view and the front view sit next to each other.
 On a narrow screen, switch between them with Side | Front at the upper right of the diagram.
 Pressing Turn the plug switches to the front view, and the side view returns once the plug is back.
-Select a numbered circle in the diagram to see that pin from the front.
-Open “Move it slowly” for a key position slider, the speed setting, and Start over.
+Select a numbered circle in the diagram to switch to a view of that pin from the front.
+When you press Turn the plug, the view shows the pin you chose last (pin 3 at first).
+Open “Key position and speed” for a key position slider, the speed setting, and Start over.
 
 ### Compare a key that does not fit
 
@@ -75,35 +76,40 @@ The second line on each key button reads “Not tried yet” before you try that
 Once the key is all the way in, it changes to the result: “Fits,” “Low at pin 3,” or “High at pin 3.”
 
 Open “Make your own key” to change the heights of cuts 1 to 5 with the numbers 1 to 5.
+The shape of the key now appears above the numbers.
 Changing a number moves the key back outside the lock.
 
 In the Compare keys tab, choose a number and press Lower the cut or Raise the cut, then compare the key with the matching key side by side.
 Only one cut can be changed at a time, and choosing another number puts the earlier change back.
 Press Try this key in the lock to try the changed key in the Insert a key tab.
+The status text in the Insert a key tab says which cut was changed and by how many steps.
 
 ### Open the lock with a pick and tension
 
 1. Open the Insert a tool tab. No tension (turning force) is applied at first.
 2. Select a numbered circle in the diagram. The tip of the pick goes under that pin.
 3. Drag the pick up to push the pin up, then let go. The pick and the pin drop.
-4. Turn on the Apply tension (a turning force) switch. The pin marked with a red-brown ↑ is the one pinched right now.
-5. Push the pinched pin up until the gap between the driver pin and the key pin reaches the shear line, then let go. The driver pin turns green and stays up, and another pin gets pinched.
+4. Turn on the Apply tension (a turning force) switch. A purple tension wrench appears in the diagram. The pin marked with a red-brown arrow is the one pinched right now.
+5. Push the pinched pin up until the break between the driver pin and the key pin reaches the shear line, then let go. The driver pin turns green and stays up, and another pin gets pinched.
 6. When all five driver pins stay up, press Turn the plug.
 
 With the initial settings, the pins are pinched in the order 3, 5, 2, 1, 4.
-If a pin is lifted too far, its key pin crosses the shear line and the status reads “Lifted too far.”
-Switch the tension off once and every pin drops back.
+Once the break reaches the shear line, the pick rests at that height even if your finger moves a little farther.
+If you go well past that height, the key pin crosses the shear line and the status reads “Lifted too far.”
+Switch the tension off and every pin drops back.
 When Turn back brings the plug back to where it started, the tension goes off and all five driver pins drop.
 
 Open “Why is only one pin pinched? (top view)” to see the hole offsets from above.
 Change the turning direction or the hole offsets below that diagram, and the pins get pinched in a different order.
 Open “Move it with a slider” for a pick height slider, Lower the pick, and Take the pick out and start over.
 A pick raised with the slider stays up when you let go.
+A slider moved with a finger or a mouse also rests at the height where the driver pin stays up.
 
 ### Display and keyboard controls
 
 Use EN (JA on the English screen) at the upper right to switch languages, and the moon or sun icon to switch between light and dark.
 Press ? to open the help.
+Press × or the dimmed page around the help to close it.
 Tab moves to the next control, and Enter or Space presses a button.
 Space toggles the tension switch, and arrow keys move a slider.
 
@@ -123,7 +129,7 @@ Ways of using this tool in particular
 
 - Show a system that needs every condition: a teacher compares keys A and B, using 4/5 versus 5/5 to explain that one pin out of line stops the whole thing. This can illustrate an AND condition in authentication, but it does not rate a lock's resistance to attack.
 - Practice changing one thing at a time: a student of experiments or test design raises and lowers only cut 3 in Compare keys, then observes whether the driver pin or the key pin stops the plug. The example makes the purpose of leaving the other four cuts unchanged visible.
-- Distinguish measurement references: a student of making or technical drawing compares cards 08 and 09 to separate the cut height measured from the back from the cutting depth measured from the original top edge. Values 1–5 are teaching values, not machining dimensions.
+- Distinguish measurement references: a student of making or technical drawing compares cards 08 and 09 to separate the cut height measured from the back from the cut depth measured from the original top edge. Values 1–5 are teaching values, not machining dimensions.
 - Separate a supported pin from one that stayed up: an author preparing a mechanism explanation lowers the pick with tension off and on, comparing both pins dropping back against only the driver pin staying up. This does not calculate real friction or force.
 - Predict an order under changed conditions: a puzzle or lesson designer predicts the next pinched pin for the four combinations of hole offset patterns A and B and turning direction, then checks the diagram. The order comes from the hole offsets defined for this model; it does not predict the order in a real lock.
 
@@ -138,11 +144,11 @@ The display stops when the plug has turned; it does not show a door, latch, or b
 ### Cut height and when the plug turns
 
 The shear line is the boundary between the plug and the housing, and it exists even with no key.
-Adding a key pin's length to the height its tip rests at gives the height of the gap between the driver pin and the key pin.
+Adding a key pin's length to the height its tip rests at gives the height of the break between the driver pin and the key pin.
 The model uses a shear-line height of `10` and key-pin lengths of `[7, 5, 8, 6, 7]`, in order from pin 1.
 With the matching key, the cut height plus the key-pin length is 10 at all five positions.
 
-| Key | Cut heights (cut 1 to 5) | Gap heights with the key all the way in | Lined-up pins | Part that stops the plug |
+| Key | Cut heights (cut 1 to 5) | Break heights with the key all the way in | Lined-up pins | Part that stops the plug |
 |---|---|---|---|---|
 | Key A | `[3, 5, 1, 4, 3]` | `[10, 10, 9, 10, 10]` | 4/5 | Driver pin 3 |
 | Key B | `[3, 5, 2, 4, 3]` | `[10, 10, 10, 10, 10]` | 5/5 | None |
@@ -171,7 +177,7 @@ The screen calls this the “pinched” pin (in lock picking, this is called bin
 The top view replaces a tiny rotation of the cylinder with a movement on a flat plane.
 The hole offsets and the order in which pins get pinched are defined for teaching, not measured from a real lock.
 
-When the gap of the pinched pin reaches the shear line, its driver pin stays up (in lock picking, this is called setting).
+When the break of the pinched pin reaches the shear line, its driver pin stays up (in lock picking, this is called setting).
 Lowering the pick then lets only the key pin drop, leaving a gap below the driver pin.
 The model does not calculate falling time, gravitational acceleration, friction, or force magnitude.
 
@@ -180,7 +186,7 @@ This is a rule of the simplified model.
 Lowering the pick does not clear that state; switching the tension off does.
 A pin that is not pinched drops back when the pick is lowered, even after being lifted too far.
 Changing the tension, the turning direction, or the hole offsets drops every driver pin that stayed up and lowers the pick.
-Specially shaped pins, pins with more than one gap, and the detailed shape inside the keyhole are not reproduced.
+Specially shaped pins, pins with more than one break, and the detailed shape inside the keyhole are not reproduced.
 
 ## 🔒 Data handling and safeguards
 
@@ -207,13 +213,13 @@ The status text names the pins that are not lined up and says which pin is acros
 ### Does a higher cut mean a deeper cut?
 
 On the same blade, the relationship is the reverse.
-The smaller the cutting depth, the higher the cut that remains.
+The smaller the cut depth, the higher the cut that remains.
 Card 08 shows the height from the back to the bottom of the cut; card 09 shows the depth from the original top edge to the bottom of the cut.
 References measure depth from different places, so the word alone is not sufficient.
 
 ### Why does a pin remain up after the pick is lowered?
 
-While tension is applied, a driver pin whose gap reached the shear line stays up.
+While tension is applied, a driver pin whose break reached the shear line stays up.
 A key pin lifted too far across the shear line also remains, so tell “Driver pins staying up” from “Lifted too far” in the status text.
 Switching the tension off drops both.
 A pick raised with the slider does not drop, so lower it with Lower the pick.
@@ -307,6 +313,8 @@ pin-tumbler-explorer/            # Project root
 - Node.js 22 or later for tests; Python, Playwright, and Chromium for screenshot capture
 
 On a narrow screen, switch between the side view and the front view.
+Printing from dark mode uses the light colors.
+With an operating system contrast theme (forced colors), the selected tab and buttons and the switched-on switch are shown in system colors.
 With the operating system's reduced-motion setting enabled, the tool skips the movement and shows the state after it.
 
 ## 📄 License
