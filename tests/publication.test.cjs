@@ -94,3 +94,75 @@ test('the standalone page has local assets and a restrictive CSP without inline 
   for (const [, file] of html.matchAll(/(?:src|href)="([^"#:]+\.(?:js|css|svg))"/g)) assert.ok(fs.existsSync(path.join(root, file)), file);
   assert.match(read('app.js'), /href="https:\/\/github\.com\/ipusiron\/pin-tumbler-explorer" target="_blank" rel="noopener noreferrer"/);
 });
+
+test('button and section names in both README files are the ones on the screen', () => {
+  const app = read('app.js'), ja = read('README.md'), en = read('README.en.md');
+  for (const [japanese, english] of [
+    ['鍵を入れる', 'Insert key'], ['鍵を抜く', 'Pull key out'], ['内筒を回す', 'Turn the plug'], ['元に戻す', 'Turn back'], ['止める', 'Stop'],
+    ['ゆっくり動かす', 'Move it slowly'], ['最初に戻す', 'Start over'], ['自分で鍵を作る', 'Make your own key'],
+    ['テンション（回す力）をかける', 'Apply tension (a turning force)'], ['スライダーで動かす', 'Move it with a slider'],
+    ['ピックを下げる', 'Lower the pick'], ['ピックを抜いて最初に戻す', 'Take the pick out and start over'],
+    ['なぜ1本だけ挟まれるの？（上から見た図）', 'Why is only one pin pinched? (top view)'],
+    ['鍵山を低くする', 'Lower the cut'], ['鍵山を高くする', 'Raise the cut'], ['この鍵を入れてみる', 'Try this key in the lock'],
+    ['開きました', 'Unlocked'], ['上げすぎです', 'Lifted too far'], ['合う鍵', 'Fits']
+  ]) {
+    assert.ok(app.includes("'" + japanese + "'"), 'app.js: ' + japanese);
+    assert.ok(app.includes("'" + english + "'"), 'app.js: ' + english);
+    assert.ok(ja.includes(japanese), 'README.md: ' + japanese);
+    assert.ok(en.includes(english), 'README.en.md: ' + english);
+  }
+  for (const [japanese, english] of [['鍵挿入', 'Insert a key'], ['解錠ツール挿入', 'Insert a tool'], ['鍵を比べる', 'Compare keys'], ['座学', 'Learn']]) {
+    assert.ok(app.includes("'" + japanese.replace('ツール', 'ツール<wbr>').replace('鍵を', '鍵を<wbr>') + "','" + english + "'"), 'app.js: ' + japanese);
+    assert.ok(ja.includes('| ' + japanese + ' |'), japanese);
+    assert.ok(en.includes('| ' + english + ' |'), english);
+  }
+  // Names of controls that the screen does not have.
+  assert.doesNotMatch(ja, /鍵を挿入|回転を戻す|図を拡大|図全体|少し進める|配置A|拘束|保持|境界をまたぐ|ばね|模式図|キーウェイ/);
+  assert.doesNotMatch(en, /Return plug|Withdraw|[Ee]nlarged|[Ll]ayout A\b|\bHeld\b|\bOverset\b|[Kk]eyway/);
+});
+
+test('both README files state the number of cards, questions, and keys that the page has', () => {
+  const context = {};
+  vm.runInNewContext(read('content.js'), context);
+  const cards = (context.PinContent.learning('ja').match(/<article /g) || []).length;
+  const questions = context.PinContent.quiz('ja').length;
+  assert.deepEqual([cards, questions], [10, 5]);
+  const ja = read('README.md'), en = read('README.en.md');
+  assert.match(ja, /10枚の座学カード、5問の確認問題/);
+  assert.match(ja, /カード10枚（開くしくみ6枚、鍵の形を読む言葉4枚）と、3つの中から選ぶ確認問題5問/);
+  assert.match(en, /ten illustrated cards, and answer five questions/);
+  assert.match(en, /Ten illustrated cards \(six on how the lock opens, four on words for the shape of a key\) and five questions with three choices each/);
+  assert.match(ja, /^description_ja: ".*10枚の座学カードと5問の確認問題/m);
+  assert.match(ja, /^description_en: ".*ten illustrated cards with five questions/m);
+  assert.doesNotMatch(ja + en, /9枚|\bnine\b/i);
+  assert.equal(5 ** core.POSITIONS.length, 3125);
+  assert.match(ja, /5×5×5×5×5＝3125通り/);
+  assert.match(en, /5×5×5×5×5 = 3,125/);
+});
+
+test('both README files give the order in which the pins get pinched with the initial settings', () => {
+  let tool = core.updateTool(core.createToolState(), { type: 'configure', tension: true });
+  const order = [];
+  for (let step = 0; step < 5; step++) {
+    const i = core.sampleTool(tool).bindingIndex;
+    order.push(i + 1);
+    tool = core.updateTool(tool, { type: 'contact', selected: i, inserted: 1, lift: core.H - core.LENGTHS[i] });
+    tool = core.updateTool(tool, { type: 'contact', selected: i, inserted: 1, lift: 0 });
+  }
+  assert.equal(core.sampleTool(tool).canTurn, true);
+  assert.deepEqual(order, [3, 5, 2, 1, 4]);
+  assert.match(read('README.md'), /3番、5番、2番、1番、4番の順に挟まれます/);
+  assert.match(read('README.en.md'), /pinched in the order 3, 5, 2, 1, 4/);
+});
+
+test('the page description for crawlers matches the text the script sets, and the share image keeps its name', () => {
+  const html = read('index.html'), app = read('app.js');
+  const description = html.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(app.includes("U('" + description + "', '"), 'app.js sets a different Japanese description');
+  assert.match(description, /ピンタンブラー錠/);
+  const shared = html.match(/<meta property="og:description" content="([^"]+)">/)[1];
+  assert.match(shared, /ピンタンブラー錠/);
+  assert.match(shared, /10枚の座学カードと5問の確認問題/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/ipusiron\.github\.io\/pin-tumbler-explorer\/assets\/screenshot1\.png">/);
+  assert.ok(fs.existsSync(path.join(root, 'assets', 'screenshot1.png')));
+});

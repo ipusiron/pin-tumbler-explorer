@@ -242,3 +242,70 @@ test('the comparison tab and the cards on how the lock opens use the plain words
   }
   assert.equal((compare.match(/role="status"/g) || []).length, 1);
 });
+
+test('the key tab uses the plain words and has one status area', () => {
+  const markup = boot('ja').markup();
+  const panel = markup.slice(markup.indexOf('<section id="panel-key"'), markup.indexOf('<section id="panel-tool"'));
+  assert.ok(panel.length > 200);
+  assert.doesNotMatch(panel, /揃|一致|境界|持ち上げ|接触面|抜去|回転を戻す|元の角度|側面図|断面|ばね|キーウェイ|参考表示|追従|過剰|図を拡大|おすすめ/);
+  assert.equal((panel.match(/role="status"/g) || []).length, 1);
+  // The diagrams keep their listeners, so the template creates each one once.
+  for (const id of ['side', 'front']) assert.equal(panel.split('id="' + id + '"').length, 2, id);
+});
+
+test('only the matching key all the way in lets the plug turn, and the screen says why not', () => {
+  const page = boot('ja');
+  const click = id => page.listeners.get(id + ':click')({ target: { closest() { return null; } } });
+  const text = id => page.elements.get(id).textContent;
+  const insert = () => page.listeners.get('insertion:input')({ target: { value: '1000' } });
+  const turn = page.elements.get('turn-action');
+  // Which key fits is not shown until a key has been tried.
+  for (const name of ['A', 'B', 'C']) assert.equal(text('key-result-' + name).replace(/​/g, ''), 'まだ試していません');
+  assert.equal(text('alignment'), 'そろったピン：0/5本');
+  assert.equal(turn.disabled, true);
+  assert.equal(text('key-why'), '鍵を奥まで入れると回せます。');
+  insert();
+  assert.equal(text('alignment'), 'そろったピン：5/5本');
+  assert.equal(turn.disabled, false);
+  assert.equal(text('key-why'), '');
+  assert.equal(text('key-action'), '鍵を抜く');
+  assert.equal(text('key-result-B'), '合う鍵');
+  for (const [name, result] of [['A', '3番が低い'], ['C', '3番が高い']]) {
+    click('key-' + name);
+    assert.equal(page.elements.get('panel-key').dataset.insertion, 0);
+    insert();
+    assert.equal(text('alignment'), 'そろったピン：4/5本');
+    assert.equal(turn.disabled, true);
+    assert.equal(text('key-why'), 'ピンがそろっていないので回せません。');
+    assert.equal(text('key-result-' + name), result);
+    // Pressing the button anyway leaves the plug where it is.
+    click('turn-action');
+    assert.equal(page.elements.get('panel-key').dataset.angle, 0);
+  }
+});
+
+test('folded sections stay open across a language change', () => {
+  const page = boot('ja');
+  const folds = ['key-edit', 'key-slow', 'tool-slow', 'tool-top-fold'];
+  for (const id of folds) {
+    assert.ok(page.markup().includes('<details id="' + id + '">'), id);
+    page.listeners.get(id + ':toggle')({ target: { open: true } });
+  }
+  page.listeners.get('language:click')();
+  for (const id of folds) assert.ok(page.markup().includes('<details id="' + id + '" open>'), id);
+});
+
+test('the screenshot script only uses ids and attributes that the page still has', () => {
+  const script = read('scripts/capture-screenshots.py');
+  const markup = boot('ja').markup();
+  const ids = new Set([...script.matchAll(/#([a-z][\w-]*)/gi)].map(match => match[1]));
+  assert.ok(ids.size >= 10, 'no selectors were found in the script');
+  for (const id of ids) assert.ok(markup.includes(' id="' + id + '"'), id);
+  for (const [, name] of script.matchAll(/\[(data-[a-z-]+)[=\]]/g)) assert.ok(read('diagrams.js').includes("'" + name + "'"), name);
+  for (const [, name] of script.matchAll(/to_have_attribute\('(data-[a-z-]+)'/g)) {
+    const property = name.slice(5).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+    assert.ok(read('app.js').includes('dataset.' + property + '='), name);
+  }
+  assert.match(script, /label\[for="tool-tension"\] \.switch-track/);
+  assert.match(markup, /<label class="tension-switch" for="tool-tension">.*?class="switch-track"/);
+});
