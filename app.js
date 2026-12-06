@@ -373,6 +373,7 @@
     return U(`${pin.index}番は${pin.blocker==='upper'?'持ち上げ不足で上ピン':'持ち上げすぎで下ピン'}が境界をまたいでいます。`,`Pin ${pin.index}: ${pin.blocker==='upper'?'too low; the driver pin':'too high; the key pin'} crosses the boundary.`);
   }
   function render() {
+    if(state.insertion>0&&$('key-feedback').textContent)$('key-feedback').textContent='';
     const model=C.sample(state.key,state.insertion), turning=state.angle>0, keyMovable=canMoveKey();
     const draw={key:state.key,insertion:state.insertion,angle:state.angle,selected:state.selected,lang:state.lang,keyInteractive:keyMovable};
     $('panel-key').dataset.insertion=state.insertion;$('panel-key').dataset.angle=state.angle;$('panel-key').dataset.phase=state.phase;$('panel-key').dataset.playing=state.playing;
