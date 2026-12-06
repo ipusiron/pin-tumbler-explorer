@@ -33,6 +33,8 @@
   const wide = matchMedia('(min-width: 1024px)');
   // Below this width the pick diagram gets a taller strip for the numbers.
   const narrow = matchMedia('(max-width: 389px)');
+  // Below this width the key diagram gets the taller strip as well.
+  const small = matchMedia('(max-width: 359px)');
   const U = (ja, en) => state.lang === 'ja' ? ja : en;
   const save = (name) => { try { localStorage.setItem('pin-tumbler-' + name, state[name]); } catch (_) {} };
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
@@ -78,7 +80,7 @@
             <p class="small">${U('この模型の鍵は、5×5×5×5×5＝3125通りあります。この錠前に合うのは、そのうち1本だけです。', 'This model has 5×5×5×5×5 = 3,125 possible keys. Only one of them fits this lock.')}</p>
           </div></details>
           <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="key">${U('金：鍵','Gold: key')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="aligned-mark">${U('緑の丸：そろったピン','Green circle: lined-up pin')}</span><span class="blocked-mark">${U('赤茶の×：内筒を止めているピン','Red-brown ×: pin stopping the plug')}</span></div>
-          <p class="small">${U('図の下の番号を押すと、そのピンを正面から見た図になります。ピンの長さは変わりません。上下に動くだけです。', 'Select a number under the diagram to see that pin from the front. The pins never change length. They only move up and down.')}</p>
+          <p class="small">${U('図の下の番号を押すと、そのピンを正面（鍵を入れる側）から見た図になります。ピンの長さは変わりません。上下に動くだけです。', 'Select a number under the diagram to see that pin from the front (the side where the key goes in). The pins never change length. They only move up and down.')}</p>
         </div>
       </section>
       <section id="panel-tool" class="panel" role="tabpanel" aria-labelledby="tab-tool">
@@ -618,7 +620,7 @@
   function render() {
     const model=C.sample(state.key,state.insertion), turning=state.angle>0, keyMovable=canMoveKey();
     const draw={key:state.key,insertion:state.insertion,angle:state.angle,selected:state.selected,lang:state.lang,keyInteractive:keyMovable,
-      crop:!wide.matches,large:true,markSelected:wide.matches||state.frontSeen,showBlockers:state.insertion===1,hint:state.insertion===0&&keyMovable&&!state.playing};
+      crop:!wide.matches,tall:small.matches,tight:narrow.matches,large:true,markSelected:wide.matches||state.frontSeen,showBlockers:state.insertion===1,hint:state.insertion===0&&keyMovable&&!state.playing};
     const panel=$('panel-key');
     panel.dataset.insertion=state.insertion;panel.dataset.angle=state.angle;panel.dataset.phase=state.phase;panel.dataset.playing=state.playing;panel.dataset.aligned=model.alignedCount;
     ['key','tool','compare','learn'].forEach(tab=>{$('panel-'+tab).hidden=tab!==state.tab;$('tab-'+tab).setAttribute('aria-selected',state.tab===tab);$('tab-'+tab).tabIndex=state.tab===tab?0:-1;});
@@ -725,7 +727,7 @@
     const active=document.activeElement,focusedPin=$('tool-side').contains(active)?active.closest('[data-tool-pin]'):null;
     const focusedIndex=focusedPin?focusedPin.dataset.toolPin:null;
     const draw={key:C.CORRECT,insertion:0,angle:state.toolAngle*(model.direction==='ccw'?-1:1),selected:state.toolSelected,lang:state.lang,mode:'tool',toolPosition:C.POSITIONS[state.toolSelected]/C.TIP,toolInserted:state.toolInserted,toolLift:state.toolLift,pins,toolModel:model,tension:model.tension,direction:model.direction,
-      crop:!wide.matches,tall:narrow.matches,large:true};
+      crop:!wide.matches,tall:narrow.matches,tight:narrow.matches,large:true};
     D.renderSide($('tool-side'),draw);D.renderFront($('tool-front'),draw);D.renderTop($('tool-top'),draw);
     $('tool-side').classList.toggle('is-dragging',!!toolDrag);
     if(focusedIndex!==null&&!turning&&(wide.matches||state.toolView==='side'))$('tool-side').querySelector(`[data-tool-pin="${focusedIndex}"]`).focus({preventScroll:true});
@@ -756,5 +758,6 @@
   reducedMotion.addEventListener('change',()=>{if(state.playing){pause();render();}});
   wide.addEventListener('change',()=>{finishKeyDrag();render();});
   narrow.addEventListener('change',()=>{if(toolDrag)finishToolDrag(true);render();});
+  small.addEventListener('change',()=>{finishKeyDrag();render();});
   shell();
 })();
