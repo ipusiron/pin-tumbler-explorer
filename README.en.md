@@ -167,11 +167,11 @@ The front view shows the current angle; the side view shows the pin positions be
 Tension is a force that tries to turn the plug.
 The tool that applies it is called a tension wrench.
 The model treats tension only as on or off, and it selects the one pin that touches the edge of its hole first from the offsets of the hole centers.
-The screen calls this the “pinched” pin (the term is binding).
+The screen calls this the “pinched” pin (in lock picking, this is called binding).
 The top view replaces a tiny rotation of the cylinder with a movement on a flat plane.
 The hole offsets and the order in which pins get pinched are defined for teaching, not measured from a real lock.
 
-When the gap of the pinched pin reaches the shear line, its driver pin stays up (the term is setting).
+When the gap of the pinched pin reaches the shear line, its driver pin stays up (in lock picking, this is called setting).
 Lowering the pick then lets only the key pin drop, leaving a gap below the driver pin.
 The model does not calculate falling time, gravitational acceleration, friction, or force magnitude.
 

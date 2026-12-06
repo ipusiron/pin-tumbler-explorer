@@ -45,6 +45,8 @@ def main():
                 expect(page.locator('#panel-key')).to_have_attribute('data-angle', '0')
                 expect(page.locator('#alignment')).to_contain_text('5/5')
                 expect(page.locator('#turn-action')).to_be_enabled()
+                # Move the pointer off the buttons so none is drawn hovered.
+                page.mouse.move(0, 0)
                 page.locator('#panel-key > .card').screenshot(path=str(destination / 'screenshot1.png'), caret='initial')
                 # Tension on, with the first pinched driver pin staying up after
                 # the pick is lowered, and the top view of the holes opened.
@@ -58,6 +60,7 @@ def main():
                 expect(page.locator('#panel-tool')).to_have_attribute('data-binding', '5')
                 page.locator('#tool-top-fold > summary').click()
                 expect(page.locator('#tool-top')).to_be_visible()
+                page.mouse.move(0, 0)
                 page.locator('#panel-tool > .card').screenshot(path=str(destination / 'screenshot2.png'), caret='initial')
                 if errors:
                     raise RuntimeError('\n'.join(errors))
