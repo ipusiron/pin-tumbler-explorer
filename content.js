@@ -32,8 +32,9 @@
       ['合わない鍵で止まる理由', 'wrong',
         ['鍵山が低い所では、ピンを押し上げきれません。上ピンがシアラインをまたいだままになり、内筒を止めます。',
           '鍵山が高い所では、ピンを押し上げすぎます。今度は下ピンの上の端がシアラインを越え、外筒の穴に入ります。この下ピンが内筒を止めます。',
-          '5本のうち4本がそろっていても、残りの1本が1段ずれているだけで、内筒は回りません。「鍵を比べる」のタブで確かめられます。'],
-        '上げ足りないときは上ピンが、上げすぎのときは下ピンが、シアラインをまたぐ図'],
+          '5本のうち4本がそろっていても、残りの1本が1段ずれているだけで、内筒は回りません。「鍵を比べる」のタブで確かめられます。',
+          'この模型の鍵山は5か所で、高さはそれぞれ5通りです。鍵の形は、全部で5×5×5×5×5＝3125通りあります。この錠前に合うのは、そのうち1本だけです。'],
+        '上げ足りないときは上ピンが、上げすぎのときは下ピンが、シアラインをまたぐ図。止めているピンに×の印がある'],
       ['回した後に鍵を抜くまで', 'return',
         ['内筒を回すと、鍵と下ピンは内筒と一緒に回ります。上ピンとバネは、外筒の穴に残ります。',
           '回した位置では、鍵を抜けません。鍵を抜くには、下ピンが鍵山に押されて上下に動く必要があります。ところが、回した位置では下ピンの真上が外筒の壁です。下ピンが上へ動けないので、鍵山が下ピンに当たって止まります。',
@@ -41,11 +42,11 @@
         '内筒を回した位置では下ピンの真上が外筒の壁になり、元の位置では真上に穴が並ぶ図'],
       ['鍵がなくても開く理由', 'binding',
         ['鍵がなくても、5本の上ピンをシアラインの上へどかせば、内筒は回ります。そのために、道具を2つ使います。1つは、内筒に回す力をかける「テンションレンチ」です。もう1つは、ピンを1本ずつ押し上げる細い棒「ピック」です。',
-          '回す力のことを「テンション」と呼びます。英語では、道具をtension wrench、力をtensionと呼び分けます。日本では、道具も「テンション」と呼ぶことが多いです。',
-          '5つの穴は、まっすぐ1列に並んでいるように見えます。しかし、工作にはわずかな誤差があり、穴の位置は少しずつずれています（図は、ずれを実際より大きく描いています）。そのため、テンションをかけても、5本の上ピンが同時に当たることはありません。最初に穴のふちに当たった1本だけが、内筒と外筒に挟まれます。これを「バインド」と呼びます。',
-          '挟まれたピンをピックで押し上げ、上ピンと下ピンの切れ目がシアラインに届くと、内筒がわずかに回ります。ピックを下げても、上ピンは内筒の上に乗り、シアラインの上に残ります。これを「セット」と呼びます。内筒がわずかに回ったので、今度は別の1本が挟まれます。',
+          '回す力のことを「テンション」と呼びます。英語では、道具をtension wrench、力をtensionと呼び分けます。日本では、道具のことも「テンション」と呼ぶことがあります。',
+          '5つの穴は、まっすぐ1列に並んでいるように見えます。しかし、工作にはわずかな誤差があり、穴の位置は少しずつずれています（図は、ずれを実際より大きく描いています）。そのため、テンションをかけても、5本の上ピンが同時に当たることはありません。最初に穴のふちに当たった1本だけが、内筒の穴のふちと外筒の穴のふちに挟まれます。これを「バインド」と呼びます。',
+          '挟まれたピンをピックで押し上げ、上ピンと下ピンの切れ目がシアラインに届くと、内筒がわずかに回ります。ピックを下げても、上ピンは下がりません。わずかに回った内筒のふちに乗って、シアラインの上に残ります。これを「セット」と呼びます。内筒がわずかに回ったので、今度は別の1本が挟まれます。',
           'これを5本くり返すと、かんぬきがなくなり、内筒が回ります。挟まれる順番は錠前1個ごとに違い、外からは見えません。実物の錠前は、ピンの形を変えたり穴のずれを小さくしたりして、この開け方を難しくしています。「解錠ツール挿入」のタブで確かめられます。'],
-        '5つの穴を上から見た図。外筒の穴と内筒の穴が少しずつずれていて、3番の上ピンだけが穴のふちに当たっている'],
+        '5つの穴を上から見た図。外筒の穴と内筒の穴が少しずつずれていて、3番の上ピンだけが2つの穴のふちに挟まれている'],
       ['鍵山はピンが当たる刻み', 'key-bitting',
         ['この教材では、下ピンが当たる各刻みを「鍵山（かぎやま）」と呼びます。図で色を付けた部分が、ピンを支える接触面です。鍵山はショルダー（つまみ寄りの段）の近くから数えます。'],
         'ピンが当たる5か所の刻みを強調し、ショルダー側から鍵山を数える図'],
@@ -82,8 +83,9 @@
       ['Why a wrong key gets stopped', 'wrong',
         ['Where a cut is too low, the pins are not pushed up far enough. The driver pin stays across the shear line and stops the plug.',
           'Where a cut is too high, the pins are pushed up too far. This time the top end of the key pin passes the shear line and enters the hole in the housing. That key pin stops the plug.',
-          'Even with four of the five lined up, the plug cannot turn if the last one is off by a single step. You can check this in the Compare keys tab.'],
-        'Lifted too little, the driver pin is across the shear line. Lifted too far, the key pin is across it'],
+          'Even with four of the five lined up, the plug cannot turn if the last one is off by a single step. You can check this in the Compare keys tab.',
+          'The key in this model has five cuts, and each cut can be one of five heights. That makes 5×5×5×5×5 = 3,125 different keys. Only one of them fits this lock.'],
+        'Lifted too little, the driver pin is across the shear line. Lifted too far, the key pin is across it. A cross marks the pin that stops the plug'],
       ['From turning to pulling the key out', 'return',
         ['When the plug turns, the key and the key pins turn with it. The driver pins and springs stay in the holes of the housing.',
           'The key cannot come out while the plug is turned. For the key to come out, the cuts must push the key pins up and down. But in the turned position, the housing wall is right above each key pin. The key pins cannot move up, so the cuts catch on them.',
@@ -91,11 +93,11 @@
         'In the turned position the housing wall is right above the key pin. In the starting position the hole is above it'],
       ['Why a lock can open with no key', 'binding',
         ['Even with no key, the plug turns if all five driver pins are moved above the shear line. Two tools are used for this. One is the tension wrench, which applies a turning force to the plug. The other is the pick, a thin rod that pushes the pins up one at a time.',
-          'The turning force is called tension. In English, the tool is called a tension wrench and the force is called tension. In Japan, the tool itself is often called just “tension.”',
-          'The five holes look as if they sit in a perfectly straight row. But machining always leaves tiny errors, so each hole is slightly out of place (the diagram draws the offsets larger than they really are). Because of that, the five driver pins do not all touch at once when tension is applied. Only the one that touches the edge of its hole first gets pinched between the plug and the housing. This is called binding.',
-          'When the pick pushes the pinched pin up and the gap between the two pins reaches the shear line, the plug turns a tiny bit. Even after the pick is lowered, the driver pin rests on top of the plug and stays above the shear line. This is called setting. Because the plug has turned a tiny bit, a different pin gets pinched next.',
+          'The turning force is called tension. In English, the tool is called a tension wrench and the force is called tension. In Japan, the tool itself is sometimes called just “tension.”',
+          'The five holes look as if they sit in a perfectly straight row. But machining always leaves tiny errors, so each hole is slightly out of place (the diagram draws the offsets larger than they really are). Because of that, the five driver pins do not all touch at once when tension is applied. Only the one that touches the edge of its hole first gets pinched between the edge of the plug hole and the edge of the housing hole. This is called binding.',
+          'When the pick pushes the pinched pin up and the gap between the two pins reaches the shear line, the plug turns a tiny bit. Even after the pick is lowered, the driver pin does not drop. It rests on the edge of the plug, which has turned a tiny bit, and stays above the shear line. This is called setting. Because the plug has turned a tiny bit, a different pin gets pinched next.',
           'Repeat this for all five and no bolt is left, so the plug turns. Every lock has its own order, and it cannot be seen from outside. Real locks make this harder by using specially shaped pins and by keeping the hole offsets very small. You can try it in the Insert a tool tab.'],
-        'The five holes seen from above. The housing holes and the plug holes are slightly out of line, and only the driver pin of pin 3 touches the edge of its hole'],
+        'The five holes seen from above. The housing holes and the plug holes are slightly out of line, and only the driver pin of pin 3 is pinched between the edges of the two holes'],
       ['Cuts at pin positions', 'key-bitting',
         ['Here, the Japanese term kagiyama refers to each cut where a key pin rests. The highlighted surfaces support the pins. Count the cuts from the shoulder, the step near the bow.'],
         'Five cuts are highlighted at the pin-contact surfaces and numbered from the shoulder'],
@@ -117,11 +119,11 @@
   // The cards are read in two groups: [heading, lead, number of cards].
   const groups = {
     ja: [
-      ['開くしくみ', '錠前の中の部品と、内筒が回る条件を、順に読みます。', 6],
+      ['開くしくみ', '錠前の中の部品と、内筒が回る条件を、順に説明します。', 6],
       ['鍵の形を読む言葉', '鍵のギザギザの形を表す、4つの言葉です。', 4]
     ],
     en: [
-      ['How the lock opens', 'Read about the parts inside the lock and when the plug can turn, in order.', 6],
+      ['How the lock opens', 'The parts inside the lock and when the plug can turn, explained in order.', 6],
       ['Words for the shape of a key', 'Four words that describe the shape of the teeth on a key.', 4]
     ]
   };
@@ -136,7 +138,7 @@
       ['合う鍵より鍵山が高い鍵を入れると、内筒を止めるのはどれですか。', ['上ピン', '下ピン', 'どちらも止めない'], 1,
         '鍵山が高いと、下ピンを押し上げすぎます。下ピンの上の端が外筒の穴に入り、内筒を止めます。', 4, ''],
       ['鍵山の高さが5通り、鍵山が5か所なら、鍵は全部で何通りですか。', ['25通り', '125通り', '3125通り'], 2,
-        '5×5×5×5×5＝3125通りです。この模型の錠前に合う鍵は、そのうち1本だけです。', 7,
+        '5×5×5×5×5＝3125通りです。この模型の錠前に合う鍵は、そのうち1本だけです。', 4,
         '鍵山が2か所なら、5×5＝25通りです。'],
       ['回す力をかけると、1本だけが先に挟まれるのはなぜですか。', ['バネの強さが違うから', '穴の位置がわずかにずれているから', 'ピンの長さが違うから'], 1,
         '穴の位置には、工作のわずかな誤差があります。そのため、最初に穴のふちに当たった1本だけが挟まれます。', 6, ''],
@@ -149,7 +151,7 @@
       ['If a key has a cut higher than the matching key, which part stops the plug?', ['The driver pin', 'The key pin', 'Neither one'], 1,
         'A cut that is too high pushes the key pin up too far. The top end of the key pin enters the hole in the housing and stops the plug.', 4, ''],
       ['With five possible heights at each of five cuts, how many different keys are there?', ['25', '125', '3,125'], 2,
-        '5×5×5×5×5 = 3,125. Only one of them fits the lock in this model.', 7,
+        '5×5×5×5×5 = 3,125. Only one of them fits the lock in this model.', 4,
         'With two cuts, there would be 5×5 = 25 keys.'],
       ['When a turning force is applied, why does just one pin get pinched first?', ['The springs differ in strength', 'The holes are slightly out of line', 'The pins differ in length'], 1,
         'Machining leaves tiny errors in where the holes are. So only the pin that touches the edge of its hole first gets pinched.', 6, ''],
@@ -205,22 +207,22 @@
         '<div class="quiz-result">' +
         '<p class="quiz-wait">' + (en ? 'The result appears here after you choose.' : '答えを選ぶと、ここに結果が出ます。') + '</p>' +
         '<p class="quiz-right"><b>' + (en ? 'Correct. ' : '正解です。') + '</b>' + escape(question[3]) + '</p>' +
-        '<div class="quiz-wrong"><p>' + escape(wrong) + '</p>' +
-        '<a class="quiz-review" id="quiz-review-' + i + '" href="#theory-' + number + '">' + (en ? 'Read card ' + number : 'カード' + number + 'を読む') + '</a></div>' +
+        '<p class="quiz-wrong"><span>' + escape(wrong) + '</span> ' +
+        '<a class="quiz-review" id="quiz-review-' + i + '" href="#theory-' + number + '">' + (en ? 'Read card ' + number : 'カード' + number + 'を読む') + '</a></p>' +
         '</div>' +
         '<p class="quiz-feedback sr-only" id="quiz-feedback-' + i + '" role="status" aria-live="polite" aria-atomic="true"></p>' +
         '</fieldset>';
     }).join('');
-    return '<p class="guide">' + (en ? 'Short texts and diagrams explain how the lock works. Five questions at the end let you check what you have read.' : '図と短い文で、錠前のしくみを読みます。最後に、5問の確認問題があります。') + '</p>' +
+    return '<p class="guide">' + (en ? 'Short texts and diagrams explain how the lock works. Five questions at the end let you check what you have read.' : '図と短い文で、錠前のしくみを説明します。最後に、5問の確認問題があります。') + '</p>' +
       groupHTML +
       '<section class="card quiz" aria-labelledby="quiz-title"><h2 id="quiz-title" tabindex="-1">' + (en ? 'Check your understanding' : '確認問題') + '</h2>' +
       '<p class="small">' + (en ? 'Choose one of the three answers. If you get one wrong, you can choose again as many times as you like.' : '3つの中から1つ選んでください。まちがえても、何度でも選び直せます。') + '</p>' +
       quizHTML +
       '<div class="quiz-end"><p id="quiz-score" role="status"></p><button type="button" id="quiz-reset">' + (en ? 'Start the questions over' : '最初からやり直す') + '</button></div></section>' +
-      '<section class="card" aria-labelledby="sources-title"><h2 id="sources-title">' + (en ? 'Model and sources' : '表示するモデルと参考資料') + '</h2>' +
-      '<p>' + (en ? 'This fictional five-pair model shows the mechanism up to rotation of the plug. Its dimensions do not match a particular product. The diagrams are original illustrations.' : '5組のピンを持つ架空の錠前で、内筒が回るまでを表示します。寸法は特定の製品に対応していません。図は本ツール用に作成しています。') + '</p>' +
+      '<section class="card" aria-labelledby="sources-title"><h2 id="sources-title">' + (en ? 'This model and sources' : 'この模型と参考資料') + '</h2>' +
+      '<p>' + (en ? 'This model is a fictional lock with five pins. It shows the mechanism up to the point where the plug turns. Its dimensions do not come from any real product. The diagrams were drawn for this tool.' : 'この模型は、5本のピンを持つ架空の錠前です。内筒が回るまでのしくみを表示します。寸法は実在の製品のものではありません。図は、この教材のために描いたものです。') + '</p>' +
       '<p class="small">' + (en ? 'The Japanese terms for key cuts, their height, and pitch follow IPUSIRON’s book ハッカーの学校 鍵開けの教科書, in the section on parts of a key.' : '鍵山・高さ・ピッチの呼び方は、IPUSIRON『ハッカーの学校 鍵開けの教科書』の「鍵の部分名称」を参考にしています。') + '</p>' +
-      '<p class="small">' + (en ? 'Depth and cut depth can refer to either dimension in reference material. Check the stated measurement reference; the word alone is not enough.' : '資料の depth や cut depth は、削る深さにも残る高さにも使われます。名称だけで判断せず、測定基準を確認します。') + '</p>' +
+      '<p class="small">' + (en ? 'In reference material, depth and cut depth can mean either dimension. Do not rely on the word alone. Check where the measurement starts.' : '資料のdepthやcut depthは、削る深さにも残る高さにも使われます。名称だけで判断せず、どこから測った寸法かを確かめてください。') + '</p>' +
       '<div class="reference-links">' +
       '<a href="https://www.yaledws.co.uk/uk/en/about-us/history-of-yale/the-yale-pin-tumbler-invention" target="_blank" rel="noopener noreferrer">Yale: The Yale Pin-tumbler invention</a>' +
       '<a href="https://s7d5.scene7.com/is/content/BDHHI/reykey%20instruction/pin-tumber-locks.pdf" target="_blank" rel="noopener noreferrer">Kwikset: How a Pin and Tumbler Lock Works (PDF)</a>' +
@@ -266,7 +268,7 @@
           'Cut: the part of a tooth on the key where a pin rests']],
       ['What this tool leaves out',
         'This is a fictional lock with five pins. Its dimensions do not come from any real product.',
-        'It does not reproduce how strong the force is, friction, or the specially shaped pins that make a lock harder to open. It does not show how a door or its bolt moves, and it does not teach techniques for opening a lock without a key.']
+        'It does not reproduce how strong the force is, friction, or the specially shaped pins that make a lock harder to open. It does not show how the door itself opens, and it does not teach techniques for opening a lock without a key.']
     ] : [
       ['このツールでわかること',
         'ピンタンブラー錠は、家のドアなどに広く使われている錠前です。合う鍵で開く理由と、鍵がなくても開く理由を、動く図で確かめられます。',
@@ -296,7 +298,7 @@
           '鍵山：鍵のギザギザのうち、ピンが乗る所']],
       ['扱わないこと',
         '5本のピンを持つ架空の錠前です。寸法は実在の製品のものではありません。',
-        '力の強さ、摩擦、開けにくくするための特別な形のピンは再現していません。扉やかんぬきの動きと、鍵を使わずに開けるためのこつも扱いません。']
+        '力の強さ、摩擦、開けにくくするための特別な形のピンは再現していません。扉が開くまでの動きと、鍵を使わずに開けるためのこつも扱いません。']
     ];
     return '<div class="help-sections">' + sections.map(function (section) {
       return '<section><h3>' + escape(section[0]) + '</h3>' + section.slice(1).map(function (part) {

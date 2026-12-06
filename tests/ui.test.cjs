@@ -200,10 +200,33 @@ test('a wrong answer points to a card, can be tried again, and only first tries 
   click('quiz-opt-0-2');
   assert.equal(page.elements.get('quiz-mark-0-2').textContent, '');
   for (const id of ['quiz-opt-1-1', 'quiz-opt-2-2', 'quiz-opt-3-1', 'quiz-opt-4-2']) click(id);
-  assert.equal(page.elements.get('quiz-score').textContent, '5問中4問 正解（1回目の答え）');
+  assert.equal(page.elements.get('quiz-score').textContent, '1回目の答えで正解：5問中4問');
   click('quiz-reset');
   assert.equal(item(0), 'none');
   assert.equal(page.elements.get('quiz-score').textContent, '正解した問題：0/5問');
+});
+
+test('a link from one card to another leaves a way back to the first card', () => {
+  const page = boot('ja');
+  const link = (href, back, card) => ({ target: { closest() {
+    return { classList: { contains: name => name === (back ? 'quiz-back' : '') }, getAttribute() { return href; }, closest() { return card ? { id: card } : null; } };
+  } }, preventDefault() {} });
+  const panel = page.listeners.get('panel-learn:click');
+  panel(link('#theory-07', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-07').hidden, false);
+  assert.equal(page.elements.get('theory-back-07').textContent, 'カード03に戻る');
+  panel(link('#quiz-title', true));
+  assert.equal(page.elements.get('theory-back-07').hidden, true);
+});
+
+test('the tool tab names the tension wrench and the speed has three steps', () => {
+  for (const lang of ['ja', 'en']) {
+    const markup = boot(lang).markup();
+    const tool = markup.slice(markup.indexOf('<section id="panel-tool"'), markup.indexOf('<section id="panel-compare"'));
+    assert.match(tool, lang === 'en' ? /Use a tension wrench to apply tension \(a turning force\) and lift each pin with a pick/ : /テンションレンチを使ってテンション（回す力）をかけ/);
+    assert.match(tool, lang === 'en' ? /Purple bar: tension wrench</ : /紫の棒：テンションレンチ</);
+    assert.deepEqual([...markup.matchAll(/<option value="(slow|normal|fast)">/g)].map(match => match[1]), ['slow', 'normal', 'fast']);
+  }
 });
 
 test('the comparison tab and the cards on how the lock opens use the plain words', () => {

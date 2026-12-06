@@ -259,7 +259,7 @@
         // The short inserted leg lies on the keyway floor and ends before the
         // first pin chamber. Its outside leg hangs down in front of the lock.
         el(svg, 'path', { d: 'M 486 440 V 358 H 522', fill: 'none', stroke: C.shear, 'stroke-width': 6, 'stroke-linecap': 'butt', 'stroke-linejoin': 'round', 'data-part': 'tension-wrench-side' });
-        text(svg, 479, 398, en ? 'Tension' : 'テンション', { 'font-size': KEY_LABEL, 'text-anchor': 'end', fill: C.shear, 'data-part': 'tension-label' });
+        text(svg, 479, 398, en ? 'Wrench' : 'レンチ', { 'font-size': KEY_LABEL, 'text-anchor': 'end', fill: C.shear, 'data-part': 'tension-label' });
       }
     } else {
       const keyX = X(m.core.TIP * (m.insertion - 1));
@@ -466,7 +466,7 @@
       const entry = el(inset, 'g', { transform: 'rotate(' + n(angle) + ' 52 322)' });
       el(entry, 'rect', { x: 48, y: 310, width: 8, height: 22, rx: 2, fill: '#d6e0e3', stroke: C.stroke, 'stroke-width': 1 });
       el(entry, 'path', { d: 'M 52 322 V 358 H 72', fill: 'none', stroke: C.shear, 'stroke-width': 5, 'stroke-linecap': 'butt', 'stroke-linejoin': 'round', 'data-part': 'tension-wrench-front' });
-      text(inset, 14, 392, en ? 'Tension' : 'テンション', { 'font-size': labelSize, fill: C.shear });
+      text(inset, 14, 392, en ? 'Wrench' : 'レンチ', { 'font-size': labelSize, fill: C.shear });
     }
     text(svg, 250, 426, en ? 'Viewed from the key entrance' : '鍵を入れる側から見た図', { 'font-size': large ? 22 : 17, 'text-anchor': 'middle', fill: C.muted });
   }
@@ -535,7 +535,7 @@
       binding: en ? 'The five holes are slightly out of line, so one driver pin touches first' : '5つの穴は少しずつずれていて、1本の上ピンだけが先に当たる'
     };
     if (!Object.prototype.hasOwnProperty.call(titles, example)) throw new RangeError('Unknown learning diagram.');
-    const heights = { 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 270, aligned: 308, return: 284, binding: 286 };
+    const heights = { 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 270, aligned: 308, return: 284, binding: 318 };
     reset(svg, 400, heights[example] || 250, titles[example], '');
     svg.setAttribute('data-learning-example', example);
     const label = function (x, y, content, extra) {
@@ -684,8 +684,8 @@
       el(svg, 'rect', { x: 284, y: 48, width: 32, height: 62, rx: 2, fill: C.upper, stroke: C.upperEdge, 'stroke-width': 2 });
       lowerPin(svg, 300, 110, 173, 16);
       line(svg, 20, 130, 380, 130, { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
-      el(svg, 'circle', { cx: 100, cy: 130, r: 23, fill: 'none', stroke: C.upperEdge, 'stroke-width': 2.5 });
-      el(svg, 'circle', { cx: 300, cy: 130, r: 23, fill: 'none', stroke: C.lowerEdge, 'stroke-width': 2.5 });
+      crossBadge(svg, 136, 130, 12, 'wrong-blocking-mark');
+      crossBadge(svg, 336, 130, 12, 'wrong-blocking-mark');
       label(100, 236, en ? 'Driver pin blocks' : '上ピンが止める', { 'font-size': 20 });
       label(300, 236, en ? 'Key pin blocks' : '下ピンが止める', { 'font-size': 20 });
     } else if (example === 'return') {
@@ -711,29 +711,34 @@
       });
     } else if (example === 'binding') {
       // Seen from above. Each plug hole (dashed) is drawn out of line with its
-      // housing hole (solid) by a different amount. The plug hole that is
-      // farthest along touches its driver pin first.
-      const cy = 126, hole = 30, pinRadius = 17, touching = hole - pinRadius;
-      const shift = [4, 7, touching, 1, 10];
+      // housing hole (solid) by a different amount. Where the two holes are
+      // farthest apart, the room left for the driver pin is exactly as wide
+      // as the pin: the edge of the plug hole pushes it from one side and the
+      // edge of the housing hole holds it from the other. The other four
+      // pins still have room on both sides.
+      const cy = 128, hole = 32, pinRadius = 22, pinched = 2 * (hole - pinRadius);
+      const shift = [5, 9, pinched, 2, 12];
       label(200, 30, en ? 'The five holes from above' : '上から見た5つの穴', { 'font-weight': 700 });
       shift.forEach(function (amount, i) {
-        const x = 52 + 70 * i;
+        const x = 52 + 70 * i, pinY = cy + amount / 2, touching = amount === pinched;
         el(svg, 'circle', { cx: x, cy: cy, r: hole, fill: 'none', stroke: C.stroke, 'stroke-width': 2.5, 'data-part': 'binding-housing-hole' });
         el(svg, 'circle', { cx: x, cy: cy + amount, r: hole, fill: 'none', stroke: C.selected, 'stroke-width': 2.5, 'stroke-dasharray': '6 5', 'data-part': 'binding-plug-hole' });
-        el(svg, 'circle', { cx: x, cy: cy, r: pinRadius, fill: C.upper, stroke: amount === touching ? C.blocked : C.upperEdge, 'stroke-width': amount === touching ? 3.5 : 2 });
-        label(x, cy + 8, String(i + 1), { 'font-size': 21, 'font-weight': 700, fill: '#ffffff' });
-        if (amount === touching) {
-          el(svg, 'circle', { cx: x, cy: cy - pinRadius, r: 6.5, fill: C.blocked, stroke: '#ffffff', 'stroke-width': 1.5, 'data-part': 'binding-contact' });
-          line(svg, x, 73, x, cy - pinRadius - 8, { stroke: C.blocked, 'stroke-width': 1.5 });
+        el(svg, 'circle', { cx: x, cy: pinY, r: pinRadius, fill: C.upper, stroke: touching ? C.blocked : C.upperEdge, 'stroke-width': touching ? 3.5 : 2, 'data-part': 'binding-pin', 'data-pinched': touching });
+        label(x, pinY + 8, String(i + 1), { 'font-size': 21, 'font-weight': 700, fill: '#ffffff' });
+        if (touching) {
+          [-1, 1].forEach(function (side) {
+            el(svg, 'circle', { cx: x, cy: pinY + side * pinRadius, r: 6.5, fill: C.blocked, stroke: '#ffffff', 'stroke-width': 1.5, 'data-part': 'binding-contact' });
+          });
+          line(svg, x, 73, x, pinY - pinRadius - 8, { stroke: C.blocked, 'stroke-width': 1.5 });
           label(x, 66, en ? 'Pinched' : '挟まれた1本', { 'font-size': 20, 'font-weight': 700, fill: C.blocked });
         }
       });
       line(svg, 378, cy - 22, 378, cy + 8, { stroke: C.shear, 'stroke-width': 4, 'data-part': 'binding-arrow' });
       el(svg, 'polygon', { points: '369,' + (cy + 8) + ' 387,' + (cy + 8) + ' 378,' + (cy + 24), fill: C.shear });
       const notes = en
-        ? ['Solid circle: hole in the housing', 'Dashed circle: hole in the plug', 'Purple arrow: how the plug holes move']
-        : ['実線の丸：外筒の穴', '点線の丸：内筒の穴', '紫の矢印：内筒の穴が動く向き'];
-      notes.forEach(function (content, i) { label(200, 198 + 32 * i, content, { 'font-size': en ? 18 : 20 }); });
+        ? ['Solid circle: hole in the housing', 'Dashed circle: hole in the plug', 'Blue circle: driver pin', 'Purple arrow: how the plug holes move']
+        : ['実線の丸：外筒の穴', '点線の丸：内筒の穴', '青い丸：上ピン', '紫の矢印：内筒の穴が動く向き'];
+      notes.forEach(function (content, i) { label(200, 214 + 30 * i, content, { 'font-size': en ? 18 : 20 }); });
     }
   }
 

@@ -10,7 +10,7 @@
   const state = {
     lang: ['ja', 'en'].includes(new URLSearchParams(location.search).get('lang')) ? new URLSearchParams(location.search).get('lang') : read('lang', ['ja', 'en'], 'ja'),
     theme: read('theme', ['light', 'dark'], matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
-    speed: read('speed', ['normal', 'slow'], 'normal'), tab: 'key',
+    speed: read('speed', ['slow', 'normal', 'fast'], 'normal'), tab: 'key',
     key: [...presets.B], preset: 'B', insertion: 0, angle: 0, selected: 2,
     phase: 'insert', keyPhase: 'insert', playing: false, comparison: [...presets.B], compareSelected: 2,
     toolInserted: 0, toolSelected: 2, toolLift: 0, toolPhase: 'toolInsert',
@@ -23,7 +23,8 @@
     // Comparison tab: the cut that was put back when another number was chosen.
     compareNote: null,
     // Questions: wrong choices so far, whether it is solved, and whether the
-    // first choice was right. quizBack is the question a card was opened from.
+    // first choice was right. quizBack is the question or the card that a card
+    // was opened from.
     quiz: [0, 1, 2, 3, 4].map(() => ({ wrong: [], right: false, first: false })), quizBack: null
   };
   let raf = 0, last = null, toolDrag = null, keyDrag = null;
@@ -69,7 +70,7 @@
           <p id="key-why" class="why"></p>
           <details id="key-slow"${state.open.slow?' open':''}><summary>${U('ゆっくり動かす', 'Move it slowly')}</summary><div class="fold">
             <div class="progress-control"><label class="progress-label" for="insertion"><span>${U('鍵の位置','Key position')}</span><output id="insertion-value">0%</output></label><input id="insertion" type="range" min="0" max="1000" step="1" value="0"></div>
-            <div class="speed-row"><label for="speed">${U('動きの速さ','Speed')}</label><select id="speed"><option value="normal">${U('ふつう（奥まで4秒）','Normal (4 seconds)')}</option><option value="slow">${U('ゆっくり（奥まで8秒）','Slow (8 seconds)')}</option></select>${button('reset','最初に戻す','Start over')}</div>
+            <div class="speed-row"><label for="speed">${U('動きの速さ','Speed')}</label><select id="speed"><option value="slow">${U('ゆっくり（奥まで4秒）','Slow (4 seconds)')}</option><option value="normal">${U('ふつう（奥まで1.5秒）','Normal (1.5 seconds)')}</option><option value="fast">${U('はやい（奥まで0.7秒）','Fast (0.7 seconds)')}</option></select>${button('reset','最初に戻す','Start over')}</div>
           </div></details>
           <details id="key-edit"${state.open.edit?' open':''}><summary>${U('自分で鍵を作る', 'Make your own key')}</summary><div class="fold">
             <p class="small">${U('数字が大きいほど、その鍵山は高くなります。番号は、鍵を入れる側から順に1番〜5番です。数字を変えると、鍵は錠前の外に戻ります。', 'A larger number makes that cut higher. The cuts are numbered 1 to 5 from the side where the key goes in. Changing a number moves the key back outside the lock.')}</p>
@@ -82,8 +83,8 @@
       </section>
       <section id="panel-tool" class="panel" role="tabpanel" aria-labelledby="tab-tool">
         <div class="card flow">
-          <p class="guide">${U('鍵がなくても開けられるのは、なぜでしょうか。回す力をかけながら、細い棒（ピック）でピンを1本ずつ押し上げて確かめます。', 'Why can a lock open with no key? Apply a turning force and lift each pin with a thin rod (a pick).')}</p>
-          <label class="tension-switch" for="tool-tension"><input type="checkbox" role="switch" id="tool-tension"><span class="switch-track" aria-hidden="true"></span><span>${U('回す力（テンション）をかける','Apply a turning force (tension)')}</span></label>
+          <p class="guide">${U('鍵がなくても開くのは、なぜでしょうか。テンションレンチを使ってテンション（回す力）をかけながら、細い棒（ピック）でピンを1本ずつ押し上げます。', 'Why can a lock open with no key? Use a tension wrench to apply tension (a turning force) and lift each pin with a pick.')}</p>
+          <label class="tension-switch" for="tool-tension"><input type="checkbox" role="switch" id="tool-tension"><span class="switch-track" aria-hidden="true"></span><span>${U('テンション（回す力）をかける','Apply tension (a turning force)')}</span></label>
           <div id="tool-stage" class="stage stage-tool" data-view="${state.toolView}">
             <button type="button" id="tool-view-toggle" class="view-toggle" role="switch" aria-checked="${state.toolView==='front'}" aria-label="${U('正面から見る', 'Front view')}"><span class="view-toggle-track"><span data-view="side">${U('横から', 'Side')}</span><span data-view="front">${U('正面から', 'Front')}</span></span></button>
             ${svg('tool-side','stage-side')}${svg('tool-front','stage-front')}
@@ -107,7 +108,7 @@
             <label for="tool-layout">${U('穴のずれ方','Hole offsets')}<select id="tool-layout"><option value="a">${U('ずれ方A','Pattern A')}</option><option value="b">${U('ずれ方B','Pattern B')}</option></select></label></div>
             <p class="small">${U('回す向きや穴のずれ方を変えると、挟まれる順番が変わります。順番は錠前1個ごとに違い、外からは見えません。変えたときは、上に残った上ピンがすべて元に戻ります。', 'Changing the turning direction or the hole offsets changes the order in which the pins get pinched. Every lock has its own order, and it cannot be seen from outside. When you change either one, every driver pin that stayed up drops back.')}</p>
           </div></details>
-          <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="pick">${U('灰色の棒：ピック','Gray rod: pick')}</span><span class="wrench">${U('紫の棒：テンション（回す力をかける道具）','Purple bar: tension tool (applies the turning force)')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="set-mark">${U('緑：上に残った上ピン（下にすきまができる）','Green: driver pin that stayed up (a gap opens below it)')}</span><span class="binding-mark">${U('赤茶の↑：いま挟まれているピン','Red-brown ↑: pin pinched right now')}</span><span class="blocked-mark">${U('赤茶の×：上げすぎた下ピン','Red-brown ×: key pin lifted too far')}</span></div>
+          <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="pick">${U('灰色の棒：ピック','Gray rod: pick')}</span><span class="wrench">${U('紫の棒：テンションレンチ','Purple bar: tension wrench')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="set-mark">${U('緑：上に残った上ピン（下にすきまができる）','Green: driver pin that stayed up (a gap opens below it)')}</span><span class="binding-mark">${U('赤茶の↑：いま挟まれているピン','Red-brown ↑: pin pinched right now')}</span><span class="blocked-mark">${U('赤茶の×：上げすぎた下ピン','Red-brown ×: key pin lifted too far')}</span></div>
           <p id="tool-drag-hint" class="small">${U('ピックは上下左右にドラッグできます。手を離すと下がります。番号の丸を選んでから上下の矢印キーを押しても、ピックを上げ下げできます。', 'Drag the pick up, down, left, or right. It drops when you let go. You can also select a numbered circle and press the up and down arrow keys to raise and lower the pick.')}</p>
           <p class="small tool-warning">${U('この模型では、穴のずれだけで挟まれる順番が決まります。力の強さや摩擦、開けにくくするための特別な形のピンは再現していません。', 'In this model, only the hole offsets decide the order in which pins get pinched. It does not reproduce how strong the force is, friction, or the specially shaped pins that make a lock harder to open.')}</p>
         </div>
@@ -156,7 +157,7 @@
     if(state.playing) raf=requestAnimationFrame(tick); else last=null;
   }
   function advance(dt) {
-    const duration=state.speed==='slow'?8000:4000, turnDuration=state.speed==='slow'?2200:1100;
+    const duration={slow:4000,normal:1500,fast:700}[state.speed], turnDuration={slow:1600,normal:800,fast:400}[state.speed];
     if(state.phase==='insert') {
       state.insertion=clamp(state.insertion+dt/duration,0,1);
       if(state.insertion===1) { pause();state.phase='inserted';markTried(); }
@@ -498,7 +499,7 @@
         else record.wrong.push(j);
         renderQuiz();
         // The visible message is switched with CSS; this one is read aloud.
-        $('quiz-feedback-'+q).textContent=$('quiz-q-'+q).querySelector(record.right?'.quiz-right':'.quiz-wrong p').textContent;
+        $('quiz-feedback-'+q).textContent=$('quiz-q-'+q).querySelector(record.right?'.quiz-right':'.quiz-wrong span').textContent;
       });
       on('quiz-review-'+q,'click',event=>{event.preventDefault();state.quizBack={card:answer.card,q};renderQuiz();showCard(answer.card);});
     });
@@ -513,11 +514,14 @@
       if(!link||link.classList.contains('quiz-review'))return;
       if(link.classList.contains('quiz-back')){
         event.preventDefault();
-        const item=$('quiz-q-'+(state.quizBack?state.quizBack.q:0));
+        const back=state.quizBack||{q:0};
         state.quizBack=null;renderQuiz();
-        item.scrollIntoView({block:'start'});item.focus({preventScroll:true});
+        if(back.from)showCard(back.from);
+        else{const item=$('quiz-q-'+back.q);item.scrollIntoView({block:'start'});item.focus({preventScroll:true});}
       }else if(/^#theory-\d\d$/.test(link.getAttribute('href'))){
-        event.preventDefault();showCard(link.getAttribute('href').slice(8));
+        event.preventDefault();
+        const number=link.getAttribute('href').slice(8),from=link.closest('.theory-card');
+        state.quizBack=from?{card:number,from:from.id.slice(7)}:null;renderQuiz();showCard(number);
       }
     });
   }
@@ -537,12 +541,11 @@
     });
     const solved=state.quiz.filter(record=>record.right).length,first=state.quiz.filter(record=>record.first).length;
     setText('quiz-score',solved<5?U(`正解した問題：${solved}/5問`,`Solved: ${solved} of 5`):
-      first===5?U('5問中5問 正解。全問正解です。','5 of 5 correct. A perfect score.'):
-      U(`5問中${first}問 正解（1回目の答え）`,`${first} of 5 correct (first answers)`));
+      U(`1回目の答えで正解：5問中${first}問`,`Right on the first try: ${first} of 5`)+(first===5?U('。全問正解です。','. A perfect score.'):''));
     for(let n=1;n<=10;n++){
       const number=String(n).padStart(2,'0'),show=state.quizBack!==null&&state.quizBack.card===number;
       $('theory-back-'+number).hidden=!show;
-      if(show)setText('theory-back-'+number,U(`問${state.quizBack.q+1}に戻る`,`Back to question ${state.quizBack.q+1}`));
+      if(show)setText('theory-back-'+number,state.quizBack.from?U(`カード${state.quizBack.from}に戻る`,`Back to card ${state.quizBack.from}`):U(`問${state.quizBack.q+1}に戻る`,`Back to question ${state.quizBack.q+1}`));
     }
   }
 

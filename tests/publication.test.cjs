@@ -61,7 +61,10 @@ test('all learning and quiz destinations exist in both rendered language edition
       assert.ok([0, 1, 2].includes(answer.correct));
       assert.ok(html.includes('id="quiz-review-' + i + '" href="#theory-' + answer.card + '"'), 'question ' + (i + 1));
     });
-    assert.equal(answers.map(answer => answer.card).join(' '), '03 04 07 06 05');
+    assert.equal(answers.map(answer => answer.card).join(' '), '03 04 04 06 05');
+    // The card a question points to has to contain the fact the question asks about.
+    const card04 = html.slice(html.indexOf('id="theory-04"'), html.indexOf('id="theory-05"'));
+    assert.match(card04, lang === 'en' ? /3,125 different keys/ : /3125通り/);
   }
 });
 
