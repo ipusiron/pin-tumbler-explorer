@@ -8,11 +8,13 @@
     plug: 'var(--diagram-plug, #f2f6f7)', chamber: 'var(--diagram-chamber, #ffffff)',
     stroke: 'var(--diagram-stroke, #637b86)', upper: '#4788c2', upperEdge: '#245578',
     lower: '#e49a4b', lowerEdge: '#81501d', key: '#e6be5b', keyEdge: '#826016',
-    shear: '#7753a3', good: '#087767', selected: '#075f76', tool: '#515e73', blocked: '#a94025'
+    shear: '#7753a3', good: '#087767', goodEdge: '#04483f', selected: '#075f76', tool: '#515e73', blocked: '#a94025'
   });
   // Visible windows of the key-insertion side view: the lock with the end of
   // the blade for narrow layouts, and the whole key for wide ones.
   const KEY_VIEW = Object.freeze({ crop: '362 27 562 373', full: '-110 60 1110 340' });
+  // The pick tab adds a strip of numbers below a deeper lock.
+  const TOOL_VIEW = Object.freeze({ crop: '362 33 562 407', full: '-10 60 1010 380' });
   const KEY_LABEL = 23;
   let titleSequence = 0;
 
@@ -140,6 +142,14 @@
     return badge;
   }
 
+  function arrowBadge(parent, x, y, radius, part) {
+    const badge = el(parent, 'g', { 'data-part': part, 'aria-hidden': 'true' });
+    const arm = radius * .55;
+    el(badge, 'circle', { cx: n(x), cy: n(y), r: radius, fill: C.blocked, stroke: '#ffffff', 'stroke-width': 1.5 });
+    el(badge, 'path', { d: 'M ' + n(x) + ' ' + n(y + arm) + ' V ' + n(y - arm) + ' M ' + n(x - arm) + ' ' + n(y) + ' L ' + n(x) + ' ' + n(y - arm) + ' L ' + n(x + arm) + ' ' + n(y), fill: 'none', stroke: '#ffffff', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    return badge;
+  }
+
   function renderSide(svg, state) {
     const m = model(state);
     const en = state.lang === 'en';
@@ -148,78 +158,69 @@
     const previousKey = !isTool ? svg.querySelector('[data-part="key-shape"]') : null;
     const rotated = (isTool ? Math.abs(clamp(state.angle, -35, 35)) : clamp(state.angle, 0, 35)) > 0;
     const x0 = 492, base = 300, sx = 3, sy = 8;
-    const pinLabelY = isTool ? 422 : 367;
+    // The pick tab needs a deeper keyway for the pick, and a strip below the
+    // lock that is tall enough for a finger to press each number.
+    const lockBottom = isTool ? 368 : 340;
+    const pinLabelY = isTool ? 404 : 367;
     const selected = Number(state.selected || 0);
     // The key tab frames the chosen pin only while that choice is on screen.
-    const marked = state.markSelected !== false;
+    const marked = !isTool && state.markSelected !== false;
     const X = function (x) { return x0 + x * sx; };
     const Y = function (y) { return base - y * sy; };
     reset(svg, 1000, isTool ? 480 : 430,
       en ? 'Five pin pairs seen from the side' : '5組のピンを横から見た図',
       isTool
-        ? (en ? 'The tool keeps its shape as it moves upward. The selected pin follows the tip, with its upper pin and spring.' : '形を変えずにツール全体が上がります。先端に接する下ピンと、その上の上ピン・バネが追従します。')
+        ? (en ? 'The pick keeps its shape as it moves up. The key pin on its tip rises with it, together with the driver pin and spring above.' : 'ピックは形を変えずに上がります。先に乗った下ピンと、その上の上ピン・バネが一緒に上がります。')
         : (en ? 'The key enters from the left. Each lower pin follows the moving key profile. Upper pins and springs move with it.' : '左から鍵が入ります。下ピンの先が鍵山をたどり、上ピンとバネも上下します。'), previousTool || previousKey);
     svg.setAttribute('role', 'group');
+    // Narrow layouts show the lock and what is just outside it, so the pins
+    // stay large. Everything is drawn in both cases; only the visible window
+    // differs. Mechanical coordinates are shared.
+    const cropped = state.crop !== false;
+    const view = isTool ? TOOL_VIEW : KEY_VIEW;
+    svg.setAttribute('viewBox', cropped ? view.crop : view.full);
+    svg.setAttribute('data-window', cropped ? 'crop' : 'full');
+    const background = svg.querySelector(':scope > rect');
+    background.setAttribute('x', '-110');
+    background.setAttribute('width', '1110');
     if (isTool) {
       ['scale-x', 'travel'].forEach(function (name) { svg.removeAttribute('data-key-' + name); });
       svg.setAttribute('data-tool-origin-x', x0);
       svg.setAttribute('data-tool-origin-y', base);
       svg.setAttribute('data-tool-scale-x', sx);
       svg.setAttribute('data-tool-scale-y', sy);
-      text(svg, 24, 32, en ? 'SIDE CUTAWAY' : '真横から見た断面', { 'font-size': 20, 'font-weight': 700 });
-      if (rotated) {
-        el(svg, 'rect', { x: 500, y: 10, width: 470, height: 35, rx: 7, fill: '#f3e9ff' });
-        text(svg, 735, 34, en ? 'Pin positions before turning (reference)' : '回す前のピン位置（参考）', { 'text-anchor': 'middle', fill: '#5b3c81', 'font-size': 18 });
-      }
-      text(svg, 24, 76, en ? 'Housing — fixed' : '外筒：動かない部分', { fill: C.muted });
-      const legends = [[112, C.upper, en ? 'Upper pin' : '上ピン'], [148, C.lower, en ? 'Lower pin' : '下ピン'], [184, C.stroke, en ? 'Spring' : 'バネ']];
-      legends.forEach(function (item) {
-        el(svg, 'rect', { x: 24, y: item[0] - 15, width: 18, height: 18, rx: 3, fill: item[1] });
-        text(svg, 54, item[0], item[2]);
-      });
     } else {
       ['origin-x', 'origin-y', 'scale-x', 'scale-y'].forEach(function (name) { svg.removeAttribute('data-tool-' + name); });
       svg.setAttribute('data-key-scale-x', sx);
       svg.setAttribute('data-key-travel', m.core.TIP);
-      // Narrow layouts show the lock and the last part of the blade, so the
-      // pins stay large. The whole key, bow included, is drawn in both cases;
-      // only the visible window differs. Mechanical coordinates are shared.
-      const cropped = state.crop !== false;
-      svg.setAttribute('viewBox', cropped ? KEY_VIEW.crop : KEY_VIEW.full);
-      svg.setAttribute('data-window', cropped ? 'crop' : 'full');
-      const background = svg.querySelector('rect');
-      background.setAttribute('x', '-110');
-      background.setAttribute('width', '1110');
     }
-    el(svg, 'rect', { x: X(0), y: 96, width: 420, height: isTool ? 300 : 244, rx: 12, fill: C.housing, stroke: C.stroke, 'stroke-width': 2, 'data-part': 'housing-side' });
-    el(svg, 'rect', { x: X(0), y: Y(10), width: 420, height: isTool ? 164 : 108, fill: C.plug, stroke: C.stroke, 'stroke-width': 1.4, 'data-part': 'plug-side' });
+    el(svg, 'rect', { x: X(0), y: 96, width: 420, height: lockBottom - 96, rx: 12, fill: C.housing, stroke: C.stroke, 'stroke-width': 2, 'data-part': 'housing-side' });
+    el(svg, 'rect', { x: X(0), y: Y(10), width: 420, height: isTool ? lockBottom - Y(10) : 108, fill: C.plug, stroke: C.stroke, 'stroke-width': 1.4, 'data-part': 'plug-side' });
     // Open chambers are drawn before the moving components. Pin widths and
     // lengths do not change during insertion; only their y positions change.
     m.pins.forEach(function (pin, i) {
       const x = X(pin.x);
       el(svg, 'rect', { x: x - 13, y: Y(24) - 2, width: 26, height: 208, rx: 3, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1 });
-      if (i === selected && marked) el(svg, 'rect', { x: x - 20, y: 101, width: 40, height: isTool ? 283 : 231, rx: 7, fill: 'none', stroke: C.selected, 'stroke-width': 2, 'stroke-dasharray': '4 4' });
+      if (i === selected && marked) el(svg, 'rect', { x: x - 20, y: 101, width: 40, height: 231, rx: 7, fill: 'none', stroke: C.selected, 'stroke-width': 2, 'stroke-dasharray': '4 4' });
     });
-    const keywayFloor = Y(isTool ? -8.8 : -2.9);
+    const keywayFloor = isTool ? 364 : Y(-2.9);
     el(svg, 'rect', { x: X(0), y: Y(5.5), width: 412, height: isTool ? keywayFloor - Y(5.5) : 66, fill: C.chamber, 'data-part': 'keyway-side' });
     line(svg, X(0), keywayFloor, X(140), keywayFloor, { stroke: C.stroke, 'stroke-width': 2, 'data-part': 'keyway-floor' });
-    if (!isTool) {
-      // The few labels left inside the drawing use one size, large enough to
-      // stay legible when the cropped window is shown on a 320px screen.
-      text(svg, 496, 86, en ? 'Housing' : '外筒', { 'font-size': KEY_LABEL, fill: C.muted });
-      text(svg, 496, 248, en ? 'Plug' : '内筒', { 'font-size': KEY_LABEL });
-      text(svg, 366, 206, en ? 'Shear line' : 'シアライン', { 'font-size': KEY_LABEL, fill: C.shear, 'font-weight': en ? 400 : 700 });
-      if (rotated) {
-        (en ? ['Pins shown', 'before turning'] : ['回す前の', 'ピンの位置']).forEach(function (content, i) {
-          text(svg, 366, 124 + i * 30, content, { 'font-size': KEY_LABEL, fill: '#5b3c81', 'data-part': 'before-turning-note' });
-        });
-      }
-      if (state.hint) {
-        const hint = el(svg, 'g', { 'data-part': 'drag-hint', 'aria-hidden': 'true' });
-        text(hint, 420, 247, en ? 'Drag' : '右へ', { 'font-size': KEY_LABEL, 'text-anchor': 'end', fill: C.selected, 'font-weight': 700 });
-        line(hint, 428, 239, 462, 239, { stroke: C.selected, 'stroke-width': 4 });
-        el(hint, 'polygon', { points: '462,230 462,248 480,239', fill: C.selected });
-      }
+    // The few labels left inside the drawing use one size, large enough to
+    // stay legible when the cropped window is shown on a 320px screen.
+    text(svg, 496, 86, en ? 'Housing' : '外筒', { 'font-size': KEY_LABEL, fill: C.muted });
+    text(svg, 496, 248, en ? 'Plug' : '内筒', { 'font-size': KEY_LABEL });
+    text(svg, 366, 206, en ? 'Shear line' : 'シアライン', { 'font-size': KEY_LABEL, fill: C.shear, 'font-weight': en ? 400 : 700 });
+    if (rotated) {
+      (en ? ['Pins shown', 'before turning'] : ['回す前の', 'ピンの位置']).forEach(function (content, i) {
+        text(svg, 366, 124 + i * 30, content, { 'font-size': KEY_LABEL, fill: '#5b3c81', 'data-part': 'before-turning-note' });
+      });
+    }
+    if (!isTool && state.hint) {
+      const hint = el(svg, 'g', { 'data-part': 'drag-hint', 'aria-hidden': 'true' });
+      text(hint, 420, 247, en ? 'Drag' : '右へ', { 'font-size': KEY_LABEL, 'text-anchor': 'end', fill: C.selected, 'font-weight': 700 });
+      line(hint, 428, 239, 462, 239, { stroke: C.selected, 'stroke-width': 4 });
+      el(hint, 'polygon', { points: '462,230 462,248 480,239', fill: C.selected });
     }
 
     if (isTool) {
@@ -248,10 +249,10 @@
         el(tool, 'rect', { x: -445, y: 26, width: 80, height: 44, rx: 7, fill: 'transparent', 'pointer-events': 'all', 'data-tool-drag': 'true', 'data-part': 'tool-handle-hit', 'aria-hidden': 'true' });
       }
       if (state.tension) {
-        // The short inserted leg ends before the first pin chamber. Its
-        // outside leg stays below the pick, clear of the keyway floor.
-        el(svg, 'path', { d: 'M 470 402 V ' + n(Y(-7.8)) + ' H 522', fill: 'none', stroke: C.shear, 'stroke-width': 6, 'stroke-linecap': 'butt', 'stroke-linejoin': 'round', 'data-part': 'tension-wrench-side' });
-        text(svg, 455, 399, en ? 'Wrench' : 'レンチ', { 'font-size': 17, 'text-anchor': 'end', fill: C.shear });
+        // The short inserted leg lies on the keyway floor and ends before the
+        // first pin chamber. Its outside leg hangs down in front of the lock.
+        el(svg, 'path', { d: 'M 486 440 V 358 H 522', fill: 'none', stroke: C.shear, 'stroke-width': 6, 'stroke-linecap': 'butt', 'stroke-linejoin': 'round', 'data-part': 'tension-wrench-side' });
+        text(svg, 479, 398, en ? 'Tension' : 'テンション', { 'font-size': KEY_LABEL, 'text-anchor': 'end', fill: C.shear, 'data-part': 'tension-label' });
       }
     } else {
       const keyX = X(m.core.TIP * (m.insertion - 1));
@@ -279,29 +280,40 @@
       // A pin is marked as blocking only once the key has stopped at the back.
       const blocked = !isTool && Boolean(state.showBlockers) && !pin.aligned;
       const aligned = !isTool && Boolean(pin.aligned);
+      // Pick tab: a driver pin that stayed up, the pin pinched right now, and
+      // a key pin lifted across the shear line while the turning force is on.
+      const held = isTool && Boolean(pin.set);
+      const pinched = isTool && Boolean(pin.binding) && !held;
+      const over = isTool && Boolean(state.tension) && Boolean(pin.overset);
       if (isTool) {
-        group.setAttribute('data-set', String(Boolean(pin.set)));
-        group.setAttribute('data-binding', String(Boolean(pin.binding)));
+        group.setAttribute('data-set', String(held));
+        group.setAttribute('data-binding', String(pinched));
+        group.setAttribute('data-overset', String(over));
       } else {
         group.setAttribute('data-aligned', String(aligned));
         group.setAttribute('data-blocked', String(blocked));
       }
       spring(group, x, Y(m.core.CEILING), Y(pin.upperTop), 7);
-      el(group, 'rect', { x: x - 9, y: Y(pin.upperTop), width: 18, height: m.core.TOP_LENGTH * sy, rx: 2, fill: isTool && pin.set ? '#b8d8ee' : C.upper, stroke: isTool && pin.set ? C.good : C.upperEdge, 'stroke-width': 1.6, 'data-part': 'upper-pin' });
+      el(group, 'rect', { x: x - 9, y: Y(pin.upperTop), width: 18, height: m.core.TOP_LENGTH * sy, rx: 2, fill: held ? C.good : C.upper, stroke: held ? C.goodEdge : pinched ? C.blocked : C.upperEdge, 'stroke-width': pinched ? 3 : 1.6, 'data-part': 'upper-pin' });
       const lower = lowerPin(group, x, Y(pin.boundary), Y(pin.lift), 9);
       lower.setAttribute('data-part', 'lower-pin');
       lower.setAttribute('data-tip-x', n(x));
       lower.setAttribute('data-tip-y', n(Y(pin.lift)));
       if (isTool) {
+        const here = i === selected && clamp(state.toolInserted, 0, 1) === 1;
+        const note = held ? (en ? ' (stayed up)' : '（上に残っている）') : over ? (en ? ' (lifted too far)' : '（上げすぎ）') : pinched ? (en ? ' (pinched right now)' : '（いま挟まれている）') : '';
         const pinTarget = el(group, 'g', {
           'data-tool-pin': i, role: 'button', tabindex: rotated ? -1 : 0,
-          'aria-pressed': String(i === selected), 'aria-disabled': String(rotated),
-          'aria-label': en ? 'Align the pick tip with pin ' + (i + 1) : 'ピン ' + (i + 1) + ' にピック先端を合わせる',
+          'aria-pressed': String(here), 'aria-disabled': String(rotated),
+          'aria-label': (en ? 'Put the pick under pin ' + (i + 1) : (i + 1) + '番のピンの下にピックを入れる') + note,
           class: 'tool-pin-target'
         });
-        el(pinTarget, 'circle', { cx: x, cy: pinLabelY, r: 22, fill: 'transparent', 'pointer-events': 'all', 'data-part': 'tool-pin-hit', 'aria-hidden': 'true' });
-        el(pinTarget, 'circle', { cx: x, cy: pinLabelY, r: 15, fill: i === selected ? C.selected : C.bg, stroke: C.selected, 'stroke-width': i === selected ? 3 : 1.2 });
-        text(pinTarget, x, pinLabelY + 6, String(i + 1), { 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: i === selected ? '#ffffff' : C.text });
+        // The tap area is the whole strip below the lock, one pin pitch wide.
+        el(pinTarget, 'rect', { x: x - 36, y: lockBottom, width: 72, height: 72, fill: 'transparent', 'pointer-events': 'all', 'data-part': 'tool-pin-hit', 'aria-hidden': 'true' });
+        el(pinTarget, 'circle', { cx: x, cy: pinLabelY, r: 17, fill: held ? C.good : C.bg, stroke: over || pinched ? C.blocked : held ? C.good : C.selected, 'stroke-width': over || pinched ? 3.5 : here ? 3 : 1.4, 'data-part': 'pin-number' });
+        text(pinTarget, x, pinLabelY + 8, String(i + 1), { 'text-anchor': 'middle', 'font-size': KEY_LABEL, 'font-weight': 700, fill: held ? '#ffffff' : over || pinched ? C.blocked : C.text });
+        if (over) crossBadge(pinTarget, x + 15, pinLabelY - 15, 9, 'pin-number-overset');
+        else if (pinched) arrowBadge(pinTarget, x + 15, pinLabelY - 15, 9, 'pin-number-binding');
       } else {
         const note = aligned ? (en ? ' (lined up)' : '（そろっている）') : blocked ? (en ? ' (stopping the plug)' : '（内筒を止めている）') : '';
         const pinTarget = el(group, 'g', {
@@ -320,23 +332,21 @@
         line(group, x - 13, Y(10) + 1, x + 13, Y(10) + 1, { stroke: C.good, 'stroke-width': 4 });
       }
       if (blocked) crossBadge(group, x + 23, Y(10), 10, 'blocking-mark');
-      if (isTool && pin.set && !pin.aligned) line(group, x - 13, Y(10), x + 13, Y(10), { stroke: C.good, 'stroke-width': 3, 'data-part': 'held-upper-boundary' });
+      if (held && !pin.aligned) line(group, x - 13, Y(10), x + 13, Y(10), { stroke: C.good, 'stroke-width': 3, 'data-part': 'held-upper-boundary' });
+      if (pinched && !over) {
+        // Two wedges at the shear line: this is where the pin is pinched.
+        [-1, 1].forEach(function (side) {
+          el(group, 'polygon', { points: n(x + side * 25) + ',' + n(Y(10) - 7) + ' ' + n(x + side * 25) + ',' + n(Y(10) + 7) + ' ' + n(x + side * 12) + ',' + n(Y(10)), fill: C.blocked, 'data-part': 'binding-mark' });
+        });
+      }
+      if (over) crossBadge(group, x + 23, Y(10), 10, 'overset-mark');
       if (isTool && pin.gap > 0) {
         const upperBottom = pin.upperTop - m.core.TOP_LENGTH;
         line(group, x + 18, Y(upperBottom), x + 18, Y(pin.boundary), { stroke: C.good, 'stroke-width': 1.5, 'data-part': 'pin-gap' });
         [upperBottom, pin.boundary].forEach(function (height) { line(group, x + 14, Y(height), x + 22, Y(height), { stroke: C.good, 'stroke-width': 1.5 }); });
       }
     });
-    if (!isTool) {
-      line(svg, -110, Y(10), 1000, Y(10), { stroke: C.shear, 'stroke-width': 2, 'stroke-dasharray': '7 5', opacity: .9, 'data-part': 'shear-line-guide' });
-      return;
-    }
-    text(svg, 24, 224, en ? 'Shear line' : 'シアライン', { fill: C.shear, 'font-weight': 700 });
-    line(svg, 155, Y(10), 938, Y(10), { stroke: C.shear, 'stroke-width': 2, 'stroke-dasharray': '7 5', opacity: .9 });
-    text(svg, 933, 297, en ? 'Plug' : '内筒', { 'font-size': 18 });
-    text(svg, X(0), 464, en ? 'Entrance' : '入口', { fill: C.muted, 'font-size': 17 });
-    text(svg, X(140), 464, en ? 'Back' : '奥', { 'text-anchor': 'end', fill: C.muted, 'font-size': 17 });
-    text(svg, 24, 456, en ? 'Pin length stays constant.' : 'ピンの長さは変わりません。', { fill: C.muted, 'font-size': 17 });
+    line(svg, -110, Y(10), 1000, Y(10), { stroke: C.shear, 'stroke-width': 2, 'stroke-dasharray': '7 5', opacity: .9, 'data-part': 'shear-line-guide' });
   }
 
   function renderFront(svg, state) {
@@ -394,7 +404,7 @@
 
     const springTop = Y(m.core.CEILING);
     spring(svg, cx, springTop, Y(pin.upperTop), 7);
-    el(svg, 'rect', { x: cx - 9, y: Y(pin.upperTop), width: 18, height: m.core.TOP_LENGTH * scale, rx: 2, fill: isTool && pin.set ? '#b8d8ee' : C.upper, stroke: isTool && pin.set ? C.good : C.upperEdge, 'stroke-width': 1.6, 'data-part': 'upper-pin' });
+    el(svg, 'rect', { x: cx - 9, y: Y(pin.upperTop), width: 18, height: m.core.TOP_LENGTH * scale, rx: 2, fill: isTool && pin.set ? C.good : C.upper, stroke: isTool && pin.set ? C.goodEdge : C.upperEdge, 'stroke-width': 1.6, 'data-part': 'upper-pin' });
     const shearY = Y(m.core.H);
     // Extend the fixed height through the pin chamber as a dotted reference.
     // The label points to this reference, separately from the pin junction.
@@ -405,7 +415,7 @@
       const upperBottom = pin.upperTop - m.core.TOP_LENGTH;
       line(svg, cx + 26, Y(upperBottom), cx + 26, Y(pin.boundary), { stroke: C.good, 'stroke-width': 1.5, 'data-part': 'pin-gap' });
       [upperBottom, pin.boundary].forEach(function (height) { line(svg, cx + 22, Y(height), cx + 30, Y(height), { stroke: C.good, 'stroke-width': 1.5 }); });
-      text(svg, cx + 39, Y((upperBottom + pin.boundary) / 2) + 5, en ? 'Gap' : '隙間', { 'font-size': 16, fill: C.good });
+      text(svg, cx + 39, Y((upperBottom + pin.boundary) / 2) + 5, en ? 'Gap' : 'すきま', { 'font-size': labelSize, fill: C.good });
     }
     if (state.showBlockers && !pin.aligned && !angle) crossBadge(svg, cx + 27, shearY, 11, 'blocking-mark');
     const springLabel = en ? 'Spring' : 'バネ';
@@ -420,16 +430,14 @@
     text(svg, large ? 381 : 385, 217, en ? 'Housing' : '外筒', { 'font-size': labelSize });
     text(svg, 287, 312, en ? 'Plug' : '内筒', { 'font-size': large ? labelSize : 18, 'font-weight': 700 });
     if (isTool && state.tension) {
-      // The selected chamber's plane is deeper than the short wrench leg.
-      // Keep this entrance sketch separate from that cross-section.
+      // The selected chamber's plane is deeper than the short leg of the
+      // tension tool. This small sketch of the entrance shows it instead.
       const inset = el(svg, 'g', { 'data-part': 'tension-wrench-front-inset' });
-      el(inset, 'rect', { x: 12, y: 264, width: 92, height: 142, rx: 6, fill: C.bg, stroke: C.stroke, 'stroke-width': 1 });
-      text(inset, 58, 287, en ? 'Entrance' : '入口の', { 'font-size': 16, 'text-anchor': 'middle' });
-      text(inset, 58, 315, en ? 'wrench' : 'レンチ', { 'font-size': 16, 'text-anchor': 'middle' });
-      el(inset, 'circle', { cx: 57, cy: 346, r: 18, fill: C.plug, stroke: C.stroke, 'stroke-width': 1.5 });
-      const entry = el(inset, 'g', { transform: 'rotate(' + n(angle) + ' 57 346)' });
-      el(entry, 'rect', { x: 53, y: 334, width: 8, height: 22, rx: 2, fill: '#d6e0e3', stroke: C.stroke, 'stroke-width': 1 });
-      el(entry, 'path', { d: 'M 57 346 V 382 H 77', fill: 'none', stroke: C.shear, 'stroke-width': 5, 'stroke-linecap': 'butt', 'stroke-linejoin': 'round', 'data-part': 'tension-wrench-front' });
+      el(inset, 'circle', { cx: 52, cy: 322, r: 18, fill: C.plug, stroke: C.stroke, 'stroke-width': 1.5 });
+      const entry = el(inset, 'g', { transform: 'rotate(' + n(angle) + ' 52 322)' });
+      el(entry, 'rect', { x: 48, y: 310, width: 8, height: 22, rx: 2, fill: '#d6e0e3', stroke: C.stroke, 'stroke-width': 1 });
+      el(entry, 'path', { d: 'M 52 322 V 358 H 72', fill: 'none', stroke: C.shear, 'stroke-width': 5, 'stroke-linecap': 'butt', 'stroke-linejoin': 'round', 'data-part': 'tension-wrench-front' });
+      text(inset, 14, 392, en ? 'Tension' : 'テンション', { 'font-size': labelSize, fill: C.shear });
     }
     text(svg, 250, 426, en ? 'Viewed from the key entrance' : '鍵を入れる側から見た図', { 'font-size': large ? 22 : 17, 'text-anchor': 'middle', fill: C.muted });
   }
@@ -440,27 +448,18 @@
     const pins = tm.pins;
     const direction = tm.direction === 'ccw' ? -1 : 1;
     const travel = Number(tm.travel) || 0;
-    const cy = 205, outerRadius = 43, pinRadius = 25, displacementScale = 18;
-    const bindingColor = '#a94025';
-    reset(svg, 900, 420,
-      en ? 'Unwrapped hole alignment near the shear line' : 'シアライン付近の穴の中心ずれを展開した模式図',
-      en ? 'Fixed housing holes and displaced plug holes are overlaid. Blue upper pins stay at the housing centers. An overlifted lower pin follows the plug hole. Upper pins held or supported above this plane are shown faintly for reference.' : '固定された外筒の穴と、ずれた内筒の穴を重ねています。青い上ピンの中心は外筒側に固定され、上げすぎた下ピンは内筒側にあります。この面より上に保持、または支えられた上ピンは、淡色の参考像で示します。');
-    text(svg, 24, 30, en ? 'HOLE ALIGNMENT · UNWRAPPED VIEW' : '穴の中心ずれ · 展開した模式図', { 'font-size': 22, 'font-weight': 700 });
-    text(svg, 876, 30, tm.canTurn ? (en ? 'Can turn' : '回転可能') : (en ? 'Blocked' : '回転できない'), { 'font-size': 20, 'text-anchor': 'end', fill: tm.canTurn ? C.good : C.muted, 'data-part': 'top-turn-state' });
-    text(svg, 24, 62, en ? 'Near the shear line; this is not a full-lock top cutaway.' : 'シアライン付近の関係です。錠全体を上から透視した図ではありません。', { 'font-size': 18, fill: C.muted });
-    el(svg, 'circle', { cx: 34, cy: 96, r: 9, fill: 'none', stroke: C.stroke, 'stroke-width': 2.5 });
-    text(svg, 51, 102, en ? 'Housing hole: fixed' : '外筒の穴：固定', { 'font-size': 17 });
-    el(svg, 'circle', { cx: 300, cy: 96, r: 9, fill: 'none', stroke: C.selected, 'stroke-width': 2.5, 'stroke-dasharray': '4 3' });
-    text(svg, 317, 102, en ? 'Plug hole: dashed' : '内筒の穴：破線', { 'font-size': 17 });
-    el(svg, 'circle', { cx: 550, cy: 96, r: 8, fill: C.upper, stroke: C.upperEdge });
-    text(svg, 567, 102, en ? 'Upper pin' : '上ピン', { 'font-size': 17 });
-    el(svg, 'circle', { cx: 700, cy: 96, r: 8, fill: C.lower, stroke: C.lowerEdge });
-    text(svg, 717, 102, en ? 'Overlifted lower' : '過剰な下ピン', { 'font-size': 17 });
-    line(svg, 80, cy, 830, cy, { stroke: C.muted, 'stroke-width': 1.5, 'stroke-dasharray': '7 6', 'data-part': 'common-centerline' });
-    text(svg, 43, 188, en ? 'Center' : '共通', { 'font-size': 17, 'text-anchor': 'middle', fill: C.muted });
-    text(svg, 43, 219, en ? 'line' : '中心線', { 'font-size': 17, 'text-anchor': 'middle', fill: C.muted });
+    // The gap between a pin and its hole equals one unit of plug movement,
+    // so a displaced plug hole touches the pin exactly when that pin binds.
+    // Large enough to stay legible when the drawing is 280px wide.
+    const TOP_LABEL = 25;
+    const cy = 112, outerRadius = 42, pinRadius = 26, displacementScale = 16;
+    reset(svg, 600, 236,
+      en ? 'The five holes seen from above, near the shear line' : 'シアラインの高さで、5つの穴を上から見た図',
+      en ? 'The holes in the fixed housing and the shifted holes in the plug are drawn on top of each other. Blue driver pins stay at the centers of the housing holes. A key pin lifted too far moves with the plug hole. A driver pin that is above this height is drawn with a dashed outline.' : '動かない外筒の穴と、ずれた内筒の穴を重ねて描いています。青い上ピンは外筒の穴の中心にあります。上げすぎた下ピンは内筒の穴と一緒に動きます。この高さより上にある上ピンは、点線の丸で描いています。');
+    svg.setAttribute('data-can-turn', String(Boolean(tm.canTurn)));
+    line(svg, 16, cy, 540, cy, { stroke: C.muted, 'stroke-width': 1.5, 'stroke-dasharray': '7 6', 'data-part': 'common-centerline' });
     pins.forEach(function (pin, i) {
-      const x = 130 + 160 * i;
+      const x = 70 + 105 * i;
       const delta = Number(tm.offsets[i]) + direction * travel;
       const innerY = cy + delta * displacementScale;
       const overset = Boolean(pin.overset);
@@ -470,30 +469,20 @@
       const pinY = overset ? innerY : cy;
       const group = el(svg, 'g', { 'data-pin': i + 1, 'data-set': held, 'data-binding': binding, 'data-overset': overset, 'data-retained-overset': Boolean(pin.retainedOverset), 'data-offset': n(delta), 'data-selected': i === Number(state.selected || 0) });
       el(group, 'circle', { cx: x, cy: cy, r: outerRadius, fill: 'none', stroke: C.stroke, 'stroke-width': 2.5, 'data-part': 'outer-hole' });
-      el(group, 'circle', { cx: x, cy: innerY, r: outerRadius, fill: 'none', stroke: C.selected, 'stroke-width': 2.5, 'stroke-dasharray': '7 5', 'data-part': 'inner-hole' });
-      el(group, 'circle', { cx: x, cy: pinY, r: pinRadius, fill: overset ? C.lower : above ? '#d9eae6' : C.upper, stroke: overset ? C.lowerEdge : above ? C.good : C.upperEdge, 'stroke-width': binding ? 3.5 : 2, 'stroke-dasharray': above ? '4 3' : 'none', 'data-part': 'top-pin', 'data-pin-kind': overset ? 'lower' : 'upper', 'data-reference-only': above });
-      text(group, x, pinY + 7, String(i + 1), { 'font-size': 21, 'text-anchor': 'middle', 'font-weight': 700, fill: above ? C.good : overset ? C.text : '#ffffff' });
+      el(group, 'circle', { cx: x, cy: n(innerY), r: outerRadius, fill: 'none', stroke: C.selected, 'stroke-width': 2.5, 'stroke-dasharray': '7 5', 'data-part': 'inner-hole' });
+      el(group, 'circle', { cx: x, cy: n(pinY), r: pinRadius, fill: overset ? C.lower : held ? '#d9eae6' : above ? '#e4eef7' : C.upper, stroke: overset ? C.lowerEdge : held ? C.good : C.upperEdge, 'stroke-width': binding && !above ? 3.5 : 2, 'stroke-dasharray': above ? '4 3' : 'none', 'data-part': 'top-pin', 'data-pin-kind': overset ? 'lower' : 'upper', 'data-reference-only': above });
+      text(group, x, pinY + 8, String(i + 1), { 'font-size': TOP_LABEL, 'text-anchor': 'middle', 'font-weight': 700, fill: held ? C.good : above ? C.upperEdge : overset ? C.text : '#ffffff' });
       if (binding && !above) {
-        el(group, 'circle', { cx: x, cy: overset ? pinY + direction * pinRadius : cy - direction * pinRadius, r: 5, fill: bindingColor, 'data-part': 'binding-contact' });
+        el(group, 'circle', { cx: x, cy: n(overset ? pinY + direction * pinRadius : cy - direction * pinRadius), r: 7, fill: C.blocked, stroke: '#ffffff', 'stroke-width': 1.5, 'data-part': 'binding-contact' });
       }
-      const status = overset ? (pin.retainedOverset ? (en ? 'Held too high' : '上げすぎで拘束') : (en ? 'Lifted too high' : '上げすぎ・支え中')) : held ? (en ? 'Held above' : '上に保持済') : above ? (en ? 'Aligned, not held' : '整列・未保持') : binding ? (en ? 'Binding' : '拘束中') : (en ? 'Free' : '未拘束');
-      text(group, x, 313, status, { 'font-size': overset || above && !held ? 18 : 20, 'text-anchor': 'middle', 'font-weight': binding || held || overset ? 700 : 400, fill: overset || binding ? bindingColor : held ? C.good : C.muted, 'data-part': 'top-pin-state' });
     });
     if (tm.tension) {
-      if (direction === 1) {
-        line(svg, 857, 170, 857, 215, { stroke: C.shear, 'stroke-width': 2.5 });
-        el(svg, 'polygon', { points: '851,215 863,215 857,227', fill: C.shear });
-      } else {
-        line(svg, 857, 230, 857, 185, { stroke: C.shear, 'stroke-width': 2.5 });
-        el(svg, 'polygon', { points: '851,185 863,185 857,173', fill: C.shear });
-      }
-      text(svg, 857, 257, en ? 'Shift' : 'ずれ', { 'font-size': 17, 'text-anchor': 'middle', fill: C.shear });
+      const from = cy - direction * 26, to = cy + direction * 14, head = cy + direction * 30;
+      line(svg, 566, from, 566, to, { stroke: C.shear, 'stroke-width': 4, 'data-part': 'shift-arrow' });
+      el(svg, 'polygon', { points: '556,' + n(to) + ' 576,' + n(to) + ' 566,' + n(head), fill: C.shear });
     }
-    text(svg, 130, 345, en ? 'Entrance' : '入口', { 'font-size': 18, 'text-anchor': 'middle', fill: C.muted });
-    text(svg, 770, 345, en ? 'Back' : '奥', { 'font-size': 18, 'text-anchor': 'middle', fill: C.muted });
-    text(svg, 450, 345, !tm.tension ? (en ? 'Tension off' : 'テンションOFF') : direction === 1 ? (en ? 'Clockwise: downward shift here' : '時計回り：図では下方向へずれる') : (en ? 'Counterclockwise: upward shift here' : '反時計回り：図では上方向へずれる'), { 'font-size': 18, 'text-anchor': 'middle', fill: C.shear });
-    text(svg, 450, 376, en ? 'Transverse shifts are drawn vertically. Offsets and gaps are exaggerated model values.' : '横方向のずれを上下に展開。ずれと隙間は、誇張した架空の寸法です。', { 'font-size': 17, 'text-anchor': 'middle', fill: C.muted });
-    text(svg, 450, 404, en ? 'Faint upper-pin circles show reference positions above this plane, held or supported there.' : '淡色の上ピンはこの面より上の参考像です（保持済み、または支え中）。', { 'font-size': 17, 'text-anchor': 'middle', fill: C.muted });
+    text(svg, 70, 222, en ? 'Key side' : '入口', { 'font-size': TOP_LABEL, 'text-anchor': 'middle', fill: C.muted });
+    text(svg, 490, 222, en ? 'Back' : '奥', { 'font-size': TOP_LABEL, 'text-anchor': 'middle', fill: C.muted });
   }
 
   function renderKey(svg, key) {

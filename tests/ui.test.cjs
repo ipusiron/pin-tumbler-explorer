@@ -76,7 +76,7 @@ for (const lang of ['ja', 'en']) {
     const page = boot(lang);
     // Visit each tab and press the main controls so the handlers run too.
     for (const tab of ['tool', 'compare', 'learn', 'key']) page.listeners.get('tab-' + tab + ':click')();
-    for (const id of ['key-A', 'key-action', 'key-action', 'turn-action', 'reset', 'cut-lower', 'cut-correct', 'transfer', 'help-open', 'theme']) {
+    for (const id of ['key-A', 'key-action', 'key-action', 'turn-action', 'reset', 'tool-turn', 'tool-release', 'tool-reset', 'tool-view-toggle', 'cut-lower', 'cut-correct', 'transfer', 'help-open', 'theme']) {
       const handler = page.listeners.get(id + ':click');
       assert.equal(typeof handler, 'function', id + ' has no click handler');
       handler({ target: { closest() { return null; } } });
@@ -88,17 +88,20 @@ for (const lang of ['ja', 'en']) {
     assert.deepEqual(missing, []);
   });
 
-  test('the ' + lang + ' template has no repeated ids and keeps the key tab to a few controls', () => {
+  test('the ' + lang + ' template has no repeated ids and keeps the key and pick tabs to a few controls', () => {
     const page = boot(lang);
     const ids = idsIn(page.markup());
     assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
     const markup = page.markup();
-    const panel = markup.slice(markup.indexOf('<section id="panel-key"'), markup.indexOf('<section id="panel-tool"'));
-    // Controls inside <details> are folded away; count what is always shown.
-    const shown = panel.replace(/<details[\s\S]*?<\/details>/g, match => match.slice(match.indexOf('<summary'), match.indexOf('</summary>')));
-    const controls = (shown.match(/<(button|input|select|summary)\b/g) || []).length;
-    // The diagram adds two more: the draggable key and the row of pin numbers.
-    assert.ok(controls + 2 <= 10, controls + ' controls outside the diagram');
+    for (const [from, to] of [['panel-key', 'panel-tool'], ['panel-tool', 'panel-compare']]) {
+      const panel = markup.slice(markup.indexOf('<section id="' + from + '"'), markup.indexOf('<section id="' + to + '"'));
+      // Controls inside <details> are folded away; count what is always shown.
+      const shown = panel.replace(/<details[\s\S]*?<\/details>/g, match => match.slice(match.indexOf('<summary'), match.indexOf('</summary>')));
+      const controls = (shown.match(/<(button|input|select|summary)\b/g) || []).length;
+      // The diagram adds two more: the draggable key or pick, and the row of
+      // pin numbers.
+      assert.ok(controls + 2 <= 10, from + ': ' + controls + ' controls outside the diagram');
+    }
   });
 }
 
@@ -124,4 +127,26 @@ test('the view switch flips on a key press, where the event target is the button
   assert.equal(stage.dataset.view, 'front');
   click(label('front'));
   assert.equal(stage.dataset.view, 'front');
+});
+
+test('the pick tab uses the plain words and has one status area', () => {
+  const page = boot('ja');
+  const markup = page.markup();
+  const panel = markup.slice(markup.indexOf('<section id="panel-tool"'), markup.indexOf('<section id="panel-compare"'));
+  assert.doesNotMatch(panel, /拘束|保持|自由|過剰|ツール|配置A|模式図/);
+  assert.equal((panel.match(/role="status"/g) || []).length, 1);
+  // The diagrams keep their listeners, so the template creates each one once.
+  for (const id of ['tool-side', 'tool-front', 'tool-top']) assert.equal(panel.split('id="' + id + '"').length, 2, id);
+});
+
+test('the pick tab button does nothing while driver pins still block the plug', () => {
+  const page = boot('ja');
+  page.listeners.get('tab-tool:click')();
+  const panel = page.elements.get('panel-tool');
+  page.listeners.get('tool-turn:click')();
+  assert.equal(panel.dataset.phase, 'toolInsert');
+  assert.equal(panel.dataset.playing, false);
+  page.listeners.get('tool-tension:change')({ target: { checked: true } });
+  assert.equal(panel.dataset.tension, true);
+  assert.equal(panel.dataset.binding, 3);
 });
