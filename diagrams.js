@@ -237,6 +237,16 @@
     // The two red knobs on the top edge; the bigger one is the switch.
     el(g, 'rect', { x: n(head - 52), y: n(cy - 21), width: 8, height: 7, rx: 2, fill: red, stroke: '#7a1f16', 'stroke-width': 1, 'pointer-events': 'none' });
     el(g, 'rect', { x: n(head - 40), y: n(cy - 24), width: 12, height: 10, rx: 2, fill: red, stroke: '#7a1f16', 'stroke-width': 1, 'pointer-events': 'none', 'data-part': 'elec-switch-knob' });
+    // The name sits just under the gun and moves with it. Its right end
+    // lines up with the head; when the gun has moved out past the left edge
+    // of a narrow frame, the name stays at that edge, next to the needle.
+    // It stays left of the lock face, so it never crosses the lock.
+    const words = en ? ['Electric', 'pick gun'] : ['電動', 'ピックガン'];
+    const labelWidth = en ? 104 : 115;
+    const labelX = Math.min(Math.max(head - labelWidth, state.crop !== false ? 366 : -6), 481 - labelWidth);
+    words.forEach(function (content, i) {
+      text(g, labelX, cy + 40 + i * 26, content, { 'font-size': KEY_LABEL, fill: C.tool, 'pointer-events': 'none', 'data-part': 'elec-label' });
+    });
     if (state.elecOn) {
       // Shaking: a few short lines by the needle. They stay still when the
       // operating system asks for less motion.
@@ -388,9 +398,6 @@
       else tool.removeAttribute('display');
       if (state.electric) {
         drawElectric(svg, state, previousElec, X, Y, rotated, en);
-        (en ? ['Electric', 'pick gun'] : ['電動', 'ピックガン']).forEach(function (content, i) {
-          text(svg, 366, 344 + i * 26, content, { 'font-size': KEY_LABEL, fill: C.tool, 'pointer-events': 'none', 'data-part': 'elec-label' });
-        });
       }
       if (inserted === 0 && !state.gun && !state.electric) {
         // Until the pick goes in, name the rod that waits outside the lock.

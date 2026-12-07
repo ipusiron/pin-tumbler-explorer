@@ -613,9 +613,22 @@ test('the electric pick gun goes in first, then switches on; a shaking needle ca
     assert.equal(panel.dataset.inserted, 0);
     assert.equal(text('tool-title'), lang === 'ja' ? '震えていて入れられません' : 'It is shaking and will not go in');
     assert.match(text('tool-aha-text'), lang === 'ja' ? /ふつうは、先を鍵穴に入れてからスイッチを入れます。/ : /Usually the tip goes in first/);
-    // Switched off, it goes in.
-    click('elec-switch'); click('elec-insert');
+    // Switched off, the tip goes partly in; switched on again, it goes on in
+    // while it shakes, and back out a little too.
+    const gunKey = k => page.listeners.get('tool-side:keydown')({ key: k, target: { closest: selector => selector === '[data-elec-body]' ? {} : null }, preventDefault() {} });
+    click('elec-switch'); gunKey('ArrowRight');
+    assert.equal(panel.dataset.inserted, 0.25);
+    click('elec-switch');
+    assert.equal(panel.dataset.elecOn, true);
+    gunKey('ArrowRight');
+    assert.equal(panel.dataset.inserted, 0.5);
+    assert.doesNotMatch(text('tool-title'), /入れられません|will not go in/);
+    gunKey('ArrowLeft');
+    assert.equal(panel.dataset.inserted, 0.25);
+    click('elec-insert');
     assert.equal(panel.dataset.inserted, 1);
+    click('elec-switch');
+    assert.equal(panel.dataset.elecOn, false);
     assert.equal(text('elec-insert'), lang === 'ja' ? '鍵穴から出す' : 'Take the needle out');
     assert.match(text('tool-body'), lang === 'ja' ? /上のスイッチでテンション（回す力）をかけてから/ : /Switch on the tension \(a turning force\) above/);
     tension(true);

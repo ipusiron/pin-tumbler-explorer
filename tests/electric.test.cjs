@@ -104,3 +104,17 @@ test('the electric model is deterministic and does not change its input', functi
   assert.throws(() => core.electricContact(start, { inserted: 2, lift: 1 }));
   assert.throws(() => core.electricContact(start, null));
 });
+
+test('a shaking tip outside the lock does not go in; once it is partly in, it moves freely', function () {
+  const go = (current, target, on) => core.electricInsertion(current, target, on);
+  // Outside and shaking: it will not go in, and that is reported.
+  assert.deepEqual({ ...go(0, 0.5, true) }, { inserted: 0, blocked: true });
+  assert.deepEqual({ ...go(0, 1, true) }, { inserted: 0, blocked: true });
+  // Switched off, it goes in.
+  assert.deepEqual({ ...go(0, 1, false) }, { inserted: 1, blocked: false });
+  // Partly in and shaking: further in, back out, and all the way out.
+  assert.deepEqual({ ...go(0.25, 1, true) }, { inserted: 1, blocked: false });
+  assert.deepEqual({ ...go(1, 0.5, true) }, { inserted: 0.5, blocked: false });
+  assert.deepEqual({ ...go(0.5, 0, true) }, { inserted: 0, blocked: false });
+  for (const bad of [[-0.1, 0.5, true], [0, 1.1, true], [0, 0.5, 'on']]) assert.throws(() => go(...bad));
+});

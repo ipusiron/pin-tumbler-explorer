@@ -133,7 +133,8 @@ Slow makes it easier to see the driver pins pause for a moment at the top of the
 Press Switch off to stop the needle, and Take the needle out to take its tip out of the lock.
 With the initial settings, driver pins 3 and 5 stay up even at needle height 0, and pin 2 needs a needle height of 1 or more.
 Above a needle height of 2, key pin 3 crosses the shear line and the status reads “Lifted too far.”
-While the needle is shaking, its tip will not go into the lock.
+While its tip is outside the lock, a shaking needle will not go in.
+Once the tip is in even a little, it can move in, out, up, and down while it shakes.
 Usually the tip goes in first and then the gun is switched on.
 Shaking with no tension makes the driver pins jump, but they do not stay up.
 Switching it off or taking the needle out leaves the driver pins that stayed up where they are.

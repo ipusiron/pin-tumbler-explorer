@@ -292,6 +292,18 @@
     return freezeToolState(next);
   }
 
+  // Moving the needle in and out (0 to 1). A shaking tip that is still
+  // outside the lock (at 0) does not go in; once the tip is in even a
+  // little, it moves in and out freely while it shakes.
+  function electricInsertion(current, target, on) {
+    for (const value of [current, target]) {
+      if (!Number.isFinite(value) || value < 0 || value > 1) throw new RangeError('Insertion must be a number from 0 to 1.');
+    }
+    if (typeof on !== 'boolean') throw new TypeError('The switch must be on or off.');
+    const blocked = on && current === 0 && target > 0;
+    return Object.freeze({ inserted: blocked ? 0 : target, blocked: blocked });
+  }
+
   // One shake of the switched-on needle. With tension, the driver pin that is
   // pinched right now stays up if the shake carries its bottom to the shear
   // line while its key pin stays below it: need - ELECTRIC_SHAKE <= lift <=
@@ -457,6 +469,7 @@
     gunPose: gunPose,
     ELECTRIC_SHAKE: ELECTRIC_SHAKE,
     electricContact: electricContact,
+    electricInsertion: electricInsertion,
     electricShake: electricShake
   });
 }));

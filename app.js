@@ -387,13 +387,13 @@
   }
   function stopElec(){if(state.elecOn){state.elecOn=false;cancelAnimationFrame(elecRaf);elecRaf=0;elecLast=null;}}
   // Move the needle: in and out (0 to 1), and up and down (0 to 5) once it
-  // is all the way in. A shaking needle cannot go further in.
+  // is all the way in. A shaking tip that is still outside cannot go in.
   function moveElec(inserted,lift){
     if(state.toolMode!=='electric'||state.toolAngle>0||state.playing)return;
     inserted=clamp(Math.round(inserted*100)/100,0,1);
     if(inserted>.97)inserted=1;
-    if(state.elecOn&&inserted>state.toolInserted){inserted=state.toolInserted;state.elecNote='noinsert';}
-    else state.elecNote='';
+    const move=C.electricInsertion(state.toolInserted,inserted,state.elecOn);
+    inserted=move.inserted;state.elecNote=move.blocked?'noinsert':'';
     state.toolInserted=inserted;
     state.toolLift=inserted===1?clamp(Math.round(lift*20)/20,0,5):0;
     contactTool();
@@ -1111,7 +1111,7 @@
     if(state.toolAngle>0)return {tone:'',title:state.playing?U('内筒が回っています','The plug is turning'):U('内筒を途中で止めました','The plug is stopped partway'),
       body:U('下ピンは、内筒と一緒に回ります。上ピンとバネは外筒に残っています。','The key pins turn together with the plug. The driver pins and springs stay in the housing.'),aha:''};
     if(state.elecNote==='noinsert')return {tone:'warn',title:U('震えていて入れられません','It is shaking and will not go in'),
-      body:U('針が震えている間は、先を鍵穴に入れられません。「スイッチを切る」で止めてから、入れてください。','While the needle is shaking, its tip will not go into the lock. Press “Switch off” first, then put it in.'),
+      body:U('先が鍵穴の外にあるときは、震えたままでは入れられません。「スイッチを切る」で止めてから、入れてください。','While its tip is outside the lock, a shaking needle will not go in. Press “Switch off” first, then put it in.'),
       aha:U('ふつうは、先を鍵穴に入れてからスイッチを入れます。先に震わせると、先が鍵穴に入れにくいからです。','Usually the tip goes in first and then the gun is switched on, because a shaking tip is hard to put into the lock.')};
     if(state.toolNote==='returned')return {tone:'',title:count,
       body:U('元の位置に戻りました。回す力もなくなったので、上ピンは5本とも下がりました。','The plug is back where it started. The turning force is gone too, so all five driver pins have dropped back.'),aha:''};
@@ -1126,7 +1126,7 @@
       aha:state.toolOrder.length===5?U(`上に残った順番は、${state.toolOrder.map(name).join('→')}でした。挟まれた順番と同じです。`,`They stayed up in the order ${state.toolOrder.map(i=>i+1).join(' → ')}, the same order in which they got pinched.`):''};
     if(state.toolInserted<1){
       if(state.elecOn)return {tone:'',title:count,
-        body:U('針が震えています。震えている先は鍵穴に入れにくいので、先に「スイッチを切る」で止めてから入れます。','The needle is shaking. A shaking tip is hard to put into the lock, so switch it off before putting it in.'),aha:''};
+        body:U(state.toolInserted>0?'針が震えています。先は鍵穴に入りかけているので、震えたまま奥へ入れられます。':'針が震えています。外にある先は、震えたままでは鍵穴に入れられないので、先に「スイッチを切る」で止めてから入れます。',state.toolInserted>0?'The needle is shaking. Its tip is already partly in, so it can go further in while it shakes.':'The needle is shaking. A tip outside the lock will not go in while it shakes, so switch it off before putting it in.'),aha:''};
       return {tone:'',title:count,
         body:U('まず、先を鍵穴に入れます。図の電動ピックガンを右へドラッグするか、「鍵穴に入れる」を押してください。入れてから、スイッチを入れます。','First, put the tip in the lock. Drag the electric pick gun in the diagram to the right, or press “Put the needle in.” Switch it on after that.'),aha:''};
     }
