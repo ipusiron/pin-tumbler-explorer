@@ -141,7 +141,7 @@ test('both README files state the number of cards, questions, and keys that the 
   assert.deepEqual([cards, questions], [10, 5]);
   const ja = read('README.md'), en = read('README.en.md');
   assert.match(ja, /10枚の座学カード、5問の確認問題/);
-  assert.match(ja, /カード10枚（開くしくみ6枚、鍵の形を読む言葉4枚）と、3つの中から選ぶ確認問題5問/);
+  assert.match(ja, /カード10枚（開く仕組み6枚、鍵の形を読む言葉4枚）と、3つの中から選ぶ確認問題5問/);
   assert.match(en, /ten illustrated cards, and answer five questions/);
   assert.match(en, /Ten illustrated cards \(six on how the lock opens, four on words for the shape of a key\) and five questions with three choices each/);
   assert.match(ja, /^description_ja: ".*10枚の座学カードと5問の確認問題/m);

@@ -120,7 +120,7 @@
   // words to know before reading (optional)].
   const groups = {
     ja: [
-      ['開くしくみ', '錠前の中の部品と、内筒が回る条件を、順に説明します。', 6],
+      ['開く仕組み', '錠前の中の部品と、内筒が回る条件を、順に説明します。', 6],
       ['鍵の形を読む言葉', '鍵のギザギザの形を表す、4つの言葉です。鍵を作る人が使う言葉なので、ここまでのカードより少し難しくなります。読む前に、次の言葉を確かめてください。', 4,
         ['刻み：鍵を削ってできたへこみ',
           '鍵山：ピンが当たる刻み。まわりより低くへこんだ所も「鍵山」と呼ぶ',
@@ -233,14 +233,14 @@
         '<p class="quiz-feedback sr-only" id="quiz-feedback-' + i + '" role="status" aria-live="polite" aria-atomic="true"></p>' +
         '</fieldset>';
     }).join('');
-    return '<p class="guide">' + (en ? 'Short texts and diagrams explain how the lock works. <a class="quiz-jump" href="#quiz-title">Five questions</a> at the end let you check what you have read.' : '図と短い文で、錠前のしくみを説明します。最後に、<a class="quiz-jump" href="#quiz-title">5問の確認問題</a>があります。') + '</p>' +
+    return '<p class="guide">' + (en ? 'Short texts and diagrams explain how the lock works. <a class="quiz-jump" href="#quiz-title">Five questions</a> at the end let you check what you have read.' : '図と短い文で、錠前の仕組みを説明します。最後に、<a class="quiz-jump" href="#quiz-title">5問の確認問題</a>があります。') + '</p>' +
       groupHTML +
       '<section class="card quiz" aria-labelledby="quiz-title"><h2 id="quiz-title" tabindex="-1">' + (en ? 'Check your understanding' : '確認問題') + '</h2>' +
       '<p class="small">' + (en ? 'Choose one of the three answers. If you get one wrong, you can choose again as many times as you like.' : '3つの中から1つ選んでください。まちがえても、何度でも選び直せます。') + '</p>' +
       quizHTML +
       '<div class="quiz-end"><p id="quiz-score" role="status"></p><button type="button" id="quiz-reset">' + (en ? 'Start the questions over' : '最初からやり直す') + '</button></div></section>' +
       '<section class="card" aria-labelledby="sources-title"><h2 id="sources-title">' + (en ? 'This model and sources' : 'この模型と参考資料') + '</h2>' +
-      '<p>' + (en ? 'This model is a fictional lock with five pairs of pins. It covers the mechanism up to the point where the plug turns. Its dimensions do not come from any real product. The diagrams were drawn for this tool.' : 'この模型は、5組のピンを持つ架空の錠前です。内筒が回るまでのしくみを扱います。寸法は実在の製品のものではありません。図は、この教材のために描いたものです。') + '</p>' +
+      '<p>' + (en ? 'This model is a fictional lock with five pairs of pins. It covers the mechanism up to the point where the plug turns. Its dimensions do not come from any real product. The diagrams were drawn for this tool.' : 'この模型は、5組のピンを持つ架空の錠前です。内筒が回るまでの仕組みを扱います。寸法は実在の製品のものではありません。図は、この教材のために描いたものです。') + '</p>' +
       '<p class="small">' + (en ? 'The Japanese terms for key cuts, their height, and pitch follow IPUSIRON’s book ハッカーの学校 鍵開けの教科書, in the section on parts of a key.' : '鍵山・高さ・ピッチの呼び方は、IPUSIRON『ハッカーの学校 鍵開けの教科書』の「鍵の部分名称」を参考にしています。') + '</p>' +
       '<p class="small">' + (en ? 'In reference material, depth and cut depth can mean either dimension. Do not rely on the word alone. Check where the measurement starts.' : '資料のdepthやcut depthは、削る深さにも残る高さにも使われます。名称だけで判断せず、どこから測った寸法かを確かめてください。') + '</p>' +
       '<div class="reference-links">' +
