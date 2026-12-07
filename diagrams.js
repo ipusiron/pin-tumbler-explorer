@@ -39,8 +39,11 @@
     return el(parent, 'line', Object.assign({ x1: n(x1), y1: n(y1), x2: n(x2), y2: n(y2), stroke: C.stroke, 'stroke-width': 2 }, extra));
   }
   function reset(svg, width, height, title, description, preserved) {
-    if (preserved) {
-      Array.from(svg.childNodes).forEach(function (node) { if (node !== preserved) node.remove(); });
+    // preserved: one node, or a list of nodes, kept in place (and so keeping
+    // their listeners, pointer capture, and keyboard focus).
+    const kept = (Array.isArray(preserved) ? preserved : [preserved]).filter(Boolean);
+    if (kept.length) {
+      Array.from(svg.childNodes).forEach(function (node) { if (kept.indexOf(node) < 0) node.remove(); });
     } else svg.replaceChildren();
     svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
     svg.setAttribute('role', 'img');
@@ -193,6 +196,69 @@
     return g;
   }
 
+  // The electric pick gun, drawn for this tool after the shape of guns on
+  // sale: a dark cylinder that holds the batteries, lying on its side, with a
+  // cap at each end, two rings, and two small red knobs (the bigger one, near
+  // the head, is the switch here). At the head end, a small clamp with a
+  // screw holds the needle, a long, thin, flat rod. The group is kept between
+  // redraws; only its contents change.
+  const ELEC_TRAVEL = 412, ELEC_NEEDLE = 400;
+  function drawElectric(svg, state, existing, X, Y, rotated, en) {
+    const g = existing || el(svg, 'g', {});
+    while (g.firstChild) g.firstChild.remove();
+    const p = clamp(state.toolInserted, 0, 1), lift = p === 1 ? clamp(state.toolLift, 0, 5) : 0;
+    const shake = Number(state.elecShake) || 0;
+    const tip = X(130) - (1 - p) * ELEC_TRAVEL + shake * 0.6;
+    const ny = Y(p === 1 ? lift : -0.7) + shake;
+    const front = tip - ELEC_NEEDLE;
+    const attributes = {
+      'data-part': 'elec-assembly', 'data-elec-body': 'true', class: 'tool-drag-target elec-body', role: 'slider',
+      tabindex: rotated ? -1 : 0, 'aria-disabled': String(rotated), 'aria-orientation': 'vertical',
+      'aria-label': en ? 'Electric pick gun. Left and right arrow keys move it in and out, up and down change the needle height, Enter works the switch.' : '電動ピックガン。左右の矢印キーで出し入れ、上下で針の高さ、Enterキーでスイッチ',
+      'aria-valuemin': 0, 'aria-valuemax': 5, 'aria-valuenow': lift, 'aria-valuetext': state.elecText || '',
+      'data-inserted': p, 'data-lift': lift, 'data-on': String(Boolean(state.elecOn))
+    };
+    Object.keys(attributes).forEach(function (key) { g.setAttribute(key, String(attributes[key])); });
+    const dark = '#2f3640', edge = '#151a20', silver = '#c6ced8', red = '#c0392b';
+    const cy = ny + 2;
+    // One band around the gun and the needle takes the touch.
+    el(g, 'rect', { x: n(front - 150), y: n(cy - 42), width: n(ELEC_NEEDLE + 170), height: 84, fill: 'transparent', 'pointer-events': 'all', 'data-elec-drag': 'true', 'data-part': 'elec-hit-band', 'aria-hidden': 'true' });
+    // The needle: wider near the clamp, then long, thin, and flat.
+    el(g, 'path', { d: 'M ' + n(front) + ' ' + n(ny - 3) + ' Q ' + n(front + 10) + ' ' + n(ny - 3) + ' ' + n(front + 18) + ' ' + n(ny) + ' L ' + n(tip - 6) + ' ' + n(ny) + ' L ' + n(tip) + ' ' + n(ny + 2) + ' L ' + n(tip - 6) + ' ' + n(ny + 4) + ' L ' + n(front) + ' ' + n(ny + 4) + ' Z', fill: C.tool, stroke: '#414f62', 'stroke-width': 1, 'pointer-events': 'none', 'data-part': 'elec-needle' });
+    // Clamp and screw.
+    el(g, 'rect', { x: n(front - 14), y: n(cy - 8), width: 14, height: 16, rx: 2, fill: silver, stroke: '#6b7685', 'stroke-width': 1.2, 'pointer-events': 'none', 'data-part': 'elec-clamp' });
+    el(g, 'circle', { cx: n(front - 7), cy: n(cy), r: 2.6, fill: '#8a96a6', 'pointer-events': 'none' });
+    // Head cap, the long tube, and the bottom cap, with two rings.
+    const head = front - 14;
+    el(g, 'rect', { x: n(head - 20), y: n(cy - 16), width: 22, height: 32, rx: 7, fill: dark, stroke: edge, 'stroke-width': 1.6, 'pointer-events': 'none', 'data-part': 'elec-head' });
+    el(g, 'rect', { x: n(head - 102), y: n(cy - 14), width: 84, height: 28, rx: 3, fill: dark, stroke: edge, 'stroke-width': 1.6, 'pointer-events': 'none', 'data-part': 'elec-tube' });
+    el(g, 'rect', { x: n(head - 114), y: n(cy - 15), width: 14, height: 30, rx: 5, fill: dark, stroke: edge, 'stroke-width': 1.6, 'pointer-events': 'none', 'data-part': 'elec-cap' });
+    [head - 20, head - 102].forEach(function (x) { line(g, x, cy - 15, x, cy + 15, { stroke: '#5b6573', 'stroke-width': 2, 'pointer-events': 'none' }); });
+    // The two red knobs on the top edge; the bigger one is the switch.
+    el(g, 'rect', { x: n(head - 52), y: n(cy - 21), width: 8, height: 7, rx: 2, fill: red, stroke: '#7a1f16', 'stroke-width': 1, 'pointer-events': 'none' });
+    el(g, 'rect', { x: n(head - 40), y: n(cy - 24), width: 12, height: 10, rx: 2, fill: red, stroke: '#7a1f16', 'stroke-width': 1, 'pointer-events': 'none', 'data-part': 'elec-switch-knob' });
+    // The name sits just under the gun and moves with it. Its right end
+    // lines up with the head; when the gun has moved out past the left edge
+    // of a narrow frame, the name stays at that edge, next to the needle.
+    // It stays left of the lock face, so it never crosses the lock.
+    const words = en ? ['Electric', 'pick gun'] : ['電動', 'ピックガン'];
+    const labelWidth = en ? 104 : 115;
+    const labelX = Math.min(Math.max(head - labelWidth, state.crop !== false ? 366 : -6), 481 - labelWidth);
+    words.forEach(function (content, i) {
+      text(g, labelX, cy + 40 + i * 26, content, { 'font-size': KEY_LABEL, fill: C.tool, 'pointer-events': 'none', 'data-part': 'elec-label' });
+    });
+    if (state.elecOn) {
+      // Shaking: a few short lines by the needle. They stay still when the
+      // operating system asks for less motion.
+      [0, 1, 2].forEach(function (i) { line(g, front + 24 + i * 9, ny - 7, front + 30 + i * 9, ny - 14, { stroke: C.selected, 'stroke-width': 2, 'pointer-events': 'none', 'data-part': 'elec-shaking' }); });
+      [0, 1, 2].forEach(function (i) { line(g, Math.max(front + 40, tip - 30) + i * 9, ny - 7, Math.max(front + 40, tip - 30) + 6 + i * 9, ny - 14, { stroke: C.selected, 'stroke-width': 2, 'pointer-events': 'none' }); });
+    }
+    // The switch can be pressed in the diagram. Its touch area is larger
+    // than the knob. The button below does the same for the keyboard.
+    el(g, 'circle', { cx: n(head - 34), cy: n(cy - 19), r: 46, fill: 'transparent', 'pointer-events': 'all', 'data-elec-switch': 'true', 'data-elec-drag': 'true', class: 'elec-switch-target', 'data-part': 'elec-switch-hit', 'aria-hidden': 'true' });
+    return g;
+  }
+
   function crossBadge(parent, x, y, radius, part) {
     const badge = el(parent, 'g', { 'data-part': part, 'aria-hidden': 'true' });
     const arm = radius * .45;
@@ -216,6 +282,10 @@
     const isTool = state.mode === 'tool';
     const previousTool = isTool ? svg.querySelector('[data-part="tool-assembly"]') : null;
     const previousKey = !isTool ? svg.querySelector('[data-part="key-shape"]') : null;
+    // The electric pick gun keeps its group too, so keyboard focus stays on
+    // it while it is redrawn many times a second.
+    let previousElec = isTool ? svg.querySelector('[data-part="elec-assembly"]') : null;
+    if (previousElec && !state.electric) { previousElec.remove(); previousElec = null; }
     const rotated = (isTool ? Math.abs(clamp(state.angle, -35, 35)) : clamp(state.angle, 0, 35)) > 0;
     const x0 = 492, base = 300, sx = 3, sy = 8;
     // The pick tab needs a deeper keyway for the pick, and a strip below the
@@ -231,9 +301,11 @@
       en ? 'Five pin pairs seen from the side' : '5組のピンを横から見た図',
       isTool && state.gun
         ? (en ? 'The needle of the pick gun lies under the five key pins and strikes them from below. The key pins hardly move, and only the driver pins jump.' : 'ピックガンの針が5本の下ピンの下にあり、下からたたきます。下ピンはほとんど動かず、上ピンだけが跳ねます。')
+        : isTool && state.electric
+        ? (en ? 'The needle of the electric pick gun goes under the five key pins and lifts them together. While it is switched on, the needle keeps shaking and the driver pins bounce.' : '電動ピックガンの針が5本の下ピンの下に入り、まとめて押し上げます。スイッチを入れている間は針が震え続け、上ピンが跳ねます。')
         : isTool
         ? (en ? 'The pick keeps its shape as it moves up. The key pin on its tip rises with it, together with the driver pin and spring above.' : 'ピックは形を変えずに上がります。先に乗った下ピンと、その上の上ピン・バネが一緒に上がります。')
-        : (en ? 'The key enters from the left. The tip of each key pin follows the cuts of the key. The driver pins and springs move with it.' :'左から鍵が入ります。下ピンの先が鍵山をたどり、上ピンとバネも上下します。'), previousTool || previousKey);
+        : (en ? 'The key enters from the left. The tip of each key pin follows the cuts of the key. The driver pins and springs move with it.' :'左から鍵が入ります。下ピンの先が鍵山をたどり、上ピンとバネも上下します。'), [previousTool || previousKey, previousElec]);
     svg.setAttribute('role', 'group');
     // Narrow layouts show the lock and what is just outside it, so the pins
     // stay large. Everything is drawn in both cases; only the visible window
@@ -307,7 +379,8 @@
       if (previousTool) {
         // Move the rebuilt background behind the pick, without detaching the
         // pick or its hit regions. Foreground pins are appended below.
-        Array.from(svg.childNodes).forEach(function (node) { if (node !== tool) svg.insertBefore(node, tool); });
+        // The electric pick gun, if kept, already sits after the pick.
+        Array.from(svg.childNodes).forEach(function (node) { if (node !== tool && node !== previousElec) svg.insertBefore(node, tool); });
       } else {
         const toolPath = 'M -405 48 L -20 48 Q -6 48 -3 20 L 0 3 L 0 0';
         el(tool, 'path', { d: toolPath, fill: 'none', stroke: C.tool, 'stroke-width': 5, 'stroke-linecap': 'butt', 'stroke-linejoin': 'round', 'data-part': 'tool' });
@@ -321,9 +394,12 @@
       }
       // With the pick gun, the pick is put away. Its group stays in place,
       // hidden, so that the touch handling keeps the same elements.
-      if (state.gun) tool.setAttribute('display', 'none');
+      if (state.gun || state.electric) tool.setAttribute('display', 'none');
       else tool.removeAttribute('display');
-      if (inserted === 0 && !state.gun) {
+      if (state.electric) {
+        drawElectric(svg, state, previousElec, X, Y, rotated, en);
+      }
+      if (inserted === 0 && !state.gun && !state.electric) {
         // Until the pick goes in, name the rod that waits outside the lock.
         text(svg, 366, 336, en ? 'Pick' : 'ピック', { 'font-size': KEY_LABEL, fill: C.tool, 'pointer-events': 'none', 'data-part': 'tool-label' });
       }
@@ -401,8 +477,8 @@
       lower.setAttribute('data-tip-y', n(Y(pin.lift)));
       const shortNow = isTool && state.gun && (state.shortNow || []).indexOf(i) >= 0;
       const shortAfter = isTool && state.gun && (state.shortAfter || []).indexOf(i) >= 0;
-      if (isTool && state.gun) {
-        // With the pick gun the numbers only name the pins; nothing to press.
+      if (isTool && (state.gun || state.electric)) {
+        // With either pick gun the numbers only name the pins; nothing to press.
         const label = el(group, 'g', { 'data-part': 'gun-pin-number', 'data-short': String(shortAfter) });
         el(label, 'circle', { cx: x, cy: pinLabelY, r: 17, fill: held ? C.good : C.bg, stroke: shortAfter ? C.blocked : held ? C.good : C.stroke, 'stroke-width': shortAfter ? 3.5 : 1.4 });
         text(label, x, pinLabelY + 8, String(i + 1), { 'text-anchor': 'middle', 'font-size': KEY_LABEL, 'font-weight': 700, fill: held ? '#ffffff' : shortAfter ? C.blocked : C.text });
@@ -511,6 +587,9 @@
         // The flat needle of the pick gun, cut across under the key pin.
         const needleTop = Y(-0.7 * (1 - clamp(state.needle, 0, 1)));
         el(moving, 'rect', { x: cx - 12, y: n(needleTop), width: 24, height: 7, fill: C.tool, 'data-part': 'gun-needle-section' });
+      } else if (state.electric) {
+        // The electric needle, cut across under the key pin, once it is in.
+        if (clamp(state.toolInserted, 0, 1) === 1) el(moving, 'rect', { x: cx - 12, y: n(Y(clamp(state.toolLift, 0, 5)) + (Number(state.elecShake) || 0)), width: 24, height: 5, fill: C.tool, 'data-part': 'elec-needle-section' });
       } else if (clamp(state.toolInserted, 0, 1) === 1) {
         const lift = clamp(state.toolLift, 0, 5);
         const section = el(moving, 'g', { transform: 'translate(' + cx + ' ' + n(Y(lift)) + ')', 'data-part': 'tool-section', 'data-tip-x': cx, 'data-tip-y': n(Y(lift)), 'data-lift': lift });
@@ -685,10 +764,11 @@
       pickgun: en ? 'In a Newton’s cradle only the far ball flies out; a struck key pin stays and the driver pin jumps' : 'ニュートンのゆりかごでは反対の端の球だけが飛び、たたかれた下ピンは動かず上ピンだけが跳ねる',
       tools: en ? 'A tension wrench turns the plug; a pick lifts the pins' : 'テンションレンチは内筒を回し、ピックはピンを押し上げる',
       set: en ? 'Pushed up to the shear line, then the driver pin stays up with a gap below it' : 'シアラインまで押し上げると、上ピンが上に残り、下にすきまができる',
-      'gun-set': en ? 'At the moment of the strike, all five driver pins are above the shear line' : 'たたいた一瞬に、5本の上ピンがすべてシアラインを越えている'
+      electric: en ? 'The needle keeps shaking, and the driver pins stay up one at a time' : '針が震え続け、上ピンが1本ずつ上に残っていく',
+      'gun-set': en ?'At the moment of the strike, all five driver pins are above the shear line' : 'たたいた一瞬に、5本の上ピンがすべてシアラインを越えている'
     };
     if (!Object.prototype.hasOwnProperty.call(titles, example)) throw new RangeError('Unknown learning diagram.');
-    const heights = { 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'gun-set': 262 };
+    const heights = { 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'gun-set': 262, electric: 240 };
     reset(svg, 400, heights[example] || 250, titles[example], '');
     svg.setAttribute('data-learning-example', example);
     const label = function (x, y, content, extra) {
@@ -968,6 +1048,37 @@
       [shearY, 166].forEach(function (y) { line(svg, 299, y, 309, y, { stroke: C.good, 'stroke-width': 1.5 }); });
       label(314, 154, en ? 'Gap' : 'すきま', { 'font-size': 18, 'text-anchor': 'start', fill: C.good });
       label(200, 252, en ? 'Green: the driver pin that stayed up' : '緑：上に残った上ピン', { 'font-size': 18, fill: C.muted });
+    } else if (example === 'electric') {
+      // The electric pick gun on its side, its needle under three key pins.
+      // The first driver pin has stayed up, the second is pinched and on its
+      // way, the third is still waiting.
+      const shearY = 110, needleY = 170, dark = '#2f3640', edge = '#151a20';
+      line(svg, 8, shearY, 396, shearY, { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
+      label(8, 102, en ? 'Shear line' : 'シアライン', { 'font-size': 18, 'text-anchor': 'start', fill: C.shear });
+      [[210, 'set'], [280, 'pinched'], [350, 'waiting']].forEach(function (column) {
+        const x = column[0], kind = column[1];
+        const upperBottom = kind === 'set' ? shearY : kind === 'pinched' ? 122 : 130, keyTop = kind === 'set' ? 128 : upperBottom;
+        el(svg, 'rect', { x: x - 14, y: 22, width: 28, height: 150, rx: 5, fill: C.plug, stroke: '#9aaeb7', 'stroke-width': 1 });
+        spring(svg, x, 26, upperBottom - 40, 7);
+        el(svg, 'rect', { x: x - 10, y: upperBottom - 40, width: 20, height: 40, rx: 2, fill: kind === 'set' ? C.good : C.upper, stroke: kind === 'set' ? C.goodEdge : kind === 'pinched' ? C.blocked : C.upperEdge, 'stroke-width': kind === 'pinched' ? 3 : 2, 'data-part': 'electric-upper' });
+        lowerPin(svg, x, keyTop, needleY - 1, 10);
+        if (kind === 'pinched') [-1, 1].forEach(function (side) {
+          el(svg, 'polygon', { points: n(x + side * 24) + ',' + n(shearY - 6) + ' ' + n(x + side * 24) + ',' + n(shearY + 6) + ' ' + n(x + side * 12) + ',' + n(shearY), fill: C.blocked });
+        });
+      });
+      // The gun: bottom cap, tube, head, two red knobs, the clamp, the needle.
+      const cy = needleY + 2;
+      el(svg, 'rect', { x: 24, y: cy - 15, width: 14, height: 30, rx: 5, fill: dark, stroke: edge, 'stroke-width': 1.6 });
+      el(svg, 'rect', { x: 36, y: cy - 14, width: 84, height: 28, rx: 3, fill: dark, stroke: edge, 'stroke-width': 1.6, 'data-part': 'electric-tube' });
+      el(svg, 'rect', { x: 118, y: cy - 16, width: 22, height: 32, rx: 7, fill: dark, stroke: edge, 'stroke-width': 1.6 });
+      el(svg, 'rect', { x: 86, y: cy - 21, width: 8, height: 7, rx: 2, fill: '#c0392b' });
+      el(svg, 'rect', { x: 100, y: cy - 24, width: 12, height: 10, rx: 2, fill: '#c0392b' });
+      el(svg, 'rect', { x: 140, y: cy - 8, width: 14, height: 16, rx: 2, fill: '#c6ced8', stroke: '#6b7685', 'stroke-width': 1.2 });
+      el(svg, 'path', { d: 'M 154 ' + (needleY - 3) + ' Q 164 ' + (needleY - 3) + ' 172 ' + needleY + ' L 384 ' + needleY + ' L 390 ' + (needleY + 2) + ' L 384 ' + (needleY + 4) + ' L 154 ' + (needleY + 4) + ' Z', fill: C.tool, stroke: '#414f62', 'stroke-width': 1, 'data-part': 'electric-needle' });
+      [0, 1, 2].forEach(function (i) { line(svg, 162 + i * 9, needleY - 7, 168 + i * 9, needleY - 14, { stroke: C.selected, 'stroke-width': 2 }); });
+      label(80, 214, en ? 'Electric pick gun' : '電動ピックガン', { 'font-size': 18, 'font-weight': 700 });
+      label(398, 194, en ? 'Needle' : '針', { 'font-size': 18, 'text-anchor': 'end' });
+      label(280, 230, en ? 'Stay up one at a time' : '1本ずつ上に残る', { 'font-size': 18, fill: C.muted });
     } else if (example === 'gun-set') {
       // The moment of the strike: every driver pin has jumped the same
       // height, and all five are above the shear line. The key pins stay.

@@ -10,14 +10,6 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
 
 
-def set_range(page, selector, value):
-    # The sliders sit in folded sections, so set them without a pointer.
-    page.locator(selector).evaluate(
-        '(e,v)=>{e.value=String(v);e.dispatchEvent(new Event("input",{bubbles:true}));}',
-        value,
-    )
-
-
 def main():
     root = Path(__file__).resolve().parent.parent
     parser = ArgumentParser(description=__doc__)
@@ -48,18 +40,16 @@ def main():
                 # Move the pointer off the buttons so none is drawn hovered.
                 page.mouse.move(0, 0)
                 page.locator('#panel-key > .card').screenshot(path=str(destination / 'screenshot1.png'), caret='initial')
-                # Tension on, with the first pinched driver pin staying up after
-                # the pick is lowered, and the top view of the holes opened.
+                # The pick gun with tension on: a Strong shot leaves all five
+                # driver pins up at once.
                 page.locator('#tab-tool').click()
+                page.locator('#tool-mode-gun').click()
+                expect(page.locator('#panel-tool')).to_have_attribute('data-mode', 'gun')
                 page.locator('label[for="tool-tension"] .switch-track').click()
-                expect(page.locator('#panel-tool')).to_have_attribute('data-binding', '3')
-                page.locator('#tool-side [data-tool-pin="2"]').click()
-                set_range(page, '#tool-lift', 2)
-                page.locator('#tool-release').dispatch_event('click')
-                expect(page.locator('#panel-tool')).to_have_attribute('data-set-count', '1')
-                expect(page.locator('#panel-tool')).to_have_attribute('data-binding', '5')
-                page.locator('#tool-top-fold > summary').click()
-                expect(page.locator('#tool-top')).to_be_visible()
+                page.locator('#gun-strong').click()
+                page.locator('#gun-fire').click()
+                expect(page.locator('#panel-tool')).to_have_attribute('data-gun-result', 'set')
+                expect(page.locator('#panel-tool')).to_have_attribute('data-set-count', '5')
                 page.mouse.move(0, 0)
                 page.locator('#panel-tool > .card').screenshot(path=str(destination / 'screenshot2.png'), caret='initial')
                 if errors:
