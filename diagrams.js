@@ -178,7 +178,9 @@
     const Y = function (y) { return base - y * sy; };
     reset(svg, 1000, isTool ? 480 : 430,
       en ? 'Five pin pairs seen from the side' : '5組のピンを横から見た図',
-      isTool
+      isTool && state.gun
+        ? (en ? 'The needle of the pick gun lies under the five key pins and strikes them from below. The key pins hardly move, and only the driver pins jump.' : 'ピックガンの針が5本の下ピンの下にあり、下からたたきます。下ピンはほとんど動かず、上ピンだけが跳ねます。')
+        : isTool
         ? (en ? 'The pick keeps its shape as it moves up. The key pin on its tip rises with it, together with the driver pin and spring above.' : 'ピックは形を変えずに上がります。先に乗った下ピンと、その上の上ピン・バネが一緒に上がります。')
         : (en ? 'The key enters from the left. The tip of each key pin follows the cuts of the key. The driver pins and springs move with it.' :'左から鍵が入ります。下ピンの先が鍵山をたどり、上ピンとバネも上下します。'), previousTool || previousKey);
     svg.setAttribute('role', 'group');
@@ -266,9 +268,25 @@
         // a touch near the bottom of the band is handed to the number below.
         el(tool, 'rect', { x: -445, y: -22, width: 481, height: 90, fill: 'transparent', 'pointer-events': 'all', 'data-tool-drag': 'true', 'data-part': 'tool-hit-band', 'aria-hidden': 'true' });
       }
-      if (inserted === 0) {
+      // With the pick gun, the pick is put away. Its group stays in place,
+      // hidden, so that the touch handling keeps the same elements.
+      if (state.gun) tool.setAttribute('display', 'none');
+      else tool.removeAttribute('display');
+      if (inserted === 0 && !state.gun) {
         // Until the pick goes in, name the rod that waits outside the lock.
         text(svg, 366, 336, en ? 'Pick' : 'ピック', { 'font-size': KEY_LABEL, fill: C.tool, 'pointer-events': 'none', 'data-part': 'tool-label' });
+      }
+      if (state.gun) {
+        // The pick gun: a body outside the lock and a flat needle that lies
+        // under all five key pins. The trigger moves the whole gun up a little,
+        // so the needle strikes the tips of the key pins.
+        const strike = clamp(state.needle, 0, 1);
+        const rest = 0.7;
+        const needleTop = Y(-rest * (1 - strike));
+        const gunGroup = el(svg, 'g', { 'data-part': 'gun-assembly', 'data-needle': n(strike), 'pointer-events': 'none', 'aria-hidden': 'true' });
+        el(gunGroup, 'rect', { x: 372, y: n(needleTop - 10), width: 96, height: 30, rx: 7, fill: '#798597', stroke: '#414f62', 'stroke-width': 2, 'data-part': 'gun-body' });
+        el(gunGroup, 'rect', { x: 468, y: n(needleTop), width: X(126) - 468, height: 7, fill: C.tool, stroke: '#414f62', 'stroke-width': 1, 'data-part': 'gun-needle' });
+        text(svg, 366, 356, en ? 'Pick gun' : 'ピックガン', { 'font-size': KEY_LABEL, fill: C.tool, 'pointer-events': 'none', 'data-part': 'gun-label' });
       }
       if (state.tension) {
         // The short inserted leg lies on the keyway floor and ends before the
@@ -323,7 +341,15 @@
       lower.setAttribute('data-part', 'lower-pin');
       lower.setAttribute('data-tip-x', n(x));
       lower.setAttribute('data-tip-y', n(Y(pin.lift)));
-      if (isTool) {
+      const shortNow = isTool && state.gun && (state.shortNow || []).indexOf(i) >= 0;
+      const shortAfter = isTool && state.gun && (state.shortAfter || []).indexOf(i) >= 0;
+      if (isTool && state.gun) {
+        // With the pick gun the numbers only name the pins; nothing to press.
+        const label = el(group, 'g', { 'data-part': 'gun-pin-number', 'data-short': String(shortAfter) });
+        el(label, 'circle', { cx: x, cy: pinLabelY, r: 17, fill: held ? C.good : C.bg, stroke: shortAfter ? C.blocked : held ? C.good : C.stroke, 'stroke-width': shortAfter ? 3.5 : 1.4 });
+        text(label, x, pinLabelY + 8, String(i + 1), { 'text-anchor': 'middle', 'font-size': KEY_LABEL, 'font-weight': 700, fill: held ? '#ffffff' : shortAfter ? C.blocked : C.text });
+        if (shortAfter) crossBadge(label, x + 15, pinLabelY - 15, 9, 'gun-short-number');
+      } else if (isTool) {
         const here = i === selected && clamp(state.toolInserted, 0, 1) === 1;
         const note = held ? (en ? ' (stayed up)' : '（上に残っている）') : over ? (en ? ' (lifted too far)' : '（上げすぎ）') : pinched ? (en ? ' (pinched right now)' : '（いま挟まれている）') : '';
         const pinTarget = el(group, 'g', {
@@ -364,6 +390,9 @@
         });
       }
       if (over) crossBadge(group, x + 23, Y(10), 10, 'overset-mark');
+      // At the top of the jump, a driver pin that fell short is still across
+      // the shear line.
+      if (shortNow) crossBadge(group, x + 23, Y(10), 10, 'gun-short-mark');
       if (isTool && pin.gap > 0) {
         const upperBottom = pin.upperTop - m.core.TOP_LENGTH;
         line(group, x + 18, Y(upperBottom), x + 18, Y(pin.boundary), { stroke: C.good, 'stroke-width': 1.5, 'data-part': 'pin-gap' });
@@ -420,7 +449,11 @@
       // This cross-section is at the selected chamber. The hook reaches that
       // plane only at full insertion, and its cross-section then translates
       // as a whole instead of stretching a triangular shape.
-      if (clamp(state.toolInserted, 0, 1) === 1) {
+      if (state.gun) {
+        // The flat needle of the pick gun, cut across under the key pin.
+        const needleTop = Y(-0.7 * (1 - clamp(state.needle, 0, 1)));
+        el(moving, 'rect', { x: cx - 12, y: n(needleTop), width: 24, height: 7, fill: C.tool, 'data-part': 'gun-needle-section' });
+      } else if (clamp(state.toolInserted, 0, 1) === 1) {
         const lift = clamp(state.toolLift, 0, 5);
         const section = el(moving, 'g', { transform: 'translate(' + cx + ' ' + n(Y(lift)) + ')', 'data-part': 'tool-section', 'data-tip-x': cx, 'data-tip-y': n(Y(lift)), 'data-lift': lift });
         // At the selected axial position, only the short upright tip segment
@@ -588,10 +621,11 @@
       aligned: en ? 'On all five, the break between the two pins lines up with the shear line' : '5本とも、上ピンと下ピンの切れ目がシアラインにそろう',
       wrong: en ? 'Lifted too little, the driver pin is across the shear line; lifted too far, the key pin is' : '上げ足りないと上ピンが、上げすぎると下ピンがシアラインをまたぐ',
       return: en ? 'The key comes out only after the plug is turned back' : '内筒を元の位置に戻すと、鍵を抜ける',
-      binding: en ? 'The five holes are slightly out of line, so one driver pin touches first' : '5つの穴は少しずつずれていて、1本の上ピンだけが先に当たる'
+      binding: en ? 'The five holes are slightly out of line, so one driver pin touches first' : '5つの穴は少しずつずれていて、1本の上ピンだけが先に当たる',
+      pickgun: en ? 'In a Newton’s cradle only the far ball flies out; a struck key pin stays and the driver pin jumps' : 'ニュートンのゆりかごでは反対の端の球だけが飛び、たたかれた下ピンは動かず上ピンだけが跳ねる'
     };
     if (!Object.prototype.hasOwnProperty.call(titles, example)) throw new RangeError('Unknown learning diagram.');
-    const heights = { 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318 };
+    const heights = { 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 300 };
     reset(svg, 400, heights[example] || 250, titles[example], '');
     svg.setAttribute('data-learning-example', example);
     const label = function (x, y, content, extra) {
@@ -795,6 +829,46 @@
         ? ['Solid circle: hole in the housing', 'Dashed circle: hole in the plug', 'Blue circle: driver pin', 'Purple arrow: how the plug holes move']
         : ['実線の丸：外筒の穴', '点線の丸：内筒の穴', '青い丸：上ピン', '紫の矢印：内筒の穴が動く向き'];
       notes.forEach(function (content, i) { label(200, 214 + 30 * i, content, { 'font-size': en ? 18 : 20 }); });
+    } else if (example === 'pickgun') {
+      // Left: a Newton's cradle. The ball at the left end has just struck the
+      // row; the middle balls stay, and only the ball at the right end swings
+      // out. Right: the same in a pin hole. The needle strikes the key pin,
+      // which stays, and only the driver pin jumps.
+      const ballY = 130, pivotY = 40, ball = 12, swing = 32 * Math.PI / 180;
+      line(svg, 30, pivotY, 150, pivotY, { stroke: C.stroke, 'stroke-width': 4, 'stroke-linecap': 'round' });
+      [54, 78, 102].forEach(function (x) {
+        line(svg, x, pivotY, x, ballY - ball, { stroke: C.muted, 'stroke-width': 1.5 });
+        el(svg, 'circle', { cx: x, cy: ballY, r: ball, fill: '#c5d2d8', stroke: C.stroke, 'stroke-width': 2, 'data-part': 'cradle-ball' });
+      });
+      el(svg, 'circle', { cx: 126, cy: ballY, r: ball, fill: 'none', stroke: C.muted, 'stroke-width': 1.5, 'stroke-dasharray': '3 3', 'data-part': 'cradle-ball-before' });
+      const outX = 126 + 90 * Math.sin(swing), outY = pivotY + 90 * Math.cos(swing);
+      line(svg, 126, pivotY, 126 + (90 - ball) * Math.sin(swing), pivotY + (90 - ball) * Math.cos(swing), { stroke: C.muted, 'stroke-width': 1.5 });
+      el(svg, 'circle', { cx: n(outX), cy: n(outY), r: ball, fill: C.upper, stroke: C.upperEdge, 'stroke-width': 2, 'data-part': 'cradle-ball-out' });
+      line(svg, 8, ballY, 32, ballY, { stroke: C.blocked, 'stroke-width': 3 });
+      el(svg, 'polygon', { points: '32,123 32,137 42,130', fill: C.blocked, 'data-part': 'cradle-hit-arrow' });
+      label(30, 172, en ? 'Hit' : 'たたく', { 'font-size': 19, fill: C.blocked });
+      label(180, 172, en ? 'Flies' : '飛ぶ', { 'font-size': 19, fill: C.upperEdge });
+      label(100, 290, en ? 'Newton’s cradle' : 'ニュートンのゆりかご', { 'font-size': 19, 'font-weight': 700 });
+
+      const x = 262, shearY = 140;
+      el(svg, 'rect', { x: x - 14, y: 20, width: 28, height: 225, rx: 5, fill: C.plug, stroke: '#9aaeb7', 'stroke-width': 1 });
+      spring(svg, x, 26, 70, 8);
+      el(svg, 'rect', { x: x - 10, y: 70, width: 20, height: 48, rx: 2, fill: C.upper, stroke: C.upperEdge, 'stroke-width': 2, 'data-part': 'pickgun-upper' });
+      const keyPin = lowerPin(svg, x, 168, 226, 10);
+      keyPin.setAttribute('data-part', 'pickgun-lower');
+      line(svg, 226, shearY, 398, shearY, { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
+      el(svg, 'rect', { x: x - 26, y: 232, width: 52, height: 8, fill: C.tool, 'data-part': 'pickgun-needle' });
+      line(svg, 238, 124, 238, 86, { stroke: C.upperEdge, 'stroke-width': 3 });
+      el(svg, 'polygon', { points: '231,86 245,86 238,72', fill: C.upperEdge, 'data-part': 'pickgun-jump-arrow' });
+      label(228, 96, en ? 'Jumps' : '跳ねる', { 'font-size': 19, 'text-anchor': 'end', fill: C.upperEdge });
+      line(svg, x, 270, x, 252, { stroke: C.blocked, 'stroke-width': 3 });
+      el(svg, 'polygon', { points: '255,252 269,252 262,243', fill: C.blocked, 'data-part': 'pickgun-hit-arrow' });
+      const side = { 'font-size': en ? 18 : 19, 'text-anchor': 'start' };
+      label(292, 100, en ? 'Driver pin' : '上ピン', side);
+      label(292, 204, en ? 'Key pin' : '下ピン', side);
+      label(296, 243, en ? 'Needle' : '針', side);
+      label(398, 131, en ? 'Shear line' : 'シアライン', { 'font-size': 18, 'text-anchor': 'end', fill: C.shear });
+      label(330, 290, en ? 'Pick gun' : 'ピックガン', { 'font-size': 19, 'font-weight': 700 });
     }
   }
 

@@ -66,7 +66,12 @@
 @media(max-width:389px){.stage-tool{aspect-ratio:562/427}}
 .tension-switch{margin:-.3rem 0;font-size:.9375rem;font-weight:700;line-height:1.3;-webkit-tap-highlight-color:transparent}
 .actions-one{grid-template-columns:minmax(0,1fr)}
-.top-frame{width:100%;max-width:560px;justify-self:center;border:1px solid var(--border);border-radius:10px;background:#fff;overflow:hidden}
+.mode-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden}
+.mode-switch button{min-height:44px;padding:.2rem .3rem;border:0;border-radius:0;font-weight:700;line-height:1.25}
+.mode-switch button+button{border-left:1px solid var(--border)}
+.gun-strength{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center;gap:.375rem}
+.gun-strength-label{font-size:.875rem;font-weight:700;padding-right:.2rem}
+.gun-strength button{padding:.2rem .1rem;line-height:1.25}.top-frame{width:100%;max-width:560px;justify-self:center;border:1px solid var(--border);border-radius:10px;background:#fff;overflow:hidden}
 .top-frame svg{width:100%;height:auto}
 .reading{display:grid;gap:.25rem;margin:0;padding-left:1.2rem;font-size:.875rem;color:var(--muted)}
 .legend .pick::before{background:#515e73}
@@ -82,6 +87,11 @@
 @media(min-width:390px){.status-tool{--lines:6}}
 @media(min-width:600px){.status-tool{--lines:6}:lang(ja) .status-tool{--lines:5}}
 @media(min-width:1024px){.status-tool,:lang(ja) .status-tool{--lines:4}}
+/* The pick gun's longest texts need one more line at some widths. */
+@media(min-width:340px) and (max-width:349.98px){[data-mode=gun] .status-tool{--lines:9}:lang(ja) [data-mode=gun] .status-tool{--lines:7}}
+@media(min-width:360px) and (max-width:379.98px){[data-mode=gun] .status-tool{--lines:8}:lang(ja) [data-mode=gun] .status-tool{--lines:6}}
+@media(min-width:380px) and (max-width:599.98px){[data-mode=gun] .status-tool{--lines:7}:lang(ja) [data-mode=gun] .status-tool{--lines:6}}
+@media(min-width:480px) and (max-width:599.98px){[data-mode=gun] .status-tool{--lines:6}}
 [hidden]{display:none!important}
 .status-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .custom-key{flex:0 0 auto;padding:0 .5em;border-radius:999px;background:var(--surface);color:var(--text);font-size:.75rem;font-weight:700;line-height:1.5;white-space:nowrap}
@@ -129,12 +139,16 @@ button[aria-pressed=true],button[aria-selected=true],.primary,.stage[data-view=s
 .tension-switch input:checked+.switch-track{forced-color-adjust:none;background:Highlight;border-color:Highlight}
 .tension-switch input:checked+.switch-track::after{background:HighlightText}
 .actions button[aria-disabled=true]{opacity:1;border-style:dashed;color:GrayText}
+.mode-switch{border-color:ButtonText}
+.mode-switch button[aria-pressed=true]::before,.gun-strength button[aria-pressed=true]::before{content:"\2713\fe0e  "}
 .quiz-option[data-mark=wrong]{border-style:dashed}
 }
 @media print{
 :root,:root[data-theme="dark"]{color-scheme:light;--bg:#fff;--surface:#fff;--soft:#e3efec;--text:#172e36;--muted:#4b6169;--border:#74898f;--accent:#096963;--on-accent:#fff;--warn:#9b3e18;--shadow:none}
 :root[data-theme="dark"] .legend span::before{box-shadow:none;margin-left:0}
 .tabs,.header-actions,.actions,.view-toggle{display:none}
+.mode-switch button,.gun-strength button{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.mode-switch button[aria-pressed=true]::before,.gun-strength button[aria-pressed=true]::before{content:"\2713\fe0e  "}
 }
 @media(min-width:600px){.quiz-end{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
 @media(min-width:700px){.quiz-options{grid-template-columns:repeat(3,minmax(0,1fr))}}

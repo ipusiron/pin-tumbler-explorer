@@ -280,6 +280,86 @@
     };
   }
 
+  // Pick gun: a simplified, deterministic teaching model. The needle strikes
+  // all five key pins from below at once. The key pins hardly move; the
+  // driver pins jump, all by the same height for a given strength. Real pins
+  // jump by amounts that depend on their sizes and the force; this does not.
+  const GUN_JUMPS = Object.freeze({ weak: 3, normal: 4, strong: 6 });
+  // How far each driver pin must rise to reach the shear line: 3, 5, 2, 4, 3,
+  // the same as the cut heights of the matching key.
+  const GUN_NEEDED = Object.freeze(LENGTHS.map(function (length) { return H - length; }));
+  // Parts of one shot, as fractions of its duration: the needle strikes,
+  // the driver pins rise, rest at the top for a moment, then come down.
+  const GUN_TIMING = Object.freeze({ strike: 0.12, rise: 0.42, hold: 0.62 });
+
+  function validateStrength(strength) {
+    if (!Object.hasOwn(GUN_JUMPS, strength)) throw new RangeError('Strength must be weak, normal, or strong.');
+    return strength;
+  }
+
+  // One pull of the trigger. Returns the next tool state and what happened:
+  // 'set'     every driver pin reached the shear line while tension was on,
+  //           so the plug turned a tiny bit and all five stayed up;
+  // 'kept'    all five had already stayed up: the key pins below them are
+  //           apart from them, so the strike does not reach them;
+  // 'blocked' tension was on, but some driver pins fell short; those still
+  //           sit across the shear line, the plug cannot turn, and every
+  //           driver pin comes back down;
+  // 'dropped' no tension: the springs push every driver pin back down.
+  function pickGun(state, strength) {
+    const before = copyToolState(state);
+    validateStrength(strength);
+    const jump = GUN_JUMPS[strength];
+    const next = copyToolState(before);
+    next.contact = { selected: before.contact.selected, inserted: 0, lift: 0 };
+    const allSet = before.tension && before.set.every(Boolean) && before.overset.every(function (h) { return h === null; });
+    const peaks = LENGTHS.map(function (length) { return length + jump; });
+    const crossed = peaks.map(function (bottom) { return bottom >= H - ALIGNMENT_EPSILON; });
+    const missed = [];
+    crossed.forEach(function (value, i) { if (!value) missed.push(i); });
+    let result;
+    if (allSet) {
+      result = 'kept';
+    } else {
+      clearToolRetention(next);
+      if (!before.tension) result = 'dropped';
+      else if (missed.length) result = 'blocked';
+      else {
+        next.set = Array(POSITIONS.length).fill(true);
+        result = 'set';
+      }
+    }
+    return Object.freeze({
+      strength: strength, jump: jump, result: result,
+      needed: GUN_NEEDED.slice(), peaks: peaks, crossed: crossed, missed: missed,
+      before: freezeToolState(before), state: freezeToolState(next)
+    });
+  }
+
+  function ease(t) { return t * t * (3 - 2 * t); }
+
+  // The picture at one moment of a shot, from 0 (trigger pulled) to 1 (done).
+  // needle: 0 at rest below the key pins, 1 touching them.
+  // bottoms: height of the bottom of each driver pin.
+  function gunPose(shot, progress) {
+    if (!shot || typeof shot !== 'object' || !Array.isArray(shot.peaks)) throw new TypeError('A shot from pickGun is required.');
+    if (!Number.isFinite(progress) || progress < 0 || progress > 1) throw new RangeError('Progress must be a number from 0 to 1.');
+    const strike = GUN_TIMING.strike, rise = GUN_TIMING.rise, hold = GUN_TIMING.hold;
+    const needle = progress <= strike ? ease(progress / strike) :
+      progress <= 2 * strike ? 1 - ease((progress - strike) / strike) : 0;
+    const bottoms = LENGTHS.map(function (length, i) {
+      if (shot.result === 'kept') return H;
+      const peak = shot.peaks[i];
+      const end = shot.result === 'set' ? H : length;
+      if (progress <= strike) return length;
+      if (progress <= rise) return length + (peak - length) * (1 - Math.pow(1 - (progress - strike) / (rise - strike), 2));
+      if (progress <= hold) return peak;
+      const t = (progress - hold) / (1 - hold);
+      return peak + (end - peak) * t * t;
+    });
+    return { needle: needle, bottoms: bottoms, top: progress > rise && progress <= hold };
+  }
+
   return Object.freeze({
     CORRECT: CORRECT,
     LENGTHS: LENGTHS,
@@ -296,6 +376,11 @@
     TOOL_OFFSETS: TOOL_OFFSETS,
     createToolState: createToolState,
     updateTool: updateTool,
-    sampleTool: sampleTool
+    sampleTool: sampleTool,
+    GUN_JUMPS: GUN_JUMPS,
+    GUN_NEEDED: GUN_NEEDED,
+    GUN_TIMING: GUN_TIMING,
+    pickGun: pickGun,
+    gunPose: gunPose
   });
 }));

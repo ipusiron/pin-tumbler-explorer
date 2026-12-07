@@ -18,8 +18,12 @@
     // What the pick tab last saw: the order in which driver pins stayed up,
     // the pin that stayed up most recently, and a one-off note for the status.
     toolOrder: [], toolLastSet: null, toolNote: '',
+    // The tool tab uses either the pick or the pick gun. For the gun: the
+    // strength, the last pull of the trigger and how far its movement has
+    // got, and a one-off note for the status. None of this is saved.
+    toolMode: 'pick', gunStrength: 'normal', gunShot: null, gunProgress: 1, gunNote: '',
     view: 'side', frontSeen: false, tried: { A: false, B: false, C: false },
-    open: { edit: false, slow: false, top: false, toolSlow: false },
+    open: { edit: false, slow: false, top: false, toolSlow: false, gunSlow: false },
     // Comparison tab: the cut that was put back when another number was chosen.
     compareNote: null,
     // Where the key that is not A, B, or C came from, and what was changed
@@ -118,21 +122,27 @@
       </section>
       <section id="panel-tool" class="panel" role="tabpanel" aria-labelledby="tab-tool">
         <div class="card flow">
-          <p class="guide">${U('鍵がなくても開くのは、なぜでしょうか。テンションレンチを使ってテンション（回す力）をかけながら、細い棒（ピック）でピンを1本ずつ押し上げます。', 'Why can a lock open with no key? Use a tension wrench to apply tension (a turning force) and lift each pin with a pick.')}</p>
+          <p id="tool-guide" class="guide">${U('鍵がなくても開くのは、なぜでしょうか。テンションレンチを使ってテンション（回す力）をかけながら、細い棒（ピック）でピンを1本ずつ押し上げます。', 'Why can a lock open with no key? Use a tension wrench to apply tension (a turning force) and lift each pin with a pick.')}</p>
+          <div class="mode-switch" role="group" aria-label="${U('使う道具','Tool to use')}">${button('tool-mode-pick','ピック','Pick')}${button('tool-mode-gun','ピックガン','Pick gun')}</div>
           <label class="tension-switch" for="tool-tension"><input type="checkbox" role="switch" id="tool-tension"><span class="switch-track" aria-hidden="true"></span><span>${U('テンション（回す力）をかける','Apply tension (a turning force)')}</span></label>
           <div id="tool-stage" class="stage stage-tool" data-view="${state.toolView}">
             <button type="button" id="tool-view-toggle" class="view-toggle" role="switch" aria-checked="${state.toolView==='front'}" aria-label="${U('正面から見る', 'Front view')}"><span class="view-toggle-track"><span data-view="side">${U('横から', 'Side')}</span><span data-view="front">${U('正面から', 'Front')}</span></span></button>
             ${svg('tool-side','stage-side')}${svg('tool-front','stage-front')}
           </div>
           <div id="tool-status" class="status status-fixed status-tool" role="status"><strong id="tool-title"></strong><p id="tool-body"></p><p id="tool-aha" class="aha"><b class="aha-label">${U('なるほど', 'Aha')}</b><span id="tool-aha-text"></span></p></div>
-          <div class="actions actions-one"><button type="button" id="tool-turn" aria-describedby="tool-why">${U('内筒を回す','Turn the plug')}</button></div>
+          <div id="gun-strength" class="gun-strength" role="group" aria-labelledby="gun-strength-label" data-tool-mode="gun"><span id="gun-strength-label" class="gun-strength-label">${U('強さ','Strength')}</span>${button('gun-weak','弱い','Weak')}${button('gun-normal','ふつう','Normal')}${button('gun-strong','強い','Strong')}</div>
+          <div id="tool-actions" class="actions actions-one"><button type="button" id="gun-fire" data-tool-mode="gun">${U('引き金を引く','Pull the trigger')}</button><button type="button" id="tool-turn" aria-describedby="tool-why">${U('内筒を回す','Turn the plug')}</button></div>
           <p id="tool-why" class="why"></p>
-          <details id="tool-slow"${state.open.toolSlow?' open':''}><summary>${U('スライダーで動かす', 'Move it with a slider')}</summary><div class="fold">
+          <details id="gun-slow" data-tool-mode="gun"${state.open.gunSlow?' open':''}><summary>${U('速さと最初に戻す', 'Speed and start over')}</summary><div class="fold">
+            <p class="small">${U('「ゆっくり」にすると、上ピンが跳ねて戻るまでを見やすくなります。','“Slow” makes it easier to watch the driver pins jump and come back.')}</p>
+            <div class="speed-row"><label for="gun-speed">${U('動きの速さ','Speed')}</label><select id="gun-speed"><option value="slow">${U('ゆっくり','Slow')}</option><option value="normal">${U('ふつう','Normal')}</option><option value="fast">${U('はやい','Fast')}</option></select>${button('gun-reset','最初に戻す','Start over')}</div>
+          </div></details>
+          <details id="tool-slow" data-tool-mode="pick"${state.open.toolSlow?' open':''}><summary>${U('スライダーで動かす', 'Move it with a slider')}</summary><div class="fold">
             <div class="progress-control"><label class="progress-label" for="tool-lift"><span>${U('ピックの高さ','Pick height')}</span><output id="tool-lift-value">0</output></label><input id="tool-lift" type="range" min="0" max="5" step="0.05" value="0"></div>
             <p class="small">${U('スライダーで上げたピックは、手を離しても下がりません。', 'A pick raised with the slider stays up when you let go.')}</p>
             <div class="speed-row">${button('tool-release','ピックを下げる','Lower the pick')}${button('tool-reset','ピックを抜いて最初に戻す','Take the pick out and start over')}</div>
           </div></details>
-          <details id="tool-top-fold"${state.open.top?' open':''}><summary>${U('なぜ1本だけ挟まれるの？（上から見た図）', 'Why is only one pin pinched? (top view)')}</summary><div class="fold">
+          <details id="tool-top-fold" data-tool-mode="pick"${state.open.top?' open':''}><summary>${U('なぜ1本だけ挟まれるの？（上から見た図）', 'Why is only one pin pinched? (top view)')}</summary><div class="fold">
             <div class="top-frame">${svg('tool-top')}</div>
             <ul class="reading">
               <li>${U('実線の丸は外筒の穴、点線の丸は内筒の穴です。穴のずれは、実際より大きく描いています。', 'Solid circles are the holes in the housing. Dashed circles are the holes in the plug. The offsets are drawn larger than they really are.')}</li>
@@ -143,9 +153,11 @@
             <label for="tool-layout">${U('穴のずれ方','Hole offsets')}<select id="tool-layout"><option value="a">${U('ずれ方A','Pattern A')}</option><option value="b">${U('ずれ方B','Pattern B')}</option></select></label></div>
             <p class="small">${U('回す向きや穴のずれ方を変えると、挟まれる順番が変わります。順番は錠前1個ごとに違い、外からは見えません。変えたときは、上に残った上ピンがすべて元に戻ります。', 'Changing the turning direction or the hole offsets changes the order in which the pins get pinched. Every lock has its own order, and it cannot be seen from outside. When you change either one, every driver pin that stayed up drops back.')}</p>
           </div></details>
-          <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="pick">${U('灰色の棒：ピック','Gray rod: pick')}</span><span class="wrench">${U('紫の棒：テンションレンチ','Purple bar: tension wrench')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="set-mark">${U('緑：上に残った上ピン（下にすきまができる）','Green: driver pin that stayed up (a gap opens below it)')}</span><span class="binding-mark">${U('赤茶の矢印：いま挟まれているピン','Red-brown arrow: pin pinched right now')}</span><span class="blocked-mark">${U('赤茶の×：上げすぎた下ピン','Red-brown ×: key pin lifted too far')}</span></div>
-          <p id="tool-drag-hint" class="small">${U('番号の丸を押すと、ピックの先がそのピンの下に入ります。ピックは上下左右にドラッグでき、手を離すと下がります。番号の丸を選んでから上下の矢印キーを押しても、ピックを上げ下げできます。', 'Select a numbered circle and the tip of the pick goes under that pin. Drag the pick up, down, left, or right. It drops when you let go. You can also select a numbered circle and press the up and down arrow keys to raise and lower the pick.')}</p>
-          <p class="small tool-warning">${U('この模型では、穴のずれ方と回す向きだけで、挟まれる順番が決まります。力の強さや摩擦、開けにくくするための特別な形のピンは再現していません。', 'In this model, only the hole offsets and the turning direction decide the order in which pins get pinched. It does not reproduce how strong the force is, friction, or the specially shaped pins that make a lock harder to open.')}</p>
+          <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="pick" data-tool-mode="pick">${U('灰色の棒：ピック','Gray rod: pick')}</span><span class="pick" data-tool-mode="gun">${U('灰色：ピックガンと、その先の平たい棒（針）','Gray: pick gun and the flat rod at its tip (the needle)')}</span><span class="wrench">${U('紫の棒：テンションレンチ','Purple bar: tension wrench')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="set-mark">${U('緑：上に残った上ピン（下にすきまができる）','Green: driver pin that stayed up (a gap opens below it)')}</span><span class="binding-mark" data-tool-mode="pick">${U('赤茶の矢印：いま挟まれているピン','Red-brown arrow: pin pinched right now')}</span><span class="blocked-mark" data-tool-mode="pick">${U('赤茶の×：上げすぎた下ピン','Red-brown ×: key pin lifted too far')}</span><span class="blocked-mark" data-tool-mode="gun">${U('赤茶の×：シアラインまで届かなかった上ピン','Red-brown ×: driver pin that fell short of the shear line')}</span></div>
+          <p id="tool-drag-hint" class="small" data-tool-mode="pick">${U('番号の丸を押すと、ピックの先がそのピンの下に入ります。ピックは上下左右にドラッグでき、手を離すと下がります。番号の丸を選んでから上下の矢印キーを押しても、ピックを上げ下げできます。', 'Select a numbered circle and the tip of the pick goes under that pin. Drag the pick up, down, left, or right. It drops when you let go. You can also select a numbered circle and press the up and down arrow keys to raise and lower the pick.')}</p>
+          <p class="small" data-tool-mode="gun">${U('強さを選んで「引き金を引く」を押すと、針が5本の下ピンを下から同時にたたきます。弱い・ふつう・強いで、上ピンが跳ねる高さが変わります。', 'Choose a strength and press “Pull the trigger.” The needle strikes all five key pins from below at the same time. Weak, Normal, and Strong change how high the driver pins jump.')}</p>
+          <p class="small tool-warning" data-tool-mode="pick">${U('この模型では、穴のずれ方と回す向きだけで、挟まれる順番が決まります。力の強さや摩擦、開けにくくするための特別な形のピンは再現していません。', 'In this model, only the hole offsets and the turning direction decide the order in which pins get pinched. It does not reproduce how strong the force is, friction, or the specially shaped pins that make a lock harder to open.')}</p>
+          <p class="small tool-warning" data-tool-mode="gun">${U('この模型では、5本の上ピンが同じ高さだけ跳ねます。実物では、ピンの寸法やたたく力で跳ね方が変わり、いつも同じようには動きません。', 'In this model, all five driver pins jump by the same height. In a real lock, how far the pins jump depends on their sizes and on how hard they are struck, so they do not always move the same way.')}</p>
         </div>
       </section>
       <section id="panel-compare" class="panel" role="tabpanel" aria-labelledby="tab-compare">
@@ -182,7 +194,16 @@
     document.querySelectorAll('.theory-svg').forEach(el=>D.renderLearning(el,el.dataset.example,state.lang));
   }
 
-  function pause() { finishToolDrag(true);finishKeyDrag();cancelAnimationFrame(raf); raf=0; last=null; state.playing=false; }
+  function pause() {
+    // A shot that is stopped partway ends where it would have ended.
+    if(state.playing&&state.phase==='gunFire')finishGun();
+    finishToolDrag(true);finishKeyDrag();cancelAnimationFrame(raf); raf=0; last=null; state.playing=false;
+  }
+  function finishGun() {
+    state.gunProgress=1;
+    if(state.gunShot)setToolMechanism(state.gunShot.state);
+    state.phase='toolReady';state.toolPhase=state.phase;
+  }
   function start(phase) {
     pause(); state.phase=phase; state.playing=true;
     if (reducedMotion.matches) { advance(100000); render(); return; }
@@ -213,7 +234,12 @@
       if(state.toolAngle===35)pause();
     } else if(state.phase==='toolReturn') {
       state.toolAngle=clamp(state.toolAngle-35*dt/turnDuration,0,35);
-      if(state.toolAngle===0){pause();setToolMechanism(C.updateTool(state.toolMechanism,{type:'configure',tension:false}));state.phase='toolReady';state.toolPhase=state.phase;state.toolView='side';state.toolNote='returned';}
+      if(state.toolAngle===0){pause();setToolMechanism(C.updateTool(state.toolMechanism,{type:'configure',tension:false}));state.phase='toolReady';state.toolPhase=state.phase;state.toolView='side';state.toolNote='returned';state.gunShot=null;}
+    } else if(state.phase==='gunFire') {
+      // One shot: the needle strikes, the driver pins jump, rest at the top
+      // for a moment, and come down.
+      state.gunProgress=clamp(state.gunProgress+dt/{slow:2600,normal:1300,fast:700}[state.speed],0,1);
+      if(state.gunProgress===1)pause();
     }
     if(reducedMotion.matches&&state.playing) advance(dt);
   }
@@ -339,14 +365,14 @@
     return matrix?new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()):null;
   }
   function selectToolPin(index) {
-    if(state.toolAngle>0||!Number.isInteger(index)||index<0||index>=C.POSITIONS.length)return;
+    if(state.toolMode!=='pick'||state.toolAngle>0||!Number.isInteger(index)||index<0||index>=C.POSITIONS.length)return;
     pause();state.toolLift=0;state.toolSelected=index;state.toolInserted=1;
     state.phase='toolReady';state.toolPhase=state.phase;state.toolView='side';contactTool();render();
   }
   // Arrow keys on a numbered circle: the pick goes under that pin and moves
   // half a step. Unlike a drag, it keeps its height until it is moved again.
   function stepToolPin(index,step) {
-    if(state.toolAngle>0||state.playing||!Number.isInteger(index)||index<0||index>=C.POSITIONS.length)return;
+    if(state.toolMode!=='pick'||state.toolAngle>0||state.playing||!Number.isInteger(index)||index<0||index>=C.POSITIONS.length)return;
     if(state.toolInserted<1||state.toolSelected!==index){selectToolPin(index);if(step<0)return;}
     const lift=clamp(Math.round((state.toolLift+step)*2)/2,0,5);
     if(lift===0){lowerPick();render();return;}
@@ -366,6 +392,8 @@
   // The pick can be taken hold of anywhere in a band around its shaft. A
   // touch there can be reported on a number below it, so the position decides.
   function onPick(svg,target,point) {
+    // With the pick gun, the pick is put away and cannot be taken hold of.
+    if(state.toolMode!=='pick')return false;
     if(target.closest('[data-tool-drag]'))return true;
     const tool=svg.querySelector('[data-part="tool-assembly"]'),band=svg.querySelector('[data-part="tool-hit-band"]');
     if(!point||!tool||!band)return false;
@@ -464,7 +492,40 @@
     setToolMechanism(C.updateTool(state.toolMechanism,{type:'configure',...settings}));
     // Switching the turning force off drops every pin back; say so once.
     if(settings.tension===false&&before.tension&&before.pins.some(pin=>pin.set||pin.retainedOverset))state.toolNote='released';
+    state.gunShot=null;state.gunNote='';
     state.phase=state.toolInserted===1?'toolReady':'toolInsert';state.toolPhase=state.phase;render();
+  }
+  // Switching between the pick and the pick gun takes the pick out and drops
+  // every driver pin back. The turning force stays as it was.
+  function setToolMode(mode) {
+    if(state.toolAngle>0||state.toolMode===mode)return;
+    pause();
+    state.toolMode=mode;state.toolInserted=0;state.toolLift=0;state.toolSelected=2;state.toolView='side';
+    setToolMechanism(C.updateTool(state.toolMechanism,{type:'reset'}));
+    state.toolOrder=[];state.toolLastSet=null;state.toolNote='';state.gunShot=null;state.gunNote='';
+    state.phase=mode==='gun'?'toolReady':'toolInsert';state.toolPhase=state.phase;render();
+  }
+  function setGunStrength(strength) {
+    if(state.toolAngle>0||state.playing||state.gunStrength===strength)return;
+    const held=C.sampleTool(state.toolMechanism).setCount>0;
+    state.gunStrength=strength;state.gunShot=null;state.toolNote='';
+    // Driver pins that stayed up go back down, and the status says so once.
+    if(held)setToolMechanism(C.updateTool(state.toolMechanism,{type:'reset'}));
+    state.gunNote=held?'strength':'';
+    render();
+  }
+  function fireGun() {
+    if(state.toolMode!=='gun'||state.toolAngle>0||state.playing)return;
+    state.toolNote='';state.gunNote='';
+    state.gunShot=C.pickGun(state.toolMechanism,state.gunStrength);state.gunProgress=0;
+    // The jump is seen from the side.
+    state.toolView='side';start('gunFire');
+  }
+  function resetGun() {
+    // Like the pick's own start-over button: the turning force goes off too.
+    pause();state.toolAngle=0;state.toolView='side';state.gunShot=null;state.gunNote='';state.toolNote='';state.gunStrength='normal';
+    setToolMechanism(C.createToolState());state.toolOrder=[];
+    state.phase='toolReady';state.toolPhase=state.phase;render();
   }
   function turnTool() {
     if(state.playing){if(['toolRotate','toolReturn'].includes(state.phase)){pause();render();}return;}
@@ -546,7 +607,7 @@
       if(Math.min(stage.bottom,window.innerHeight)-Math.max(stage.top,bar)<stage.height/2)window.scrollBy(0,stage.top-bar-4);});
     // The slider puts the pick under the current pin first, so it always works.
     on('tool-lift','input',e=>{
-      if(state.toolAngle>0||state.playing)return;finishToolDrag(true);
+      if(state.toolMode!=='pick'||state.toolAngle>0||state.playing)return;finishToolDrag(true);
       if(state.toolInserted<1){state.toolInserted=1;state.phase='toolReady';state.toolPhase=state.phase;}
       let value=Number(e.target.value);
       // Under a finger the slider rests at the height where the driver pin
@@ -562,6 +623,12 @@
     on('tool-direction','change',e=>configureTool({direction:e.target.value}));
     on('tool-layout','change',e=>configureTool({layout:e.target.value}));
     on('tool-turn','click',turnTool);
+    on('tool-mode-pick','click',()=>setToolMode('pick'));on('tool-mode-gun','click',()=>setToolMode('gun'));
+    for(const strength of ['weak','normal','strong'])on('gun-'+strength,'click',()=>setGunStrength(strength));
+    on('gun-fire','click',fireGun);
+    on('gun-reset','click',resetGun);
+    on('gun-speed','change',e=>{state.speed=e.target.value;save('speed');});
+    on('gun-slow','toggle',e=>{state.open.gunSlow=e.target.open;});
     on('tool-top-fold','toggle',e=>{state.open.top=e.target.open;});
     on('tool-slow','toggle',e=>{state.open.toolSlow=e.target.open;});
     bindKeyDiagram();bindToolDiagram();
@@ -640,7 +707,7 @@
     const solved=state.quiz.filter(record=>record.right).length,first=state.quiz.filter(record=>record.first).length;
     setText('quiz-score',solved<5?U(`正解した問題：${solved}/5問`,`Solved: ${solved} of 5`):
       U(`1回目の答えで正解：5問中${first}問`,`Right on the first try: ${first} of 5`)+(first===5?U('。全問正解です。','. A perfect score.'):''));
-    for(let n=1;n<=10;n++){
+    for(let n=1;n<=11;n++){
       const number=String(n).padStart(2,'0'),show=state.quizBack!==null&&state.quizBack.card===number;
       $('theory-back-'+number).hidden=!show;
       if(show)setText('theory-back-'+number,state.quizBack.from?U(`カード${state.quizBack.from}に戻る`,`Back to card ${state.quizBack.from}`):U(`問${state.quizBack.q+1}に戻る`,`Back to question ${state.quizBack.q+1}`));
@@ -737,7 +804,7 @@
     state.key.forEach((v,i)=>{$('cut-'+i).value=v;$('cut-'+i).disabled=!keyMovable;$('compare-pin-'+i).setAttribute('aria-pressed',state.compareSelected===i);});
     $('insertion').value=Math.round(state.insertion*1000);$('insertion').disabled=!keyMovable;
     $('insertion-value').textContent=Math.round(state.insertion*100)+'%';
-    $('speed').value=state.speed;
+    $('speed').value=state.speed;$('gun-speed').value=state.speed;
     const status=keyStatus(model);
     // While the key or the plug is moving the text changes many times; it is
     // read aloud once, when the movement has stopped.
@@ -787,6 +854,46 @@
     }
     if(state.tab==='tool')renderTool();
   }
+  // Title, up to three sentences, and an optional "aha" note for the pick gun.
+  function gunStatus(model) {
+    const count=U(`上に残った上ピン：${model.setCount}/5本`,`Driver pins staying up: ${model.setCount}/5`);
+    const shot=state.gunShot;
+    if(state.toolAngle===35)return {tone:'open',title:U('開きました','Unlocked'),
+      body:U('鍵を使わずに内筒が回りました。','The plug has turned without a key.'),
+      aha:U('実物の錠前には、ピンの形を変えるなどして、この開け方を難しくしたものがあります。','Some real locks make this harder, for example by using specially shaped pins.')};
+    if(state.toolAngle>0)return {tone:'',title:state.playing?U('内筒が回っています','The plug is turning'):U('内筒を途中で止めました','The plug is stopped partway'),
+      body:U('下ピンは、内筒と一緒に回ります。上ピンとバネは外筒に残っています。','The key pins turn together with the plug. The driver pins and springs stay in the housing.'),aha:''};
+    if(state.playing&&state.phase==='gunFire')return {tone:'',title:U('引き金を引きました','Trigger pulled'),
+      body:U('針が5本の下ピンを下からたたきました。下ピンはほとんど動かず、上ピンだけが跳ね上がります。','The needle has struck all five key pins from below. The key pins hardly move, and only the driver pins jump up.'),aha:''};
+    if(state.toolNote==='returned')return {tone:'',title:count,
+      body:U('元の位置に戻りました。回す力もなくなったので、上ピンは5本とも下がりました。','The plug is back where it started. The turning force is gone too, so all five driver pins have dropped back.'),aha:''};
+    if(state.toolNote==='released')return {tone:'',title:count,
+      body:U('回す力を切ったので、ピンはすべて元に戻りました。もう一度スイッチを入れて、最初からやり直してください。','The turning force is off, so every pin has dropped back. Switch it on again and start over.'),aha:''};
+    if(state.gunNote==='strength')return {tone:'',title:count,
+      body:U('強さを変えたので、上に残っていた上ピンは元に戻りました。もう一度、引き金を引いてください。','The strength has changed, so the driver pins that stayed up have dropped back. Pull the trigger again.'),aha:''};
+    if(shot&&shot.result==='kept')return {tone:'',title:count,
+      body:U('上ピンは、もう5本とも上に残っています。下ピンとの間にすきまがあるので、針でたたいても上ピンまで届きません。「内筒を回す」で開けられます。','All five driver pins have already stayed up. There is a gap between them and the key pins, so the strike does not reach them. Press “Turn the plug” to open the lock.'),aha:''};
+    if(shot){
+      // The strength is shown on its button, so the text gives the height.
+      const jump=shot.jump;
+      if(shot.result==='set')return {tone:'',title:count,
+        body:U(`上ピンが${jump}段跳ね、5本とも一度にシアラインを越えました。その一瞬に内筒がわずかに回り、上ピンが上に残りました。「内筒を回す」で開けられます。`,`The driver pins jumped ${jump} steps, and all five passed the shear line at the same moment. In that instant the plug turned a tiny bit, and they stayed up. Press “Turn the plug” to open the lock.`),
+        aha:U(`上ピンが越えるのに要る高さ${C.GUN_NEEDED.join('・')}は、合う鍵の鍵山の高さと同じです。`,`The heights the driver pins must rise, ${C.GUN_NEEDED.join(', ')}, are the cut heights of the matching key.`)};
+      if(shot.result==='dropped')return {tone:'',title:count,
+        body:U('上ピンは跳ねましたが、回す力がないので、バネに押されて元に戻りました。上のスイッチでテンション（回す力）をかけてから、もう一度引き金を引いてください。','The driver pins jumped, but with no turning force the springs pushed them back down. Switch on the tension (a turning force) above, then pull the trigger again.'),
+        aha:U('跳ねた上ピンを上に残すのは、回す力でわずかに回った内筒のふちです。','What keeps a jumping driver pin up is the edge of the plug, turned a tiny bit by the turning force.')};
+      const short=shot.missed,many=short.length>1;
+      const sums=short.map(i=>U(`${i+1}番が${nw(`${C.LENGTHS[i]}＋${jump}＝${C.LENGTHS[i]+jump}`)}`,`pin ${i+1}: ${nw(`${C.LENGTHS[i]}+${jump}=${C.LENGTHS[i]+jump}`)}`)).join(U('、','; '));
+      return {tone:'warn',title:U(`越えきれなかった上ピン：${pinNames(short)}`,`Driver ${many?'pins':'pin'} that fell short: ${short.map(i=>i+1).join(', ')}`),
+        body:U(`上ピンは${jump}段跳ねましたが、${pinNames(short)}はシアラインに届かず、内筒と外筒をまたいだままでした。そのため内筒は回れず、越えた上ピンも上に残らずに、5本とも戻りました。`,`The driver pins jumped ${jump} steps, but ${pinNames(short)} did not reach the shear line and stayed across the plug and the housing. So the plug could not turn, and the others did not stay up either: all five dropped back.`),
+        aha:U(`上ピンの下端は、${sums}で、シアラインの10に届きません。`,`Bottom of the driver ${many?'pins':'pin'}: ${sums}. That is short of the shear line at 10.`)};
+    }
+    if(!model.tension)return {tone:'',title:count,
+      body:U('まず、上のスイッチでテンション（回す力）をかけてください。図に紫のテンションレンチが出ます。そのあと強さを選んで「引き金を引く」を押すと、針が5本の下ピンを下からたたきます。','First, switch on the tension (a turning force) above. A purple tension wrench appears in the diagram. Then choose a strength and press “Pull the trigger,” and the needle strikes all five key pins from below.'),aha:''};
+    return {tone:'',title:count,
+      body:U('回す力がかかりました。強さを選んで「引き金を引く」を押してください。上ピンが5本とも一度にシアラインを越えれば、上に残ります。','The turning force is on. Choose a strength and press “Pull the trigger.” If all five driver pins pass the shear line at the same moment, they stay up.'),
+      aha:U('ニュートンのゆりかごと同じで、たたかれた下ピンはほとんど動かず、勢いが上ピンへ移ります。','As in a Newton’s cradle, the struck key pins hardly move, and their push passes on to the driver pins.')};
+  }
   // Title, up to three sentences, and an optional "aha" note for the pick tab.
   function toolStatus(model) {
     const count=U(`上に残った上ピン：${model.setCount}/5本`,`Driver pins staying up: ${model.setCount}/5`);
@@ -834,24 +941,55 @@
         pinched+(first?U(`まず${name(binding)}を押し上げます。`,` Push ${name(binding)} up first.`):U(`次は${name(binding)}を押し上げます。`,` Push ${name(binding)} up next.`)),
       aha:first?U('5つの穴は、わずかにずれて並んでいます。だから回す力をかけると、5本同時ではなく、まず1本だけが挟まれます。','The five holes are not in a perfectly straight row. So a turning force pinches just one pin first, not all five at once.'):''};
   }
+  // The pins to draw with the pick gun: no pin is marked as pinched, and
+  // while a shot is moving, the driver pins are where the jump has taken them.
+  function gunPins(model) {
+    const shot=state.gunShot,flying=shot&&state.playing&&state.phase==='gunFire';
+    if(!flying)return {pins:model.pins.map(pin=>({...pin,binding:false})),needle:0,top:false};
+    const pose=C.gunPose(shot,state.gunProgress),base=C.sampleTool(shot.before);
+    const pins=base.pins.map((pin,i)=>{
+      if(shot.result==='kept')return {...pin,binding:false};
+      const upperBottom=pose.bottoms[i],upperTop=upperBottom+C.TOP_LENGTH;
+      return {...pin,binding:false,set:false,upperBottom,upperTop,springLength:C.CEILING-upperTop,gap:0};
+    });
+    return {pins,needle:pose.needle,top:pose.top};
+  }
   function renderTool() {
-    const model=C.sampleTool(state.toolMechanism),pins=model.pins,turning=state.toolAngle>0;
+    const model=C.sampleTool(state.toolMechanism),turning=state.toolAngle>0,gun=state.toolMode==='gun';
+    const shown=gun?gunPins(model):{pins:model.pins,needle:0,top:false},pins=shown.pins;
     const active=document.activeElement,focusedPin=$('tool-side').contains(active)?active.closest('[data-tool-pin]'):null;
     const focusedIndex=focusedPin?focusedPin.dataset.toolPin:null;
-    const draw={key:C.CORRECT,insertion:0,angle:state.toolAngle*(model.direction==='ccw'?-1:1),selected:state.toolSelected,lang:state.lang,mode:'tool',toolPosition:C.POSITIONS[state.toolSelected]/C.TIP,toolInserted:state.toolInserted,toolLift:state.toolLift,pins,toolModel:model,tension:model.tension,direction:model.direction,
+    const shot=state.gunShot,settled=gun&&shot&&!(state.playing&&state.phase==='gunFire');
+    // Pins that fell short are marked at the top of the jump, and on their
+    // numbers once the shot is over.
+    const short=gun&&shot&&shot.result!=='kept'?shot.missed:[];
+    const draw={key:C.CORRECT,insertion:0,angle:state.toolAngle*(model.direction==='ccw'?-1:1),selected:state.toolSelected,lang:state.lang,mode:'tool',toolPosition:C.POSITIONS[state.toolSelected]/C.TIP,toolInserted:gun?0:state.toolInserted,toolLift:gun?0:state.toolLift,pins,toolModel:model,tension:model.tension,direction:model.direction,
+      gun,needle:shown.needle,shortNow:shown.top?short:[],shortAfter:settled&&shot.result==='blocked'?short:[],
       crop:!wide.matches,tall:narrow.matches,tight:narrow.matches,large:true};
     D.renderSide($('tool-side'),draw);D.renderFront($('tool-front'),draw);D.renderTop($('tool-top'),draw);
+    // Parts that belong to only one of the two tools.
+    document.querySelectorAll('#panel-tool [data-tool-mode]').forEach(node=>{node.hidden=node.dataset.toolMode!==state.toolMode;});
+    $('tool-actions').classList.toggle('actions-one',!gun);
+    setText('tool-guide',gun?U('鍵もピックも使わずに開くのは、なぜでしょうか。テンション（回す力）をかけながら、ピックガンの引き金を引いて、5本のピンを一度にたたきます。','How can a lock open with neither a key nor a pick? Apply tension (a turning force) and pull the trigger of the pick gun to strike all five pins at once.'):
+      U('鍵がなくても開くのは、なぜでしょうか。テンションレンチを使ってテンション（回す力）をかけながら、細い棒（ピック）でピンを1本ずつ押し上げます。', 'Why can a lock open with no key? Use a tension wrench to apply tension (a turning force) and lift each pin with a pick.'));
+    const switchLocked=turning||state.playing;
+    for(const mode of ['pick','gun']){const node=$('tool-mode-'+mode);node.setAttribute('aria-pressed',state.toolMode===mode);node.disabled=switchLocked&&state.toolMode!==mode;}
+    for(const strength of ['weak','normal','strong']){const node=$('gun-'+strength);node.setAttribute('aria-pressed',state.gunStrength===strength);node.disabled=switchLocked&&state.gunStrength!==strength;}
+    const firing=state.playing&&state.phase==='gunFire',fireLocked=turning||firing;
+    $('gun-fire').setAttribute('aria-disabled',String(fireLocked));$('gun-fire').dataset.locked=fireLocked;
+    $('gun-fire').classList.toggle('primary',gun&&!model.canTurn&&!turning);
     $('tool-side').classList.toggle('is-dragging',!!toolDrag);
     if(focusedIndex!==null&&!turning&&(wide.matches||state.toolView==='side'))$('tool-side').querySelector(`[data-tool-pin="${focusedIndex}"]`).focus({preventScroll:true});
     const panel=$('panel-tool');panel.dataset.tension=model.tension;panel.dataset.binding=model.bindingIndex===null?'':model.bindingIndex+1;panel.dataset.setCount=model.setCount;panel.dataset.angle=state.toolAngle;panel.dataset.playing=state.playing;panel.dataset.phase=state.phase;panel.dataset.lift=state.toolLift;panel.dataset.pick=state.toolInserted===1?state.toolSelected+1:'';
+    panel.dataset.mode=state.toolMode;panel.dataset.strength=state.gunStrength;panel.dataset.gunResult=settled?shot.result:'';panel.dataset.short=settled?shot.missed.map(i=>i+1).join(' '):'';
     $('tool-stage').dataset.view=state.toolView;$('tool-view-toggle').setAttribute('aria-checked',state.toolView==='front');
     $('tool-tension').checked=model.tension;$('tool-direction').value=model.direction;$('tool-layout').value=state.toolMechanism.layout;
     ['tool-tension','tool-direction','tool-layout'].forEach(id=>$(id).disabled=turning||state.playing);
     $('tool-lift').value=state.toolLift;$('tool-lift-value').textContent=state.toolLift.toFixed(2);$('tool-lift').disabled=state.playing||turning;
     $('tool-release').disabled=state.toolLift===0||state.playing||turning;
-    const status=toolStatus(model);
+    const status=gun?gunStatus(model):toolStatus(model);
     $('tool-status').setAttribute('aria-live',state.playing||toolDrag?'off':'polite');
-    setText('tool-title',status.title);setText('tool-body',status.body);setText('tool-aha-text',status.aha);$('tool-aha').hidden=!status.aha;
+    setText('tool-title',status.title);setText('tool-body',status.body);setRich('tool-aha-text',status.aha);$('tool-aha').hidden=!status.aha;
     $('tool-status').classList.toggle('warn',status.tone==='warn');$('tool-status').classList.toggle('open',status.tone==='open');
     // One button turns the plug and brings it back. While the plug moves,
     // the same button stops it.
