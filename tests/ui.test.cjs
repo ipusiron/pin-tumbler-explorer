@@ -488,7 +488,7 @@ test('the tool tab switches between the pick and the pick gun, and the choice is
   assert.match(page.markup(), /<div class="mode-switch" role="group" aria-label="使う道具"><button type="button" id="tool-mode-pick" class="">ピック<\/button><button type="button" id="tool-mode-gun" class="">ピックガン<\/button><\/div>\s*<label class="tension-switch"/);
   click('tool-mode-gun');
   assert.equal(panel.dataset.mode, 'gun');
-  assert.equal(text('tool-guide'), '鍵もピックも使わずに開くのは、なぜでしょうか。テンション（回す力）をかけながら、ピックガンの引き金を引いて、5本のピンを一度にたたきます。');
+  assert.equal(text('tool-guide'), 'テンション（回す力）をかけて引き金を引くと、ピックガンの針が5本のピンを一度にたたきます。');
   assert.match(text('tool-body'), /^まず、上のスイッチでテンション（回す力）をかけてください。/);
   assert.equal(page.elements.get('gun-fire').dataset.locked, false);
   // The choice survives a change of language, but is never written to storage.

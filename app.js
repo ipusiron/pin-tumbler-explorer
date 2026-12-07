@@ -155,7 +155,7 @@
           </div></details>
           <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="pick" data-tool-mode="pick">${U('灰色の棒：ピック','Gray rod: pick')}</span><span class="pick" data-tool-mode="gun">${U('灰色：ピックガンと、その先の平たい棒（針）','Gray: pick gun and the flat rod at its tip (the needle)')}</span><span class="wrench">${U('紫の棒：テンションレンチ','Purple bar: tension wrench')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="set-mark">${U('緑：上に残った上ピン（下にすきまができる）','Green: driver pin that stayed up (a gap opens below it)')}</span><span class="binding-mark" data-tool-mode="pick">${U('赤茶の矢印：いま挟まれているピン','Red-brown arrow: pin pinched right now')}</span><span class="blocked-mark" data-tool-mode="pick">${U('赤茶の×：上げすぎた下ピン','Red-brown ×: key pin lifted too far')}</span><span class="blocked-mark" data-tool-mode="gun">${U('赤茶の×：シアラインまで届かなかった上ピン','Red-brown ×: driver pin that fell short of the shear line')}</span></div>
           <p id="tool-drag-hint" class="small" data-tool-mode="pick">${U('番号の丸を押すと、ピックの先がそのピンの下に入ります。ピックは上下左右にドラッグでき、手を離すと下がります。番号の丸を選んでから上下の矢印キーを押しても、ピックを上げ下げできます。', 'Select a numbered circle and the tip of the pick goes under that pin. Drag the pick up, down, left, or right. It drops when you let go. You can also select a numbered circle and press the up and down arrow keys to raise and lower the pick.')}</p>
-          <p class="small" data-tool-mode="gun">${U('強さを選んで「引き金を引く」を押すと、針が5本の下ピンを下から同時にたたきます。弱い・ふつう・強いで、上ピンが跳ねる高さが変わります。', 'Choose a strength and press “Pull the trigger.” The needle strikes all five key pins from below at the same time. Weak, Normal, and Strong change how high the driver pins jump.')}</p>
+          <p id="gun-hint" class="small" data-tool-mode="gun">${U('強さを選んで「引き金を引く」を押すと、針が5本の下ピンを下から同時にたたきます。弱い・ふつう・強いで、上ピンが跳ねる高さが変わります。', 'Choose a strength and press “Pull the trigger.” The needle strikes all five key pins from below at the same time. Weak, Normal, and Strong change how high the driver pins jump.')}</p>
           <p class="small tool-warning" data-tool-mode="pick">${U('この模型では、穴のずれ方と回す向きだけで、挟まれる順番が決まります。力の強さや摩擦、開けにくくするための特別な形のピンは再現していません。', 'In this model, only the hole offsets and the turning direction decide the order in which pins get pinched. It does not reproduce how strong the force is, friction, or the specially shaped pins that make a lock harder to open.')}</p>
           <p class="small tool-warning" data-tool-mode="gun">${U('この模型では、5本の上ピンが同じ高さだけ跳ねます。実物では、ピンの寸法やたたく力で跳ね方が変わり、いつも同じようには動きません。', 'In this model, all five driver pins jump by the same height. In a real lock, how far the pins jump depends on their sizes and on how hard they are struck, so they do not always move the same way.')}</p>
         </div>
@@ -504,6 +504,14 @@
     setToolMechanism(C.updateTool(state.toolMechanism,{type:'reset'}));
     state.toolOrder=[];state.toolLastSet=null;state.toolNote='';state.gunShot=null;state.gunNote='';
     state.phase=mode==='gun'?'toolReady':'toolInsert';state.toolPhase=state.phase;render();
+    // The pick gun adds a row of strengths. When the buttons have moved
+    // below the screen, scroll just far enough to show them, keeping the
+    // top of the diagram below the tab row.
+    // The tab row stays at the top of the screen once the header has gone.
+    const tabs=document.querySelector('.tabs').getBoundingClientRect();
+    const stage=$('tool-stage').getBoundingClientRect(),actions=$('tool-actions').getBoundingClientRect();
+    const below=actions.bottom+8-window.innerHeight;
+    if(below>0)window.scrollBy(0,Math.min(below,stage.top-(tabs.bottom-tabs.top)-4));
   }
   function setGunStrength(strength) {
     if(state.toolAngle>0||state.playing||state.gunStrength===strength)return;
@@ -970,7 +978,8 @@
     // Parts that belong to only one of the two tools.
     document.querySelectorAll('#panel-tool [data-tool-mode]').forEach(node=>{node.hidden=node.dataset.toolMode!==state.toolMode;});
     $('tool-actions').classList.toggle('actions-one',!gun);
-    setText('tool-guide',gun?U('鍵もピックも使わずに開くのは、なぜでしょうか。テンション（回す力）をかけながら、ピックガンの引き金を引いて、5本のピンを一度にたたきます。','How can a lock open with neither a key nor a pick? Apply tension (a turning force) and pull the trigger of the pick gun to strike all five pins at once.'):
+    $('tool-side').setAttribute('aria-describedby',gun?'gun-hint':'tool-drag-hint');
+    setText('tool-guide',gun?U('テンション（回す力）をかけて引き金を引くと、ピックガンの針が5本のピンを一度にたたきます。','Apply tension (a turning force) and pull the trigger. The needle of the pick gun strikes all five pins at once.'):
       U('鍵がなくても開くのは、なぜでしょうか。テンションレンチを使ってテンション（回す力）をかけながら、細い棒（ピック）でピンを1本ずつ押し上げます。', 'Why can a lock open with no key? Use a tension wrench to apply tension (a turning force) and lift each pin with a pick.'));
     const switchLocked=turning||state.playing;
     for(const mode of ['pick','gun']){const node=$('tool-mode-'+mode);node.setAttribute('aria-pressed',state.toolMode===mode);node.disabled=switchLocked&&state.toolMode!==mode;}
