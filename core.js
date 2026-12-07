@@ -426,6 +426,29 @@
   // The picture at one moment of a shot, from 0 (trigger pulled) to 1 (done).
   // needle: 0 at rest below the key pins, 1 touching them.
   // bottoms: height of the bottom of each driver pin.
+  // Bump key: a simplified, deterministic teaching model. Every cut is the
+  // lowest one (1), so with the key all the way in no break reaches the
+  // shear line. A rubber ring on the shoulder keeps the key one pin pitch
+  // (24) short of all the way in. A strike on the head drives the key in by
+  // that one pitch; the slopes of the cuts strike the five key pins from
+  // below at once, and, as with the pick gun, only the driver pins jump, by
+  // the same heights for the same strengths.
+  const BUMP_KEY = Object.freeze([1, 1, 1, 1, 1]);
+  const BUMP_STEP = POSITIONS[1] - POSITIONS[0];
+  const BUMP_REST = 1 - BUMP_STEP / TIP;
+
+  // position: how far the key is in (0 to 1). The strike works only from
+  // one pitch short of all the way in: from there the slopes have room to
+  // run under the pins. All the way in already, there is nothing to drive
+  // ('noroom'); not in the lock, there is nothing to strike ('notin').
+  function bumpStrike(state, strength, position) {
+    copyToolState(state);
+    validateStrength(strength);
+    if (!Number.isFinite(position) || position < 0 || position > 1) throw new RangeError('Key position must be a number from 0 to 1.');
+    if (Math.abs(position - BUMP_REST) <= 1e-6) return pickGun(state, strength);
+    return Object.freeze({ strength: strength, result: position >= 1 - 1e-6 ? 'noroom' : 'notin', state: freezeToolState(copyToolState(state)) });
+  }
+
   function gunPose(shot, progress) {
     if (!shot || typeof shot !== 'object' || !Array.isArray(shot.peaks)) throw new TypeError('A shot from pickGun is required.');
     if (!Number.isFinite(progress) || progress < 0 || progress > 1) throw new RangeError('Progress must be a number from 0 to 1.');
@@ -467,6 +490,10 @@
     GUN_TIMING: GUN_TIMING,
     pickGun: pickGun,
     gunPose: gunPose,
+    BUMP_KEY: BUMP_KEY,
+    BUMP_STEP: BUMP_STEP,
+    BUMP_REST: BUMP_REST,
+    bumpStrike: bumpStrike,
     ELECTRIC_SHAKE: ELECTRIC_SHAKE,
     electricContact: electricContact,
     electricInsertion: electricInsertion,

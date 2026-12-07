@@ -116,12 +116,13 @@ for (const lang of ['ja', 'en']) {
     // The diagram adds: the key or the pick to drag and the row of numbers
     // (2); the pick gun's numbers are only labels (0); the electric pick gun
     // to drag (1).
-    const totals = [count(key) + 2, count(only(tool, 'pick')) + 2, count(only(tool, 'gun')), count(only(tool, 'electric')) + 1];
+    const totals = [count(key) + 2, count(only(tool, 'pick')) + 2, count(only(tool, 'gun')), count(only(tool, 'electric')) + 1, count(only(tool, 'bump')) + 1];
     for (const total of totals) assert.ok(total <= 10, totals.join(' '));
     // Pick: tools, tension, view switch, turn, 2 folds, + 2 = 8.
     // Pick gun: tools, tension, view switch, strengths, trigger, turn, 1 fold = 7.
     // Electric: tools, tension, view switch, in/out, switch, turn, 1 fold, + 1 = 8.
-    assert.deepEqual(totals.slice(1), [8, 7, 8]);
+    // Bump key: tools, tension, view switch, strengths, in/out, strike, turn, 1 fold, + 1 (the key) = 9.
+    assert.deepEqual(totals.slice(1), [8, 7, 8, 9]);
   });
 }
 
@@ -287,14 +288,14 @@ test('a link from one card to another leaves a way back to the first card', () =
     return { classList: { contains: name => name === (back ? 'quiz-back' : '') }, getAttribute() { return href; }, closest() { return card ? { id: card } : null; } };
   } }, preventDefault() {} });
   const panel = page.listeners.get('panel-learn:click');
-  panel(link('#theory-12', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-12').hidden, false);
-  assert.equal(page.elements.get('theory-back-12').textContent, 'カード03に戻る');
+  panel(link('#theory-13', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-13').hidden, false);
+  assert.equal(page.elements.get('theory-back-13').textContent, 'カード03に戻る');
   panel(link('#quiz-title', true));
-  assert.equal(page.elements.get('theory-back-12').hidden, true);
+  assert.equal(page.elements.get('theory-back-13').hidden, true);
   // The last card has a way back too.
-  panel(link('#theory-15', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-15').hidden, false);
+  panel(link('#theory-16', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-16').hidden, false);
 });
 
 test('the tool tab names the tension wrench and the speed has three steps', () => {
@@ -491,7 +492,7 @@ test('the tool tab switches between the pick and the pick gun, and the choice is
   assert.equal(panel.dataset.mode, 'pick');
   // One row: the tool choice, named "道具", then a rule, then the switch for
   // the turning force of the wrench.
-  assert.match(page.markup(), /<div class="tool-head">\s*<div class="mode-switch" role="radiogroup" aria-labelledby="tool-mode-label"><span id="tool-mode-label" class="mode-label">道具<\/span><button type="button" role="radio" id="tool-mode-pick" aria-checked="false" tabindex="-1">ピック<\/button><button type="button" role="radio" id="tool-mode-gun" aria-checked="false" tabindex="-1">ピックガン<\/button><button type="button" role="radio" id="tool-mode-electric" aria-checked="false" tabindex="-1" aria-label="電動ピックガン">電動<span class="mode-tail">ピックガン<\/span><\/button><\/div>\s*<span class="tool-head-rule" aria-hidden="true"><\/span>\s*<label class="tension-switch" for="tool-tension">.*?<span class="tension-label">レンチで<wbr>回す力を<wbr>かける<\/span><\/label>\s*<\/div>/);
+  assert.match(page.markup(), /<div class="tool-head">\s*<div class="mode-switch" role="radiogroup" aria-labelledby="tool-mode-label"><span id="tool-mode-label" class="mode-label">道具<\/span><button type="button" role="radio" id="tool-mode-pick" aria-checked="false" tabindex="-1">ピック<\/button><button type="button" role="radio" id="tool-mode-gun" aria-checked="false" tabindex="-1">ピックガン<\/button><button type="button" role="radio" id="tool-mode-electric" aria-checked="false" tabindex="-1" aria-label="電動ピックガン">電動<span class="mode-tail">ピックガン<\/span><\/button><button type="button" role="radio" id="tool-mode-bump" aria-checked="false" tabindex="-1" aria-label="バンプキー">バンプ<span class="mode-tail">キー<\/span><\/button><\/div>\s*<span class="tool-head-rule" aria-hidden="true"><\/span>\s*<label class="tension-switch" for="tool-tension">.*?<span class="tension-label" data-tool-mode="pick gun electric">レンチで<wbr>回す力を<wbr>かける<\/span><span class="tension-label" data-tool-mode="bump" hidden>鍵を<wbr>軽く回す<\/span><\/label>\s*<\/div>/);
   click('tool-mode-gun');
   assert.equal(panel.dataset.mode, 'gun');
   assert.equal(text('tool-guide'), 'テンション（回す力）をかけて引き金を引くと、ピックガンの針が5本のピンを一度にたたきます。');
@@ -654,7 +655,7 @@ test('the strength and the tool are radio groups: one stop for the Tab key each'
   assert.match(markup, /<div class="mode-switch" role="radiogroup"/);
   assert.match(markup, /<div id="gun-strength" class="gun-strength" role="radiogroup"/);
   // Each choice starts out of the Tab order; renderTool() puts the chosen one in.
-  assert.equal((markup.match(/role="radio"[^>]*tabindex="-1"/g) || []).length, 6);
+  assert.equal((markup.match(/role="radio"[^>]*tabindex="-1"/g) || []).length, 7);
   assert.match(read('app.js'), /node\.setAttribute\('aria-checked',chosen\);node\.tabIndex=chosen\?0:-1;/);
   click('tool-mode-gun');
   const panel = page.elements.get('panel-tool');
@@ -663,5 +664,60 @@ test('the strength and the tool are radio groups: one stop for the Tab key each'
   page.listeners.get('gun-strong:keydown')({ key: 'ArrowRight', preventDefault() {} });
   assert.equal(panel.dataset.strength, 'weak');
   page.listeners.get('tool-mode-gun:keydown')({ key: 'End', preventDefault() {} });
-  assert.equal(panel.dataset.mode, 'electric');
+  assert.equal(panel.dataset.mode, 'bump');
+});
+
+test('the bump key: the rubber ring holds it one pin short, a strike works from there, and the key turns the plug', () => {
+  for (const lang of ['ja', 'en']) {
+    const { page, click, text, tension, panel } = gunPage(lang);
+    page.listeners.get('tool-mode-electric:keydown')({ key: 'ArrowRight', preventDefault() {} });
+    assert.equal(panel.dataset.mode, 'bump');
+    // No wrench with the bump key: the switch turns the key itself.
+    assert.match(text('tool-body'), lang === 'ja' ? /^まず、バンプキーを鍵穴に入れます。/ : /^First, put the bump key in the lock\./);
+    click('bump-strike');
+    assert.equal(text('tool-body'), lang === 'ja' ? 'バンプキーが鍵穴に入っていないので、たたいても何も起きません。先に「鍵を入れる」を押してください。' : 'The bump key is not in the lock, so striking does nothing. Press “Insert key” first.');
+    click('bump-insert');
+    assert.equal(panel.dataset.bump, 'rest');
+    assert.equal(text('bump-insert'), lang === 'ja' ? '鍵を抜く' : 'Pull key out');
+    // No turning force: the driver pins jump and drop back.
+    click('bump-strike');
+    assert.deepEqual([panel.dataset.gunResult, panel.dataset.setCount], ['dropped', 0]);
+    assert.match(text('tool-body'), lang === 'ja' ? /上のスイッチで鍵を軽く回してから、もう一度たたいてください。$/ : /Turn the key lightly with the switch above, then strike again\.$/);
+    tension(true);
+    click('gun-weak'); click('bump-strike');
+    assert.deepEqual([panel.dataset.gunResult, panel.dataset.short], ['blocked', '2 4']);
+    click('gun-normal'); click('bump-strike');
+    assert.deepEqual([panel.dataset.gunResult, panel.dataset.short], ['blocked', '2']);
+    click('gun-strong'); click('bump-strike');
+    assert.deepEqual([panel.dataset.gunResult, panel.dataset.setCount, panel.dataset.bump], ['set', 5, 'rest']);
+    click('tool-turn');
+    assert.equal(panel.dataset.angle, 35);
+    click('tool-turn');
+    assert.deepEqual([panel.dataset.angle, panel.dataset.setCount], [0, 0]);
+  }
+});
+
+test('the bump key without the rubber ring goes all the way in, and a strike from there does nothing', () => {
+  const { page, click, text, tension, panel } = gunPage('ja');
+  click('tool-mode-bump');
+  page.listeners.get('bump-ring:change')({ target: { checked: false } });
+  assert.equal(panel.dataset.ring, false);
+  click('bump-insert');
+  assert.equal(panel.dataset.bump, 'in');
+  tension(true); click('gun-strong'); click('bump-strike');
+  assert.equal(text('tool-title'), '奥まで入っていて進めません');
+  assert.equal(panel.dataset.setCount, 0);
+  // One stop back with the keyboard, then the strike works, and the key stays in.
+  const key = k => page.listeners.get('tool-side:keydown')({ key: k, target: { closest: selector => selector === '[data-bump-body]' ? {} : null }, preventDefault() {} });
+  key('ArrowLeft');
+  assert.equal(panel.dataset.bump, 'rest');
+  key('Enter');
+  assert.deepEqual([panel.dataset.gunResult, panel.dataset.setCount, panel.dataset.bump], ['set', 5, 'in']);
+  // Pulling the key out takes the turning force away: every pin drops back.
+  click('bump-insert');
+  assert.deepEqual([panel.dataset.bump, panel.dataset.setCount, panel.dataset.tension], ['out', 0, false]);
+  // Putting the ring back holds a key that is all the way in one pin short.
+  click('bump-insert');
+  page.listeners.get('bump-ring:change')({ target: { checked: true } });
+  assert.equal(panel.dataset.bump, 'rest');
 });
