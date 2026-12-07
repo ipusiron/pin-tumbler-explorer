@@ -67,7 +67,7 @@
     $('app').innerHTML = `
       <header><div class="header-inner"><div class="header-copy"><h1>Pin Tumbler Explorer</h1><p class="subtitle">${U('鍵とピンの動きで<wbr>わかる錠前の仕組み', 'Explore how keys, pins, and a lock work together')}</p></div><div class="header-actions">${button('language', state.lang === 'ja' ? 'EN' : 'JA', state.lang === 'ja' ? 'EN' : 'JA')}${button('theme', state.theme === 'dark' ? '☀' : '☾', state.theme === 'dark' ? '☀' : '☾', 'icon-button')}${button('help-open', '?', '?', 'icon-button')}</div></div></header>
       <main>
-      <nav class="tabs" role="tablist" aria-label="${U('学習内容', 'Explore')}">${[['key','鍵挿入','Insert a key'],['tool','解錠ツール<wbr>挿入','Insert a tool'],['compare','鍵を<wbr>比べる','Compare keys'],['learn','座学','Learn']].map(([id,ja,en])=>`<button role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${state.tab===id}" tabindex="${state.tab===id?0:-1}">${U(ja,en)}</button>`).join('')}</nav>
+      <nav class="tabs" role="tablist" aria-label="${U('学習内容', 'Explore')}">${[['key','鍵で<wbr>開ける','Open with a&nbsp;key'],['tool','道具で<wbr>開ける','Open with tools'],['compare','鍵を<wbr>比べる','Compare keys'],['learn','座学','Learn']].map(([id,ja,en])=>`<button role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${state.tab===id}" tabindex="${state.tab===id?0:-1}">${U(ja,en)}</button>`).join('')}</nav>
       <section id="panel-key" class="panel" role="tabpanel" aria-labelledby="tab-key">
         <div class="card flow">
           <p class="guide">${U('合う鍵を入れると、なぜ錠前は開くのでしょうか。図の鍵を右へ動かして、ピンの動きを見てください。', 'Why does a lock open with the right key? Move the key in the diagram to the right and watch the pins.')}</p>
@@ -138,7 +138,7 @@
           </div>
           <div id="compare-status" class="status status-fixed status-compare" role="status"><strong id="compare-title"></strong><p id="compare-body"></p><p id="compare-aha" class="aha"><b class="aha-label">${U('なるほど', 'Aha')}</b><span id="compare-aha-text"></span></p></div>
           <div class="actions">${button('transfer','この鍵を入れてみる','Try this key in the lock')}${button('cut-correct','合う鍵に戻す','Back to the matching key')}</div>
-          <p class="why">${U('「この鍵を入れてみる」を押すと、「鍵挿入」のタブに移ります。', '“Try this key in the lock” opens the “Insert a key” tab.')}</p>
+          <p class="why">${U('「この鍵を入れてみる」を押すと、「鍵で開ける」のタブに移ります。', '“Try this key in the lock” opens the “Open with a key” tab.')}</p>
           <div class="legend"><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="aligned-line">${U('緑の線：シアラインにそろった切れ目','Green line: break lined up with the shear line')}</span><span class="blocked-mark">${U('赤茶の×：内筒を止めているピン','Red-brown ×: pin stopping the plug')}</span></div>
           <p class="small">${U('2つの図は、選んだ番号のピンを正面から見た図です。変えられる鍵山は1か所だけです。', 'Both diagrams show the pin with the chosen number, seen from the front. Only one cut can be changed at a time.')}</p>
         </div>

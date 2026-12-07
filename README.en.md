@@ -23,25 +23,25 @@ For local use, open [index.html](index.html) from this folder in your browser.
 
 ## 📸 Screenshots
 
-![The Insert a key tab with key B all the way in and all five pins lined up](assets/en/screenshot1.png)
+![The "Open with a key" tab with key B all the way in and all five pins lined up](assets/en/screenshot1.png)
 
-*Insert a key: with key B all the way in, the break between the driver pin and the key pin lines up with the shear line on all five pins.*
+*The "Open with a key" tab: with key B all the way in, the break between the driver pin and the key pin lines up with the shear line on all five pins.*
 
-![The Insert a tool tab with driver pin 3 staying up and the top view opened](assets/en/screenshot2.png)
+![The "Open with tools" tab with driver pin 3 staying up and the top view opened](assets/en/screenshot2.png)
 
-*Insert a tool: with tension applied, pushing pin 3 up leaves its driver pin above the shear line, and pin 5 is pinched next. The lower diagram shows the hole offsets from above.*
+*The "Open with tools" tab: with tension applied, pushing pin 3 up leaves its driver pin above the shear line, and pin 5 is pinched next. The lower diagram shows the hole offsets from above.*
 
 ## ✨ Features
 
 | Tab | What you can do and learn |
 |---|---|
-| Insert a key | Insert keys A, B, and C and watch the pins rise and fall along the cuts. When all five pins are lined up, turn the plug with a button. Change the cut heights to make your own key |
-| Insert a tool | Apply tension (a turning force) and push the pins up one at a time with a pick. A top view shows why just one pin gets pinched first |
-| Compare keys | Change just one cut and compare the key with the matching key side by side. Try the changed key in the Insert a key tab |
+| Open with a key | Insert keys A, B, and C and watch the pins rise and fall along the cuts. When all five pins are lined up, turn the plug with a button. Change the cut heights to make your own key |
+| Open with tools | Apply tension (a turning force) and push the pins up one at a time with a pick. A top view shows why just one pin gets pinched first |
+| Compare keys | Change just one cut and compare the key with the matching key side by side. Try the changed key in the "Open with a key" tab |
 | Learn | Ten illustrated cards (six on how the lock opens, four on words for the shape of a key) and five questions with three choices each. A list of words to check comes before the cards on the shape of a key |
 
 - Controls inside the diagrams: drag the key left and right, drag the pick in any direction, and select the numbered circles 1 to 5
-- Few buttons: the Insert a key tab has two, Insert key / Pull key out and Turn the plug / Turn back. While something is moving, the button you pressed becomes Stop
+- Few buttons: the "Open with a key" tab has two, Insert key / Pull key out and Turn the plug / Turn back. While something is moving, the button you pressed becomes Stop
 - Status text: right under the diagram, it says what just happened and what to do next, with the reason added in an “Aha” note of one or two sentences
 - Folded sections: a key position slider, speed (slow, normal, fast), cut editing, pick height, turning direction, and hole offsets
 - Japanese and English, light and dark modes
@@ -51,7 +51,7 @@ For local use, open [index.html](index.html) from this folder in your browser.
 
 ### Insert and turn the matching key
 
-1. Open the Insert a key tab. Key B is selected at first.
+1. Go to the "Open with a key" tab. Key B is selected at first.
 2. Drag the key in the diagram to the right, or press Insert key.
 3. The key stops when it is all the way in, and the status text reads “Lined-up pins: 5/5.”
 4. Press Turn the plug. The plug, the key, and the key pins turn 35 degrees, and the status reads “Unlocked.”
@@ -81,12 +81,12 @@ Changing a number moves the key back outside the lock.
 
 In the Compare keys tab, choose a number and press Lower the cut or Raise the cut, then compare the key with the matching key side by side.
 Only one cut can be changed at a time, and choosing another number puts the earlier change back.
-Press Try this key in the lock to try the changed key in the Insert a key tab.
-The status text in the Insert a key tab says which cut was changed and by how many steps.
+Press Try this key in the lock to try the changed key in the "Open with a key" tab.
+The status text in the "Open with a key" tab says which cut was changed and by how many steps.
 
 ### Open the lock with a pick and tension
 
-1. Open the Insert a tool tab. No tension (turning force) is applied at first.
+1. Go to the "Open with tools" tab. No tension (turning force) is applied at first.
 2. Select a numbered circle in the diagram. The tip of the pick goes under that pin.
 3. Drag the pick up to push the pin up, then let go. The pick and the pin drop.
 4. Turn on the Apply tension (a turning force) switch. A purple tension wrench appears in the diagram. The pin marked with a red-brown arrow is the one pinched right now.
@@ -117,8 +117,8 @@ Space toggles the tension switch, and arrow keys move a slider.
 |---|---|
 | Row of tabs | Left and Right move to the next tab; Home and End move to the first and last tab |
 | Key in the diagram | Left and Right move it 5% at a time; Home and End move it to either end |
-| Numbered circles in Insert a key | Enter or Space shows that pin from the front |
-| Numbered circles in Insert a tool | Enter or Space puts the tip of the pick under that pin; Up and Down raise and lower the pick |
+| Numbered circles in the "Open with a key" tab | Enter or Space shows that pin from the front |
+| Numbered circles in the "Open with tools" tab | Enter or Space puts the tip of the pick under that pin; Up and Down raise and lower the pick |
 | Help | Esc closes it |
 
 A pick raised with the arrow keys keeps its height until you move it again.
@@ -163,7 +163,7 @@ It does not stretch or shrink pins, and it does not analyze contact across real 
 The key in this model has 5×5×5×5×5 = 3,125 possible shapes.
 That is how this model counts them; it is not a figure for how secure a real lock is.
 
-In Insert a key, Turn the plug can be pressed only when the key is all the way in and all five pins are lined up.
+In the "Open with a key" tab, Turn the plug can be pressed only when the key is all the way in and all five pins are lined up.
 This is a teaching rule for a clear interaction, not a claim about how a partly inserted key behaves in every real lock.
 The displayed rotation is limited to 35 degrees.
 The front view shows the current angle; the side view shows the pin positions before the plug turned.
@@ -298,11 +298,11 @@ pin-tumbler-explorer/            # Project root
 ├── scripts/                     # Maintenance scripts
 │   └── capture-screenshots.py   # Local screenshot capture
 └── assets/                      # Japanese screenshots
-    ├── screenshot1.png          # Insert a key
-    ├── screenshot2.png          # Insert a tool
+    ├── screenshot1.png          # "Open with a key" tab
+    ├── screenshot2.png          # "Open with tools" tab
     └── en/                      # English screenshots
-        ├── screenshot1.png      # Insert a key
-        └── screenshot2.png      # Insert a tool
+        ├── screenshot1.png      # "Open with a key" tab
+        └── screenshot2.png      # "Open with tools" tab
 ```
 
 ## 💻 Requirements

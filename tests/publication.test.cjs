@@ -123,8 +123,8 @@ test('button and section names in both README files are the ones on the screen',
     assert.ok(ja.includes(japanese), 'README.md: ' + japanese);
     assert.ok(en.includes(english), 'README.en.md: ' + english);
   }
-  for (const [japanese, english] of [['鍵挿入', 'Insert a key'], ['解錠ツール挿入', 'Insert a tool'], ['鍵を比べる', 'Compare keys'], ['座学', 'Learn']]) {
-    assert.ok(app.includes("'" + japanese.replace('ツール', 'ツール<wbr>').replace('鍵を', '鍵を<wbr>') + "','" + english + "'"), 'app.js: ' + japanese);
+  for (const [japanese, english] of [['鍵で開ける', 'Open with a key'], ['道具で開ける', 'Open with tools'], ['鍵を比べる', 'Compare keys'], ['座学', 'Learn']]) {
+    assert.ok(app.includes("'" + japanese.replace(/(で|を)/, '$1<wbr>') + "','" + english.replace('a key', 'a&nbsp;key') + "'"), 'app.js: ' + japanese);
     assert.ok(ja.includes('| ' + japanese + ' |'), japanese);
     assert.ok(en.includes('| ' + english + ' |'), english);
   }
