@@ -46,11 +46,13 @@
 .actions button[aria-disabled=true]{cursor:default;opacity:.45}
 .why{min-height:1.45em;font-size:.8125rem;line-height:1.45;color:var(--muted)}
 .flow details{padding-top:0}
+.flow,.fold{grid-template-columns:minmax(0,1fr)}
+.nowrap{white-space:nowrap}
 .fold{display:grid;gap:.6rem;padding-bottom:.6rem}
 .legend .shear::before{width:16px;height:0;border:0;border-top:2px dashed #7753a3;border-radius:0;vertical-align:middle}
 .legend .aligned-mark::before{background:#087767;border-color:#087767;border-radius:50%}
 .legend .blocked-mark::before{content:"\00d7";background:#a94025;border-color:#a94025;border-radius:50%;color:#fff;font-size:11px;font-weight:700;line-height:12px;text-align:center;vertical-align:text-bottom}
-@media(max-width:379px){.key-choice small{white-space:normal;word-break:keep-all;min-height:2.6em}.why{min-height:2.9em}.view-toggle-track{height:28px}.header-actions{gap:.125rem}}
+@media(max-width:379px){.flow{gap:.3rem}.key-choice small{white-space:normal;word-break:keep-all;min-height:2.6em}.why{min-height:2.9em}.view-toggle-track{height:28px}.header-actions{gap:.125rem}}
 @media(min-width:340px){.status-fixed{--lines:8}:lang(ja) .status-fixed{--lines:7}}
 @media(min-width:380px){:lang(ja) .status-fixed{--lines:6}}
 @media(min-width:390px){.status-fixed{--lines:7}}

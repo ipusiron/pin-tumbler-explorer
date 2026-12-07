@@ -51,6 +51,29 @@
   const button = (id, ja, en, cls = '') => `<button type="button" id="${id}" class="${cls}">${U(ja, en)}</button>`;
   const svg = (id, cls = '') => `<svg id="${id}" class="${cls}" role="img"></svg>`;
   const setText = (id, value) => { const node = $(id); if (node.textContent !== value) node.textContent = value; };
+  // A formula in a status text is wrapped with nw() and drawn in a span that
+  // never breaks in the middle. Two formula parts that touch may break
+  // between them.
+  const NW = '', WN = '', nw = text => NW + text + WN;
+  const setRich = (id, value) => {
+    const node = $(id), plain = value.replace(/[]/g, '');
+    if (node.textContent === plain) return;
+    node.textContent = plain;
+    if (plain === value) return;
+    const parts = [];
+    let joined = false;
+    for (const piece of value.split(NW)) {
+      const [formula, rest] = piece.includes(WN) ? piece.split(WN) : [null, piece];
+      if (formula !== null) {
+        if (joined) parts.push(document.createElement('wbr'));
+        const span = document.createElement('span');
+        span.className = 'nowrap'; span.textContent = formula; parts.push(span);
+      }
+      if (rest) parts.push(rest);
+      joined = formula !== null && !rest;
+    }
+    node.replaceChildren(...parts);
+  };
   const pinNames = (indexes) => {
     const numbers = indexes.map(i => i + 1);
     if (state.lang === 'ja') return numbers.map(v => v + '番').join(numbers.length > 2 ? '、' : 'と');
@@ -627,7 +650,7 @@
   // Title, up to three sentences, and an "aha" note for the comparison tab.
   function compareStatus() {
     const i=state.compareSelected,n=i+1,value=state.comparison[i],correct=C.CORRECT[i],length=C.LENGTHS[i],sum=value+length;
-    const total=U(`鍵山の高さ${value}＋下ピンの長さ${length}＝${sum}。`,`Cut height ${value} + key-pin length ${length} = ${sum}. `);
+    const total=U(nw(`鍵山の高さ${value}`)+nw(`＋下ピンの長さ${length}`)+nw(`＝${sum}。`),nw(`Cut height ${value}`)+' '+nw(`+ key-pin length ${length}`)+' '+nw(`= ${sum}.`)+' ');
     if(value===correct){
       const back=state.compareNote===null?'':U(`${state.compareNote+1}番の鍵山は元に戻しました。変えられるのは1か所だけです。`,`Cut ${state.compareNote+1} is back to its original height. Only one cut can be changed at a time. `);
       const next=value===5?U(`${n}番の鍵山は、いちばん高い5です。低くするほうだけ試せます。`,`Cut ${n} is already 5, the highest. You can only lower it.`):
@@ -681,7 +704,7 @@
       }
       return {tone:'',title,
         body:U('5本とも、上ピンと下ピンの切れ目がシアラインにそろいました。かんぬきがなくなったので、内筒を回せます。','On all five, the break between the driver pin and the key pin now lines up with the shear line. No bolt is left, so the plug can turn.'),
-        aha:U(`1段を1と数えると、鍵山の高さ＋下ピンの長さは5か所とも10です（1番から順に${state.key.map((v,i)=>sum(i)).join('、')}）。鍵山が高い所ほど、下ピンは短くなっています。`,`Counting one step as 1, cut height plus key-pin length is 10 at every pin (from pin 1: ${state.key.map((v,i)=>sum(i)).join(', ')}). A higher cut has a shorter key pin.`)};
+        aha:U(`1段を1と数えると、鍵山の高さ＋下ピンの長さは5か所とも10です（1番から順に${state.key.map((v,i)=>nw(sum(i))).join('、')}）。鍵山が高い所ほど、下ピンは短くなっています。`,`Counting one step as 1, cut height plus key-pin length is 10 at every pin (from pin 1: ${state.key.map((v,i)=>nw(sum(i))).join(', ')}). A higher cut has a shorter key pin.`)};
     }
     const wrong=model.pins.filter(pin=>!pin.aligned);
     const low=wrong.filter(pin=>pin.blocker==='upper').map(pin=>pin.index-1),high=wrong.filter(pin=>pin.blocker==='lower').map(pin=>pin.index-1);
@@ -693,7 +716,7 @@
       U(`${pinNames(low)}の鍵山が低く、上ピンがシアラインをまたいだままです。${pinNames(high)}の鍵山は高く、下ピンがシアラインをまたいでいます。`,`The key is too low at ${pinNames(low)}, so the driver ${many(low)?'pins stay':'pin stays'} across the shear line. It is too high at ${pinNames(high)}, so the key ${many(high)?'pins are':'pin is'} pushed across it.`);
     const total=i=>state.key[i]+C.LENGTHS[i],each=wrong.map(pin=>pin.index-1);
     const aha=each.length>2?U('鍵山の高さと下ピンの長さを足して、ぴったり10になる所だけがそろいます。','A pin lines up only where cut height plus key-pin length is exactly 10.'):
-      U(`鍵山の高さと下ピンの長さの合計は、${each.map(i=>`${i+1}番が${sum(i)}＝${total(i)}`).join('、')}です。ぴったり10のときだけそろいます。`,`Cut height plus key-pin length: ${each.map(i=>`pin ${i+1} is ${sum(i)}=${total(i)}`).join(', ')}. Only a total of exactly 10 lines up.`);
+      U(`鍵山の高さと下ピンの長さの合計は、${each.map(i=>`${i+1}番が${nw(`${sum(i)}＝${total(i)}`)}`).join('、')}です。ぴったり10のときだけそろいます。`,`Cut height plus key-pin length: ${each.map(i=>`pin ${i+1} is ${nw(`${sum(i)}=${total(i)}`)}`).join(', ')}. Only a total of exactly 10 lines up.`);
     return {tone:'warn',title,body,aha};
   }
   function render() {
@@ -719,7 +742,7 @@
     // While the key or the plug is moving the text changes many times; it is
     // read aloud once, when the movement has stopped.
     $('key-status').setAttribute('aria-live',state.playing||keyDrag?'off':'polite');
-    setText('alignment',status.title);setText('reason',status.body);setText('aha-text',status.aha);$('aha').hidden=!status.aha;
+    setText('alignment',status.title);setText('reason',status.body);setRich('aha-text',status.aha);$('aha').hidden=!status.aha;
     $('key-status').classList.toggle('warn',status.tone==='warn');$('key-status').classList.toggle('open',status.tone==='open');
     // Two buttons carry the whole sequence. While something moves, the button
     // that started it becomes "Stop"; the next step is the filled button.
@@ -751,7 +774,7 @@
       setText('compare-value-correct',cut(C.CORRECT[i]));setText('compare-value-edited',cut(value));
       setText('compare-edited-name',changed?U('変えた鍵','Changed key'):U('変える鍵','Key to change'));
       const compared=compareStatus();
-      setText('compare-title',compared.title);setText('compare-body',compared.body);setText('compare-aha-text',compared.aha);
+      setText('compare-title',compared.title);setText('compare-body',compared.body);setRich('compare-aha-text',compared.aha);
       $('compare-status').classList.toggle('warn',compared.tone==='warn');
       const panel=$('panel-compare');panel.dataset.pin=i+1;panel.dataset.value=value;panel.dataset.changed=changed;
       // A disabled button drops the keyboard focus; hand it to the chosen number.
@@ -783,9 +806,9 @@
       if(state.toolNote==='dropped')return {tone:'',title:count,
         body:U('ピックを下げると、ピンは元に戻りました。上のスイッチで回す力をかけてから、もう一度押し上げてください。','When the pick went down, the pin dropped back. Switch on the turning force above, then push the pin up again.'),aha:''};
       if(lifted)return {tone:'',title:count,
-        body:U('回す力をかけていないので、ピックを下げるとピンは元に戻ります。','No turning force is applied, so the pin drops back when the pick is lowered.'),aha:''};
+        body:U('回す力をかけていないので、ピックを下げるとピンは元に戻ります。上のスイッチで回す力をかけてください。','No turning force is applied, so the pin drops back when the pick is lowered. Switch on the turning force above.'),aha:''};
       if(under)return {tone:'',title:count,
-        body:U(`ピックの先が${name(chosen)}のピンの下に入りました。ピックを上へ動かすと、ピンが上がります。`,`The tip of the pick is now under ${name(chosen)}. Move the pick up and the pin rises.`),aha:''};
+        body:U(`ピックの先が${name(chosen)}のピンの下に入りました。ピンを上に残すには、回す力が必要です。上のスイッチで回す力をかけてください。`,`The tip of the pick is now under ${name(chosen)}. A driver pin stays up only with a turning force. Switch on the turning force above.`),aha:''};
       return {tone:'',title:count,
         body:U('まず、上のスイッチでテンション（回す力）をかけてください。図に紫のテンションレンチが出て、内筒に回す力がかかります。そのあと番号の丸を押してピックを入れ、ピンを押し上げます。','First, switch on the tension (a turning force) above. A purple tension wrench appears in the diagram and applies a turning force to the plug. Then select a numbered circle to put the pick in, and push the pin up.'),aha:''};
     }

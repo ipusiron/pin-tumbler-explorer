@@ -37,7 +37,9 @@ function boot(lang) {
       contains() { return false; },
       get innerHTML() { return id === 'app' ? markup : ''; },
       set innerHTML(value) { if (id === 'app') markup = String(value); },
-      textContent: '', dataset: {}, hidden: false, disabled: false
+      textContent: '', dataset: {}, hidden: false, disabled: false,
+      // What setRich() draws: strings, spans that do not break, and <wbr>.
+      parts: [], replaceChildren(...nodes) { own.parts = nodes; }
     };
     return standIn(own);
   };
@@ -49,6 +51,7 @@ function boot(lang) {
       return elements.get(id);
     },
     querySelectorAll() { return []; },
+    createElement(tag) { return { tag, className: '', textContent: '' }; },
     addEventListener() {},
     hidden: false
   });
@@ -387,4 +390,63 @@ test('the screenshot script only uses ids and attributes that the page still has
   }
   assert.match(script, /label\[for="tool-tension"\] \.switch-track/);
   assert.match(markup, /<label class="tension-switch" for="tool-tension">.*?class="switch-track"/);
+});
+
+test('a sum in the status text is kept on one line', () => {
+  const formulas = (page, id) => page.elements.get(id).parts.filter(part => part.className === 'nowrap').map(part => part.textContent);
+  const joined = (page, id) => page.elements.get(id).parts.map(part => typeof part === 'string' ? part : part.tag === 'wbr' ? '' : part.textContent).join('');
+  for (const [lang, one, list, compare] of [
+    ['ja', ['1＋8＝9'], ['3＋7', '5＋5', '2＋8', '4＋6', '3＋7'], ['鍵山の高さ1', '＋下ピンの長さ8', '＝9。']],
+    ['en', ['1+8=9'], ['3+7', '5+5', '2+8', '4+6', '3+7'], ['Cut height 1', '+ key-pin length 8', '= 9.']]
+  ]) {
+    const page = boot(lang);
+    const click = id => page.listeners.get(id + ':click')({ target: { closest() { return null; } } });
+    const insert = () => page.listeners.get('insertion:input')({ target: { value: '1000' } });
+    // Key A is low at pin 3: the sum for that pin is one unbreakable part.
+    click('key-A'); insert();
+    assert.deepEqual(formulas(page, 'aha-text'), one);
+    // What is read aloud and what is drawn are the same words.
+    assert.equal(joined(page, 'aha-text'), page.elements.get('aha-text').textContent);
+    assert.doesNotMatch(page.elements.get('aha-text').textContent, /[]/);
+    // The matching key lists five sums.
+    click('key-B'); insert();
+    assert.deepEqual(formulas(page, 'aha-text'), list);
+    // The longer sum in the comparison may break only between its parts.
+    click('tab-compare'); click('cut-lower');
+    const parts = page.elements.get('compare-aha-text').parts;
+    assert.deepEqual(formulas(page, 'compare-aha-text'), compare);
+    if (lang === 'ja') assert.deepEqual(parts.slice(0, 5).map(part => part.tag), ['span', 'wbr', 'span', 'wbr', 'span']);
+    assert.equal(joined(page, 'compare-aha-text'), page.elements.get('compare-aha-text').textContent);
+  }
+  assert.match(read('style.css'), /\.nowrap\{white-space:nowrap\}/);
+});
+
+test('the pick tab keeps asking for the turning force while it is off', () => {
+  for (const [lang, ask] of [['ja', /上のスイッチで(テンション（回す力）|回す力)をかけ/], ['en', /[Ss]witch on the (tension|turning force)/]]) {
+    const page = boot(lang);
+    const text = id => page.elements.get(id).textContent;
+    const pin = i => page.listeners.get('tool-side:click')({ target: { closest: selector => selector === '[data-tool-pin]' ? { dataset: { toolPin: String(i) } } : null } });
+    const lift = value => page.listeners.get('tool-lift:input')({ target: { value: String(value) } });
+    const tension = on => page.listeners.get('tool-tension:change')({ target: { checked: on } });
+    const panel = page.elements.get('panel-tool');
+    page.listeners.get('tab-tool:click')();
+    assert.match(text('tool-body'), ask);
+    // Before the switch is on: pick in, pin lifted, pick lowered.
+    pin(2); assert.match(text('tool-body'), ask);
+    lift(2); assert.match(text('tool-body'), ask);
+    page.listeners.get('tool-release:click')(); assert.match(text('tool-body'), ask);
+    // Leave a driver pin up, then switch the turning force off.
+    tension(true); pin(2); lift(2); page.listeners.get('tool-release:click')();
+    assert.equal(panel.dataset.setCount, 1);
+    assert.doesNotMatch(text('tool-body'), ask);
+    tension(false);
+    assert.equal(panel.dataset.setCount, 0);
+    assert.match(text('tool-body'), lang === 'ja' ? /もう一度スイッチを入れて/ : /Switch it on again/);
+    // Selecting a numbered circle or lifting a pin does not drop the request.
+    for (const i of [0, 2, 4]) { pin(i); assert.equal(panel.dataset.tension, false); assert.match(text('tool-body'), ask, 'pin ' + (i + 1)); }
+    lift(1.5); assert.match(text('tool-body'), ask);
+    page.listeners.get('tool-release:click')(); assert.match(text('tool-body'), ask);
+    tension(true);
+    assert.doesNotMatch(text('tool-body'), ask);
+  }
 });
