@@ -311,7 +311,7 @@ test('the comparison tab and the cards on how the lock opens use the plain words
   const page = boot('ja');
   const markup = page.markup();
   const compare = markup.slice(markup.indexOf('<section id="panel-compare"'), markup.indexOf('<section id="panel-learn"'));
-  const opening = markup.slice(markup.indexOf('id="theory-01"'), markup.indexOf('aria-labelledby="theory-group-2"'));
+  const opening = markup.slice(markup.indexOf('id="theory-01"'), markup.indexOf('aria-labelledby="theory-group-3"'));
   const quiz = markup.slice(markup.indexOf('id="quiz-title"'), markup.indexOf('id="sources-title"'));
   const help = markup.slice(markup.indexOf('<dialog id="help"'));
   for (const part of [compare, opening, quiz, help]) {
@@ -485,7 +485,9 @@ function gunPage(lang) {
 test('the tool tab switches between the pick and the pick gun, and the choice is not saved', () => {
   const { page, click, text, panel } = gunPage('ja');
   assert.equal(panel.dataset.mode, 'pick');
-  assert.match(page.markup(), /<div class="mode-switch" role="group" aria-label="使う道具"><button type="button" id="tool-mode-pick" class="">ピック<\/button><button type="button" id="tool-mode-gun" class="">ピックガン<\/button><\/div>\s*<label class="tension-switch"/);
+  // One row: the tool choice, named "道具", then a rule, then the switch for
+  // the turning force of the wrench.
+  assert.match(page.markup(), /<div class="tool-head">\s*<div class="mode-switch" role="group" aria-labelledby="tool-mode-label"><span id="tool-mode-label" class="mode-label">道具<\/span><button type="button" id="tool-mode-pick" class="">ピック<\/button><button type="button" id="tool-mode-gun" class="">ピックガン<\/button><\/div>\s*<span class="tool-head-rule" aria-hidden="true"><\/span>\s*<label class="tension-switch" for="tool-tension">.*?<span class="tension-label">レンチで<wbr>回す力を<wbr>かける<\/span><\/label>\s*<\/div>/);
   click('tool-mode-gun');
   assert.equal(panel.dataset.mode, 'gun');
   assert.equal(text('tool-guide'), 'テンション（回す力）をかけて引き金を引くと、ピックガンの針が5本のピンを一度にたたきます。');
@@ -497,6 +499,26 @@ test('the tool tab switches between the pick and the pick gun, and the choice is
   assert.doesNotMatch(read('app.js'), /save\('toolMode'\)|save\('gunStrength'\)/);
   click('tool-mode-pick');
   assert.equal(panel.dataset.mode, 'pick');
+});
+
+test('pressing the pick gun in the diagram pulls the trigger, and does nothing while it cannot', () => {
+  const { page, click, tension, panel } = gunPage('ja');
+  const pressGun = () => page.listeners.get('tool-side:click')({ target: { closest: selector => selector === '[data-gun-trigger]' ? {} : null } });
+  // With the pick, the same place does nothing.
+  pressGun();
+  assert.equal(panel.dataset.gunResult, '');
+  click('tool-mode-gun'); tension(true); click('gun-strong');
+  pressGun();
+  assert.deepEqual([panel.dataset.gunResult, panel.dataset.setCount], ['set', 5]);
+  click('tool-turn');
+  assert.equal(panel.dataset.angle, 35);
+  pressGun();
+  assert.equal(panel.dataset.angle, 35);
+  assert.equal(panel.dataset.gunResult, 'set');
+  assert.match(read('diagrams.js'), /'data-gun-trigger': 'true'[^}]*'aria-hidden': 'true'/);
+  // Seen from the key side, the wrench in the front view is one straight bar.
+  assert.match(read('diagrams.js'), /d: 'M 52 326 V 366'[^}]*'data-part': 'tension-wrench-front'/);
+  assert.doesNotMatch(read('diagrams.js'), /V 358 H 72/);
 });
 
 test('the pick gun gives the expected result for each strength, with and without tension', () => {

@@ -39,7 +39,7 @@ For local use, open [index.html](index.html) from this folder in your browser.
 | Open with a key | Insert keys A, B, and C and watch the pins rise and fall along the cuts. When all five pins are lined up, turn the plug with a button. Change the cut heights to make your own key |
 | Open with tools | Apply tension (a turning force) and push the pins up one at a time with a pick. A top view shows why just one pin gets pinched first. Switch with Pick \| Pick gun to strike all five pins at once with a pick gun and compare the strengths Weak, Normal, and Strong |
 | Compare keys | Change just one cut and compare the key with the matching key side by side. Try the changed key in the "Open with a key" tab |
-| Learn | Eleven illustrated cards (seven on how the lock opens, four on words for the shape of a key) and five questions with three choices each. A list of words to check comes before the cards on the shape of a key |
+| Learn | Eleven illustrated cards (five on how the lock opens, two on opening with tools, four on words for the shape of a key) and five questions with three choices each. A list of words to check comes before the cards on the shape of a key |
 
 - Controls inside the diagrams: drag the key left and right, drag the pick in any direction, and select the numbered circles 1 to 5
 - Few buttons: the "Open with a key" tab has two, Insert key / Pull key out and Turn the plug / Turn back. While something is moving, the button you pressed becomes Stop
@@ -90,7 +90,7 @@ The status text in the "Open with a key" tab says which cut was changed and by h
 1. Go to the "Open with tools" tab. No tension (turning force) is applied at first.
 2. Select a numbered circle in the diagram. The tip of the pick goes under that pin.
 3. Drag the pick up to push the pin up, then let go. The pick and the pin drop.
-4. Turn on the Apply tension (a turning force) switch. A purple tension wrench appears in the diagram. The pin marked with a red-brown arrow is the one pinched right now.
+4. Turn on the Apply tension switch above the diagram to apply tension (a turning force). A purple tension wrench appears in the diagram. The pin marked with a red-brown arrow is the one pinched right now.
 5. Push the pinched pin up until the break between the driver pin and the key pin reaches the shear line, then let go. The driver pin turns green and stays up, and another pin gets pinched.
 6. When all five driver pins stay up, press Turn the plug.
 
@@ -108,9 +108,9 @@ A slider moved with a finger or a mouse also rests at the height where the drive
 
 ### Open the lock with a pick gun and tension
 
-1. In the "Open with tools" tab, choose Pick gun in Pick | Pick gun at the top. The pick in the diagram is replaced by the pick gun and a flat rod (the needle) under the key pins.
-2. Turn on the Apply tension (a turning force) switch.
-3. Under Strength, choose Weak, Normal, or Strong, and press Pull the trigger. The needle strikes all five key pins from below, and only the driver pins jump up.
+1. In the "Open with tools" tab, choose Pick gun in Tool: Pick | Pick gun above the diagram. The pick in the diagram is replaced by the pick gun and a flat rod (the needle) under the key pins.
+2. Turn on the Apply tension switch to its right.
+3. Under Strength, choose Weak, Normal, or Strong, and press Pull the trigger. Pressing the body of the pick gun in the diagram (the grip and the trigger) does the same. The needle strikes all five key pins from below, and only the driver pins jump up.
 4. If all five driver pins pass the shear line at the same moment, they turn green and stay up. Press Turn the plug to open the lock.
 
 With Weak, driver pins 2 and 4 fall short of the shear line; with Normal, driver pin 2 does.

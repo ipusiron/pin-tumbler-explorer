@@ -128,11 +128,12 @@
     ]
   };
 
-  // The cards are read in two groups: [heading, lead, number of cards,
+  // The cards are read in three groups: [heading, lead, number of cards,
   // words to know before reading (optional)].
   const groups = {
     ja: [
-      ['開く仕組み', '錠前の中の部品と、内筒が回る条件を、順に説明します。', 7],
+      ['開く仕組み', '錠前の中の部品と、内筒が回る条件を、順に説明します。', 5],
+      ['道具で開ける', '鍵を使わずに、道具で内筒を回す仕組みです。テンションレンチとピックで上ピンを1本ずつ上に残す方法と、ピックガンで5本を一度にたたく方法を説明します。', 2],
       ['鍵の形を読む言葉', '鍵のギザギザの形を表す、4つの言葉です。鍵を作る人が使う言葉なので、ここまでのカードより少し難しくなります。読む前に、次の言葉を確かめてください。', 4,
         ['刻み：鍵を削ってできたへこみ',
           '鍵山：ピンが当たる刻み。まわりより低くへこんだ所も「鍵山」と呼ぶ',
@@ -145,7 +146,8 @@
           '刻み番号：実物の鍵で、刻みの深さを表す番号']]
     ],
     en: [
-      ['How the lock opens', 'The parts inside the lock and when the plug can turn, explained in order.', 7],
+      ['How the lock opens', 'The parts inside the lock and when the plug can turn, explained in order.', 5],
+      ['Open with tools', 'How tools can turn the plug without a key: a tension wrench and a pick that leave the driver pins up one at a time, and a pick gun that strikes all five at once.', 2],
       ['Words for the shape of a key', 'Four words that describe the shape of the teeth on a key. They are words used by people who make keys, so these cards are a little harder than the ones before. Check the words below before you read.', 4,
         ['Notch: a dip made by cutting the key',
           'Cut: a notch where a pin rests. The Japanese word for it means “key mountain,” even where the cut is a dip',
@@ -283,8 +285,8 @@
           'Plug: when the key is all the way in and all five pins are lined up, “Turn the plug” turns it. Press “Turn back” before pulling the key out',
           'Numbered circles in “Open with a key”: the diagram switches to that pin seen from the front',
           'Pick: select a numbered circle and the tip goes under that pin. Drag the pick up, down, left, or right. It drops when you let go',
-          'Pick gun: switch with “Pick | Pick gun” at the top of “Open with tools.” Choose a strength and press “Pull the trigger,” and the needle strikes all five key pins from below',
-          'Tension (the turning force): use the switch above the diagram. When all five driver pins stay above the shear line, “Turn the plug” turns the plug',
+          'Pick gun: switch with “Tool: Pick | Pick gun” above the diagram in “Open with tools.” Choose a strength and press “Pull the trigger,” or press the pick gun in the diagram, and the needle strikes all five key pins from below',
+          'Tension (the turning force): use the “Apply tension” switch above the diagram. When all five driver pins stay above the shear line, “Turn the plug” turns the plug',
           'Compare keys: choose a number, then lower or raise that one cut',
           'Help: press × or the dimmed page around it to close'],
         'With a keyboard, the controls work as follows.',
@@ -299,7 +301,7 @@
           'Purple dashes: shear line (the boundary between the plug and the housing)',
           'Green: a pin that is lined up, or a driver pin that stayed up',
           'Red-brown × and arrow: a pin stopping the plug, the pin pinched right now, or a driver pin that fell short of the shear line',
-          'Gray rod: pick. Gray box with a flat rod: pick gun and its needle. Purple bar: tension wrench',
+          'Gray rod: pick. Gray tool with a grip, a trigger, and a flat rod: pick gun and its needle. Purple bar: tension wrench',
           'Plug: the inner cylinder that turns with the key. Housing: the outer cylinder that does not move',
           'Cut: the part of a tooth on the key where a pin rests']],
       ['What this tool leaves out',
@@ -317,8 +319,8 @@
           '内筒：鍵を奥まで入れてピンが5本そろうと、「内筒を回す」で回せる。鍵を抜く前に「元に戻す」を押す',
           '「鍵で開ける」の番号の丸：押した番号のピンを正面から見た図に替わる',
           'ピック：番号の丸を押すと、先がそのピンの下に入る。上下左右にドラッグでき、手を離すと下がる',
-          'ピックガン：「道具で開ける」の上の「ピック｜ピックガン」で切り替える。強さを選んで「引き金を引く」を押すと、針が5本の下ピンを下からたたく',
-          'テンション（回す力）：図の上のスイッチでかける。上ピンが5本ともシアラインの上に残ると、「内筒を回す」で回せる',
+          'ピックガン：「道具で開ける」の図の上の「道具」で、「ピック｜ピックガン」を切り替える。強さを選んで「引き金を引く」を押すか、図のピックガンを押すと、針が5本の下ピンを下からたたく',
+          'テンション（回す力）：図の上の「レンチで回す力をかける」のスイッチでかける。上ピンが5本ともシアラインの上に残ると、「内筒を回す」で回せる',
           '鍵を比べる：番号を選び、その鍵山を低くするか高くする',
           'ヘルプ：×か、まわりの暗い所を押して閉じる'],
         'キーボードでは、次のように動かします。',
@@ -333,7 +335,7 @@
           '紫の点線：シアライン（内筒と外筒の境目）',
           '緑：そろったピン、または上に残った上ピン',
           '赤茶の×と矢印：内筒を止めているピン、いま挟まれているピン、またはシアラインまで届かなかった上ピン',
-          '灰色の棒：ピック。灰色の箱と平たい棒：ピックガンと、その針。紫の棒：テンションレンチ',
+          '灰色の棒：ピック。握りと引き金のある灰色の道具と平たい棒：ピックガンと、その針。紫の棒：テンションレンチ',
           '内筒：鍵と一緒に回る内側の筒。外筒：動かない外側の筒',
           '鍵山：鍵のギザギザのうち、ピンが乗る所']],
       ['扱わないこと',

@@ -277,16 +277,31 @@
         text(svg, 366, 336, en ? 'Pick' : 'ピック', { 'font-size': KEY_LABEL, fill: C.tool, 'pointer-events': 'none', 'data-part': 'tool-label' });
       }
       if (state.gun) {
-        // The pick gun: a body outside the lock and a flat needle that lies
-        // under all five key pins. The trigger moves the whole gun up a little,
-        // so the needle strikes the tips of the key pins.
+        // The pick gun, drawn for this tool: outside the lock, a body with a
+        // grip and a trigger; at its front, the part that holds the needle
+        // (a clamp with a screw); and the needle itself, a thin flat rod that
+        // lies under all five key pins. The trigger moves the whole gun up a
+        // little, so the needle strikes the tips of the key pins.
         const strike = clamp(state.needle, 0, 1);
         const rest = 0.7;
-        const needleTop = Y(-rest * (1 - strike));
+        const ny = Y(-rest * (1 - strike));
+        const dark = '#414f62', metal = '#798597';
         const gunGroup = el(svg, 'g', { 'data-part': 'gun-assembly', 'data-needle': n(strike), 'pointer-events': 'none', 'aria-hidden': 'true' });
-        el(gunGroup, 'rect', { x: 372, y: n(needleTop - 10), width: 96, height: 30, rx: 7, fill: '#798597', stroke: '#414f62', 'stroke-width': 2, 'data-part': 'gun-body' });
-        el(gunGroup, 'rect', { x: 468, y: n(needleTop), width: X(126) - 468, height: 7, fill: C.tool, stroke: '#414f62', 'stroke-width': 1, 'data-part': 'gun-needle' });
-        text(svg, 366, 356, en ? 'Pick gun' : 'ピックガン', { 'font-size': KEY_LABEL, fill: C.tool, 'pointer-events': 'none', 'data-part': 'gun-label' });
+        // Grip, slanting down and back, then the body above it.
+        el(gunGroup, 'path', { d: 'M 372 ' + n(ny + 16) + ' L 394 ' + n(ny + 16) + ' L 390 432 Q 389 438 383 438 L 370 438 Q 364 438 364 432 Z', fill: metal, stroke: dark, 'stroke-width': 2, 'stroke-linejoin': 'round', 'data-part': 'gun-grip' });
+        el(gunGroup, 'rect', { x: 366, y: n(ny - 16), width: 70, height: 34, rx: 8, fill: metal, stroke: dark, 'stroke-width': 2, 'data-part': 'gun-body' });
+        // The trigger: a curved lever in front of the grip.
+        el(gunGroup, 'path', { d: 'M 410 ' + n(ny + 17) + ' Q 424 ' + n(ny + 34) + ' 414 ' + n(ny + 56), fill: 'none', stroke: dark, 'stroke-width': 7, 'stroke-linecap': 'round', 'data-part': 'gun-trigger' });
+        // The clamp that holds the needle, with its screw on top.
+        el(gunGroup, 'rect', { x: 436, y: n(ny - 9), width: 22, height: 23, rx: 3, fill: '#5f6b7d', stroke: dark, 'stroke-width': 2, 'data-part': 'gun-clamp' });
+        el(gunGroup, 'rect', { x: 442, y: n(ny - 17), width: 10, height: 8, rx: 2, fill: dark, 'data-part': 'gun-clamp-screw' });
+        // The needle: thin and flat, with a slightly thinner tip.
+        el(gunGroup, 'path', { d: 'M 456 ' + n(ny) + ' L ' + n(X(126)) + ' ' + n(ny) + ' L ' + n(X(130)) + ' ' + n(ny + 2) + ' L ' + n(X(126)) + ' ' + n(ny + 5) + ' L 456 ' + n(ny + 5) + ' Z', fill: C.tool, stroke: dark, 'stroke-width': 1, 'data-part': 'gun-needle' });
+        text(svg, 366, 270, en ? 'Pick gun' : 'ピックガン', { 'font-size': KEY_LABEL, fill: C.tool, 'pointer-events': 'none', 'data-part': 'gun-label' });
+        // Pressing the gun in the diagram pulls the trigger, like the button
+        // below the diagram. It is an extra way in: keyboard users and screen
+        // readers use the button, so this target is hidden from them.
+        el(svg, 'rect', { x: 362, y: n(Y(-rest) - 24), width: 100, height: n(440 - (Y(-rest) - 24)), fill: 'transparent', 'pointer-events': 'all', class: 'gun-trigger-target', 'data-gun-trigger': 'true', 'data-locked': String(Boolean(state.gunLocked)), 'aria-hidden': 'true', 'data-part': 'gun-trigger-hit' });
       }
       if (state.tension) {
         // The short inserted leg lies on the keyway floor and ends before the
@@ -551,7 +566,9 @@
       el(inset, 'circle', { cx: 52, cy: 322, r: 18, fill: C.plug, stroke: C.stroke, 'stroke-width': 1.5 });
       const entry = el(inset, 'g', { transform: 'rotate(' + n(angle) + ' 52 322)' });
       el(entry, 'rect', { x: 48, y: 310, width: 8, height: 22, rx: 2, fill: '#d6e0e3', stroke: C.stroke, 'stroke-width': 1 });
-      el(entry, 'path', { d: 'M 52 322 V 358 H 72', fill: 'none', stroke: C.shear, 'stroke-width': 5, 'stroke-linecap': 'butt', 'stroke-linejoin': 'round', 'data-part': 'tension-wrench-front' });
+      // Seen from the key side, the leg in the keyway points away from the
+      // viewer, so the wrench shows as one straight bar hanging down.
+      el(entry, 'path', { d: 'M 52 326 V 366', fill: 'none', stroke: C.shear, 'stroke-width': 5, 'stroke-linecap': 'butt', 'data-part': 'tension-wrench-front' });
       text(inset, 14, 392, en ? 'Wrench' : 'レンチ', { 'font-size': labelSize, fill: C.shear });
     }
     if (!tight) text(svg, 250, 426, en ? 'Pin ' + (selected + 1) + ', seen from the key side' : (selected + 1) + '番のピンの所を、鍵を入れる側から見た図', { 'font-size': large ? 22 : 17, 'text-anchor': 'middle', fill: C.muted, 'data-part': 'front-caption' });
@@ -848,7 +865,7 @@
       el(svg, 'polygon', { points: '32,123 32,137 42,130', fill: C.blocked, 'data-part': 'cradle-hit-arrow' });
       label(30, 172, en ? 'Hit' : 'たたく', { 'font-size': 19, fill: C.blocked });
       label(180, 172, en ? 'Flies' : '飛ぶ', { 'font-size': 19, fill: C.upperEdge });
-      label(100, 290, en ? 'Newton’s cradle' : 'ニュートンのゆりかご', { 'font-size': 19, 'font-weight': 700 });
+      label(100, 206, en ? 'Newton’s cradle' : 'ニュートンのゆりかご', { 'font-size': 19, 'font-weight': 700 });
 
       const x = 262, shearY = 140;
       el(svg, 'rect', { x: x - 14, y: 20, width: 28, height: 225, rx: 5, fill: C.plug, stroke: '#9aaeb7', 'stroke-width': 1 });
@@ -857,7 +874,16 @@
       const keyPin = lowerPin(svg, x, 168, 226, 10);
       keyPin.setAttribute('data-part', 'pickgun-lower');
       line(svg, 226, shearY, 398, shearY, { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
-      el(svg, 'rect', { x: x - 26, y: 232, width: 52, height: 8, fill: C.tool, 'data-part': 'pickgun-needle' });
+      // The pick gun, the same shape as in the "Open with tools" tab: grip,
+      // body, trigger, the clamp that holds the needle, and the needle.
+      const dark = '#414f62', metal = '#798597';
+      el(svg, 'path', { d: 'M 122 246 L 142 246 L 138 280 Q 137 285 131 285 L 120 285 Q 115 285 116 280 Z', fill: metal, stroke: dark, 'stroke-width': 2, 'stroke-linejoin': 'round', 'data-part': 'pickgun-grip' });
+      el(svg, 'rect', { x: 116, y: 218, width: 62, height: 29, rx: 7, fill: metal, stroke: dark, 'stroke-width': 2, 'data-part': 'pickgun-body' });
+      el(svg, 'path', { d: 'M 154 248 Q 166 262 157 280', fill: 'none', stroke: dark, 'stroke-width': 6, 'stroke-linecap': 'round', 'data-part': 'pickgun-trigger' });
+      el(svg, 'rect', { x: 178, y: 222, width: 20, height: 22, rx: 3, fill: '#5f6b7d', stroke: dark, 'stroke-width': 2, 'data-part': 'pickgun-clamp' });
+      el(svg, 'rect', { x: 183, y: 214, width: 10, height: 8, rx: 2, fill: dark });
+      el(svg, 'path', { d: 'M 198 231 L 280 231 L 288 233 L 280 236 L 198 236 Z', fill: C.tool, stroke: dark, 'stroke-width': 1, 'data-part': 'pickgun-needle' });
+      label(58, 268, en ? 'Pick gun' : 'ピックガン', { 'font-size': 19, 'font-weight': 700 });
       line(svg, 238, 124, 238, 86, { stroke: C.upperEdge, 'stroke-width': 3 });
       el(svg, 'polygon', { points: '231,86 245,86 238,72', fill: C.upperEdge, 'data-part': 'pickgun-jump-arrow' });
       label(228, 96, en ? 'Jumps' : '跳ねる', { 'font-size': 19, 'text-anchor': 'end', fill: C.upperEdge });
@@ -868,7 +894,6 @@
       label(292, 204, en ? 'Key pin' : '下ピン', side);
       label(296, 243, en ? 'Needle' : '針', side);
       label(398, 131, en ? 'Shear line' : 'シアライン', { 'font-size': 18, 'text-anchor': 'end', fill: C.shear });
-      label(330, 290, en ? 'Pick gun' : 'ピックガン', { 'font-size': 19, 'font-weight': 700 });
     }
   }
 

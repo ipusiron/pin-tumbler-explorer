@@ -123,8 +123,11 @@
       <section id="panel-tool" class="panel" role="tabpanel" aria-labelledby="tab-tool">
         <div class="card flow">
           <p id="tool-guide" class="guide">${U('鍵がなくても開くのは、なぜでしょうか。テンションレンチを使ってテンション（回す力）をかけながら、細い棒（ピック）でピンを1本ずつ押し上げます。', 'Why can a lock open with no key? Use a tension wrench to apply tension (a turning force) and lift each pin with a pick.')}</p>
-          <div class="mode-switch" role="group" aria-label="${U('使う道具','Tool to use')}">${button('tool-mode-pick','ピック','Pick')}${button('tool-mode-gun','ピックガン','Pick gun')}</div>
-          <label class="tension-switch" for="tool-tension"><input type="checkbox" role="switch" id="tool-tension"><span class="switch-track" aria-hidden="true"></span><span>${U('テンション（回す力）をかける','Apply tension (a turning force)')}</span></label>
+          <div class="tool-head">
+            <div class="mode-switch" role="group" aria-labelledby="tool-mode-label"><span id="tool-mode-label" class="mode-label">${U('道具','Tool')}</span>${button('tool-mode-pick','ピック','Pick')}${button('tool-mode-gun','ピックガン','Pick gun')}</div>
+            <span class="tool-head-rule" aria-hidden="true"></span>
+            <label class="tension-switch" for="tool-tension"><input type="checkbox" role="switch" id="tool-tension"><span class="switch-track" aria-hidden="true"></span><span class="tension-label">${U('レンチで回す力をかける','Apply tension').replace('で','で<wbr>').replace('力を','力を<wbr>')}</span></label>
+          </div>
           <div id="tool-stage" class="stage stage-tool" data-view="${state.toolView}">
             <button type="button" id="tool-view-toggle" class="view-toggle" role="switch" aria-checked="${state.toolView==='front'}" aria-label="${U('正面から見る', 'Front view')}"><span class="view-toggle-track"><span data-view="side">${U('横から', 'Side')}</span><span data-view="front">${U('正面から', 'Front')}</span></span></button>
             ${svg('tool-side','stage-side')}${svg('tool-front','stage-front')}
@@ -411,6 +414,8 @@
     },{passive:false});
     svg.addEventListener('click',event=>{
       if(toolGesture){toolGesture=false;return;}
+      // The pick gun in the diagram works like the "Pull the trigger" button.
+      if(event.target.closest('[data-gun-trigger]')){fireGun();return;}
       const target=event.target.closest('[data-tool-pin]');
       if(target)selectToolPin(Number(target.dataset.toolPin));
     });
@@ -972,7 +977,7 @@
     // numbers once the shot is over.
     const short=gun&&shot&&shot.result!=='kept'?shot.missed:[];
     const draw={key:C.CORRECT,insertion:0,angle:state.toolAngle*(model.direction==='ccw'?-1:1),selected:state.toolSelected,lang:state.lang,mode:'tool',toolPosition:C.POSITIONS[state.toolSelected]/C.TIP,toolInserted:gun?0:state.toolInserted,toolLift:gun?0:state.toolLift,pins,toolModel:model,tension:model.tension,direction:model.direction,
-      gun,needle:shown.needle,shortNow:shown.top?short:[],shortAfter:settled&&shot.result==='blocked'?short:[],
+      gun,needle:shown.needle,gunLocked:turning||(state.playing&&state.phase==='gunFire'),shortNow:shown.top?short:[],shortAfter:settled&&shot.result==='blocked'?short:[],
       crop:!wide.matches,tall:narrow.matches,tight:narrow.matches,large:true};
     D.renderSide($('tool-side'),draw);D.renderFront($('tool-front'),draw);D.renderTop($('tool-top'),draw);
     // Parts that belong to only one of the two tools.
