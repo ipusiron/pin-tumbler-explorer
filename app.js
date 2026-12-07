@@ -161,7 +161,7 @@
           </div>
           <div id="compare-status" class="status status-fixed status-compare" role="status"><strong id="compare-title"></strong><p id="compare-body"></p><p id="compare-aha" class="aha"><b class="aha-label">${U('なるほど', 'Aha')}</b><span id="compare-aha-text"></span></p></div>
           <div class="actions">${button('transfer','この鍵を入れてみる','Try this key in the lock')}${button('cut-correct','合う鍵に戻す','Back to the matching key')}</div>
-          <p class="why">${U('「この鍵を入れてみる」を押すと、「鍵で開ける」のタブに移ります。', '“Try this key in the lock” opens the “Open with a key” tab.')}</p>
+          <p class="why">${U('「この鍵を入れてみる」を押すと、「鍵で開ける」のタブに移ります。', '“Try this key in the lock” takes you to the “Open with a key” tab.')}</p>
           <div class="legend"><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="aligned-line">${U('緑の線：シアラインにそろった切れ目','Green line: break lined up with the shear line')}</span><span class="blocked-mark">${U('赤茶の×：内筒を止めているピン','Red-brown ×: pin stopping the plug')}</span></div>
           <p class="small">${U('2つの図は、選んだ番号のピンを正面から見た図です。変えられる鍵山は1か所だけです。', 'Both diagrams show the pin with the chosen number, seen from the front. Only one cut can be changed at a time.')}</p>
         </div>
