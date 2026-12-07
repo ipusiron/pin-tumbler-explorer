@@ -13,7 +13,7 @@ English · [日本語](README.md)
 Pin Tumbler Explorer is a teaching tool with moving diagrams that shows how a pin tumbler lock works. This kind of lock is widely used on house doors and elsewhere.
 Move the key and the pick (a thin rod that pushes the pins up) in the diagrams yourself to see why the lock opens with the right key and why it can open with no key.
 Switch to a pick gun (a tool whose needle strikes the pins when you pull the trigger) to strike all five pins at once.
-You can also compare a key that differs at just one cut, read eleven illustrated cards, and answer five questions.
+You can also compare a key that differs at just one cut, read fourteen illustrated cards, and answer five questions.
 
 ## 🌐 Demo
 
@@ -39,7 +39,7 @@ For local use, open [index.html](index.html) from this folder in your browser.
 | Open with a key | Insert keys A, B, and C and watch the pins rise and fall along the cuts. When all five pins are lined up, turn the plug with a button. Change the cut heights to make your own key |
 | Open with tools | Apply tension (a turning force) and push the pins up one at a time with a pick. A top view shows why just one pin gets pinched first. Switch with Pick \| Pick gun to strike all five pins at once with a pick gun and compare the strengths Weak, Normal, and Strong |
 | Compare keys | Change just one cut and compare the key with the matching key side by side. Try the changed key in the "Open with a key" tab |
-| Learn | Eleven illustrated cards (five on how the lock opens, two on opening with tools, four on words for the shape of a key) and five questions with three choices each. A list of words to check comes before the cards on the shape of a key |
+| Learn | Fourteen illustrated cards (five on how the lock opens, five on opening with tools, four on words for the shape of a key) and five questions with three choices each. A list of words to check comes before the cards on the shape of a key |
 
 - Controls inside the diagrams: drag the key left and right, drag the pick in any direction, and select the numbered circles 1 to 5
 - Few buttons: the "Open with a key" tab has two, Insert key / Pull key out and Turn the plug / Turn back. While something is moving, the button you pressed becomes Stop
@@ -146,7 +146,7 @@ Ways of using this tool in particular
 
 - Show a system that needs every condition: a teacher compares keys A and B, using 4/5 versus 5/5 to explain that one pin out of line stops the whole thing. This can illustrate an AND condition in authentication, but it does not rate a lock's resistance to attack.
 - Practice changing one thing at a time: a student of experiments or test design raises and lowers only cut 3 in Compare keys, then observes whether the driver pin or the key pin stops the plug. The example makes the purpose of leaving the other four cuts unchanged visible.
-- Distinguish measurement references: a student of making or technical drawing compares cards 09 and 10 to separate the cut height measured from the back from the cut depth measured from the original top edge. Values 1–5 are teaching values, not machining dimensions.
+- Distinguish measurement references: a student of making or technical drawing compares cards 12 and 13 to separate the cut height measured from the back from the cut depth measured from the original top edge. Values 1–5 are teaching values, not machining dimensions.
 - Separate a supported pin from one that stayed up: an author preparing a mechanism explanation lowers the pick with tension off and on, comparing both pins dropping back against only the driver pin staying up. This does not calculate real friction or force.
 - Predict an order under changed conditions: a puzzle or lesson designer predicts the next pinched pin for the four combinations of hole offset patterns A and B and turning direction, then checks the diagram. The order comes from the hole offsets defined for this model; it does not predict the order in a real lock.
 
@@ -249,7 +249,7 @@ The status text names the pins that are not lined up and says which pin is acros
 
 On the same blade, the relationship is the reverse.
 The smaller the cut depth, the higher the cut that remains.
-Card 09 shows the height from the back to the bottom of the cut; card 10 shows the depth from the original top edge to the bottom of the cut.
+Card 12 shows the height from the back to the bottom of the cut; card 13 shows the depth from the original top edge to the bottom of the cut.
 References measure depth from different places, so the word alone is not sufficient.
 
 ### Why does a pin remain up after the pick is lowered?

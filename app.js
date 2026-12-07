@@ -720,7 +720,7 @@
     const solved=state.quiz.filter(record=>record.right).length,first=state.quiz.filter(record=>record.first).length;
     setText('quiz-score',solved<5?U(`正解した問題：${solved}/5問`,`Solved: ${solved} of 5`):
       U(`1回目の答えで正解：5問中${first}問`,`Right on the first try: ${first} of 5`)+(first===5?U('。全問正解です。','. A perfect score.'):''));
-    for(let n=1;n<=11;n++){
+    for(let n=1;n<=14;n++){
       const number=String(n).padStart(2,'0'),show=state.quizBack!==null&&state.quizBack.card===number;
       $('theory-back-'+number).hidden=!show;
       if(show)setText('theory-back-'+number,state.quizBack.from?U(`カード${state.quizBack.from}に戻る`,`Back to card ${state.quizBack.from}`):U(`問${state.quizBack.q+1}に戻る`,`Back to question ${state.quizBack.q+1}`));

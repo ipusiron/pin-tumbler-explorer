@@ -43,18 +43,18 @@ test('all learning and quiz destinations exist in both rendered language edition
   for (const lang of ['ja', 'en']) {
     const html = context.PinContent.learning(lang);
     const cards = [...html.matchAll(/id="(theory-\d+)"/g)].map(m => m[1]);
-    assert.deepEqual(cards, ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11'].map(number => 'theory-' + number));
+    assert.deepEqual(cards, ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14'].map(number => 'theory-' + number));
     // Three groups: five cards on how the lock opens, two on opening with
     // tools (the pick and the pick gun), four on the words for a key.
     const sections = html.split('<section class="theory-group"').slice(1);
-    assert.deepEqual(sections.map(part => (part.match(/<article /g) || []).length), [5, 2, 4]);
+    assert.deepEqual(sections.map(part => (part.match(/<article /g) || []).length), [5, 5, 4]);
     assert.deepEqual(sections.map(part => part.match(/<h2 id="theory-group-\d">([^<]+)<\/h2>/)[1]),
       lang === 'en' ? ['How the lock opens', 'Open with tools', 'Words for the shape of a key'] : ['開く仕組み', '道具で開ける', '鍵の形を読む言葉']);
-    assert.deepEqual([...sections[1].matchAll(/data-example="([a-z-]+)"/g)].map(m => m[1]), ['binding', 'pickgun']);
+    assert.deepEqual([...sections[1].matchAll(/data-example="([a-z-]+)"/g)].map(m => m[1]), ['tools', 'binding', 'set', 'pickgun', 'gun-set']);
     // Card 03 still points to the card on cuts.
-    assert.match(html.slice(html.indexOf('id="theory-07"'), html.indexOf('id="theory-08"')), /data-example="pickgun"/);
-    assert.match(html.slice(html.indexOf('id="theory-08"'), html.indexOf('id="theory-09"')), /data-example="key-bitting"/);
-    assert.match(html.slice(html.indexOf('id="theory-03"'), html.indexOf('id="theory-04"')), /href="#theory-08"/);
+    assert.match(html.slice(html.indexOf('id="theory-09"'), html.indexOf('id="theory-10"')), /data-example="pickgun"/);
+    assert.match(html.slice(html.indexOf('id="theory-11"'), html.indexOf('id="theory-12"')), /data-example="key-bitting"/);
+    assert.match(html.slice(html.indexOf('id="theory-03"'), html.indexOf('id="theory-04"')), /href="#theory-11"/);
     assert.equal((html.match(/<fieldset class="quiz-item"/g) || []).length, 5);
     assert.equal((html.match(/class="quiz-option"/g) || []).length, 15);
     assert.equal((html.match(/class="quiz-feedback sr-only"/g) || []).length, 5);
@@ -69,7 +69,7 @@ test('all learning and quiz destinations exist in both rendered language edition
       assert.ok([0, 1, 2].includes(answer.correct));
       assert.ok(html.includes('id="quiz-review-' + i + '" href="#theory-' + answer.card + '"'), 'question ' + (i + 1));
     });
-    assert.equal(answers.map(answer => answer.card).join(' '), '03 04 04 06 05');
+    assert.equal(answers.map(answer => answer.card).join(' '), '03 04 04 07 05');
     // The card a question points to has to contain the fact the question asks about.
     const card04 = html.slice(html.indexOf('id="theory-04"'), html.indexOf('id="theory-05"'));
     assert.match(card04, lang === 'en' ? /3,125 different keys/ : /3125通り/);
@@ -93,7 +93,7 @@ test('the group of cards on the words for a key lists the words to know first, a
   vm.runInNewContext(read('content.js'), context);
   for (const lang of ['ja', 'en']) {
     const html = context.PinContent.learning(lang);
-    const lead = html.slice(html.indexOf('id="theory-group-3"'), html.indexOf('id="theory-08"'));
+    const lead = html.slice(html.indexOf('id="theory-group-3"'), html.indexOf('id="theory-11"'));
     assert.equal((lead.match(/<li>/g) || []).length, 9, lang);
     assert.match(lead, lang === 'en' ? /Cut: a notch where a pin rests/ : /鍵山：ピンが当たる刻み。まわりより低くへこんだ所も「鍵山」と呼ぶ/);
     assert.match(html.slice(0, html.indexOf('<section')), /<a class="quiz-jump" href="#quiz-title">/);
@@ -148,18 +148,18 @@ test('both README files state the number of cards, questions, and keys that the 
   vm.runInNewContext(read('content.js'), context);
   const cards = (context.PinContent.learning('ja').match(/<article /g) || []).length;
   const questions = context.PinContent.quiz('ja').length;
-  assert.deepEqual([cards, questions], [11, 5]);
+  assert.deepEqual([cards, questions], [14, 5]);
   const ja = read('README.md'), en = read('README.en.md');
-  assert.match(ja, /11枚の座学カード、5問の確認問題/);
-  assert.match(ja, /カード11枚（開く仕組み5枚、道具で開ける2枚、鍵の形を読む言葉4枚）と、3つの中から選ぶ確認問題5問/);
-  assert.match(en, /eleven illustrated cards, and answer five questions/);
-  assert.match(en, /Eleven illustrated cards \(five on how the lock opens, two on opening with tools, four on words for the shape of a key\) and five questions with three choices each/);
-  assert.match(ja, /^description_ja: ".*11枚の座学カードと5問の確認問題/m);
-  assert.match(ja, /^description_en: ".*eleven illustrated cards with five questions/m);
-  assert.doesNotMatch(ja + en, /(?<!1)10枚|\bten illustrated\b|\bten cards\b/i);
+  assert.match(ja, /14枚の座学カード、5問の確認問題/);
+  assert.match(ja, /カード14枚（開く仕組み5枚、道具で開ける5枚、鍵の形を読む言葉4枚）と、3つの中から選ぶ確認問題5問/);
+  assert.match(en, /fourteen illustrated cards, and answer five questions/);
+  assert.match(en, /Fourteen illustrated cards \(five on how the lock opens, five on opening with tools, four on words for the shape of a key\) and five questions with three choices each/);
+  assert.match(ja, /^description_ja: ".*14枚の座学カードと5問の確認問題/m);
+  assert.match(ja, /^description_en: ".*fourteen illustrated cards with five questions/m);
+  assert.doesNotMatch(ja + en, /1[01]枚|\beleven (illustrated|cards)\b|\bten (illustrated|cards)\b/i);
   // Help gives the same number.
-  assert.match(context.PinContent.help('ja'), /11枚のカード/);
-  assert.match(context.PinContent.help('en'), /eleven cards/);
+  assert.match(context.PinContent.help('ja'), /14枚のカード/);
+  assert.match(context.PinContent.help('en'), /fourteen cards/);
   assert.equal(5 ** core.POSITIONS.length, 3125);
   assert.match(ja, /5×5×5×5×5＝3125通り/);
   assert.match(en, /5×5×5×5×5 = 3,125/);
@@ -187,7 +187,7 @@ test('the page description for crawlers matches the text the script sets, and th
   assert.match(description, /ピンタンブラー錠/);
   const shared = html.match(/<meta property="og:description" content="([^"]+)">/)[1];
   assert.match(shared, /ピンタンブラー錠/);
-  assert.match(shared, /11枚の座学カードと5問の確認問題/);
+  assert.match(shared, /14枚の座学カードと5問の確認問題/);
   assert.match(html, /<meta property="og:image" content="https:\/\/ipusiron\.github\.io\/pin-tumbler-explorer\/assets\/screenshot1\.png">/);
   assert.ok(fs.existsSync(path.join(root, 'assets', 'screenshot1.png')));
 });
