@@ -244,12 +244,85 @@
     return freezeToolState(next);
   }
 
-  function sampleTool(state, contact) {
+  // Electric pick gun: a simplified, deterministic teaching model. Its flat
+  // needle lies under all five key pins and lifts them together to the
+  // needle height (0 to 5). While switched on, the needle keeps shaking:
+  // each shake throws the driver pins ELECTRIC_SHAKE higher than the key
+  // pins below them. The shake is fixed; the tool has no strength setting.
+  // With the heights each driver pin must rise (3, 5, 2, 4, 3), a needle at
+  // height 0 lets pins 3 and 5 stay up, a needle from 1 to 2 lets all five
+  // stay up in turn, and above 2 the key pin of pin 3 crosses the shear line.
+  const ELECTRIC_SHAKE = 4;
+
+  function hasLoweredAcross(next, lift) {
+    // A key pin that is pushed across the shear line stops the plug, so no
+    // driver pin can stay up while it is there.
+    return LENGTHS.some(function (length, i) { return !next.set[i] && length + lift > H + ALIGNMENT_EPSILON; }) ||
+      next.overset.some(function (height) { return height !== null; });
+  }
+
+  // The needle moves: inserted (0 to 1) and lift (0 to 5) apply to all pins.
+  // Like the pick, a pinched or stayed-up pin whose key pin is pushed across
+  // the shear line stays caught until tension is released, and a pinched pin
+  // whose break meets the shear line exactly stays up.
+  function electricContact(state, pose) {
+    const next = copyToolState(state);
+    requireObject(pose, 'Needle position');
+    next.contact = validateContact({ selected: next.contact.selected, inserted: pose.inserted, lift: pose.lift });
+    if (next.tension && next.contact.inserted === 1) {
+      const lift = next.contact.lift;
+      for (let changed = true; changed;) {
+        changed = false;
+        const binding = toolBinding(next).index;
+        for (let i = 0; i < POSITIONS.length; i += 1) {
+          const boundary = LENGTHS[i] + lift;
+          if (next.overset[i] !== null) {
+            next.overset[i] = Math.max(next.overset[i], lift);
+          } else if ((binding === i || next.set[i]) && boundary > H + ALIGNMENT_EPSILON) {
+            next.set[i] = false;
+            next.overset[i] = lift;
+            changed = true;
+          } else if (binding === i && Math.abs(boundary - H) <= ALIGNMENT_EPSILON && !hasLoweredAcross(next, lift)) {
+            next.set[i] = true;
+            changed = true;
+          }
+        }
+      }
+    }
+    return freezeToolState(next);
+  }
+
+  // One shake of the switched-on needle. With tension, the driver pin that is
+  // pinched right now stays up if the shake carries its bottom to the shear
+  // line while its key pin stays below it: need - ELECTRIC_SHAKE <= lift <=
+  // need. At most one pin stays up per shake, so the pins stay up one at a
+  // time in the order they get pinched. Without tension nothing stays up.
+  function electricShake(state) {
+    const next = copyToolState(state);
+    let setIndex = null;
+    const lift = next.contact.lift;
+    if (next.tension && next.contact.inserted === 1 && !hasLoweredAcross(next, lift)) {
+      const b = toolBinding(next).index;
+      if (b !== null) {
+        const boundary = LENGTHS[b] + lift;
+        if (boundary + ELECTRIC_SHAKE >= H - ALIGNMENT_EPSILON) {
+          next.set[b] = true;
+          setIndex = b;
+        }
+      }
+    }
+    return Object.freeze({ state: freezeToolState(next), setIndex: setIndex });
+  }
+
+  // all: the contact supports every pin (the electric needle), not only the
+  // selected one (the pick).
+  function sampleTool(state, contact, options) {
     const current = copyToolState(state);
     const pose = contact === undefined ? current.contact : validateContact(contact);
+    const all = Boolean(options && options.all);
     const binding = toolBinding(current);
     const pins = POSITIONS.map(function (x, i) {
-      const supported = pose.inserted === 1 && pose.selected === i ? pose.lift : 0;
+      const supported = pose.inserted === 1 && (all || pose.selected === i) ? pose.lift : 0;
       const lift = Math.max(supported, current.overset[i] === null ? 0 : current.overset[i]);
       const boundary = lift + LENGTHS[i];
       const overset = boundary > H + ALIGNMENT_EPSILON;
@@ -381,6 +454,9 @@
     GUN_NEEDED: GUN_NEEDED,
     GUN_TIMING: GUN_TIMING,
     pickGun: pickGun,
-    gunPose: gunPose
+    gunPose: gunPose,
+    ELECTRIC_SHAKE: ELECTRIC_SHAKE,
+    electricContact: electricContact,
+    electricShake: electricShake
   });
 }));

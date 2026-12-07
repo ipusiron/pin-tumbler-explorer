@@ -97,27 +97,31 @@ for (const lang of ['ja', 'en']) {
     const ids = idsIn(page.markup());
     assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
     const markup = page.markup();
-    // The tool tab shows the parts of one tool at a time: the pick, or the
-    // pick gun. Parts marked for the other tool are hidden.
-    const without = (panel, mode) => panel
-      .replace(new RegExp('<details[^>]*data-tool-mode="' + mode + '"[\\s\\S]*?</details>', 'g'), '')
-      .replace(new RegExp('<(div|button|p|span)\\b[^>]*data-tool-mode="' + mode + '"[^>]*>[\\s\\S]*?</\\1>', 'g'), '');
-    for (const [from, to, hide, inDiagram] of [['panel-key', 'panel-tool', null, 2], ['panel-tool', 'panel-compare', 'gun', 2], ['panel-tool', 'panel-compare', 'pick', 0]]) {
-      let panel = markup.slice(markup.indexOf('<section id="' + from + '"'), markup.indexOf('<section id="' + to + '"'));
-      if (hide) panel = without(panel, hide);
-      // Controls inside <details> are folded away; count what is always shown.
-      const shown = panel.replace(/<details[\s\S]*?<\/details>/g, match => match.slice(match.indexOf('<summary'), match.indexOf('</summary>')));
-      const controls = (shown.match(/<(button|input|select|summary)\b/g) || []).length;
-      // With the key or the pick, the diagram adds two more: the draggable
-      // key or pick, and the row of pin numbers. The pick gun's numbers are
-      // only labels.
-      assert.ok(controls + inDiagram <= 10, from + (hide ? ' without the ' + hide : '') + ': ' + controls + ' controls outside the diagram');
-    }
+    // The tool tab shows the parts of one tool at a time: the pick, the pick
+    // gun, or the electric pick gun. Parts marked only for other tools are
+    // hidden.
+    const only = (panel, mode) => panel
+      .replace(/<details\b[^>]*data-tool-mode="([^"]+)"[\s\S]*?<\/details>/g, (match, modes) => modes.split(' ').includes(mode) ? match : '')
+      .replace(/<(div|button|p|span)\b[^>]*data-tool-mode="([^"]+)"[^>]*>[\s\S]*?<\/\1>/g, (match, tag, modes) => modes.split(' ').includes(mode) ? match : '');
+    // Controls inside <details> are folded away; count what is always shown.
+    // A radio group is one stop for the Tab key, like the row of numbered
+    // circles, so it counts once.
+    const count = panel => {
+      const shown = panel.replace(/<details[\s\S]*?<\/details>/g, match => match.slice(match.indexOf('<summary'), match.indexOf('</summary>')))
+        .replace(/<div\b[^>]*role="radiogroup"[^>]*>[\s\S]*?<\/div>/g, '<button>');
+      return (shown.match(/<(button|input|select|summary)\b/g) || []).length;
+    };
+    const key = markup.slice(markup.indexOf('<section id="panel-key"'), markup.indexOf('<section id="panel-tool"'));
     const tool = markup.slice(markup.indexOf('<section id="panel-tool"'), markup.indexOf('<section id="panel-compare"'));
-    const count = panel => (panel.replace(/<details[\s\S]*?<\/details>/g, match => match.slice(match.indexOf('<summary'), match.indexOf('</summary>'))).match(/<(button|input|select|summary)\b/g) || []).length;
-    // Pick: 2 tool choices, tension, view switch, turn, 2 folds = 7 (+2 in the diagram).
-    // Pick gun: 2 tool choices, tension, view switch, 3 strengths, trigger, turn, 1 fold = 10.
-    assert.deepEqual([count(without(tool, 'gun')) + 2, count(without(tool, 'pick'))], [9, 10]);
+    // The diagram adds: the key or the pick to drag and the row of numbers
+    // (2); the pick gun's numbers are only labels (0); the electric pick gun
+    // to drag (1).
+    const totals = [count(key) + 2, count(only(tool, 'pick')) + 2, count(only(tool, 'gun')), count(only(tool, 'electric')) + 1];
+    for (const total of totals) assert.ok(total <= 10, totals.join(' '));
+    // Pick: tools, tension, view switch, turn, 2 folds, + 2 = 8.
+    // Pick gun: tools, tension, view switch, strengths, trigger, turn, 1 fold = 7.
+    // Electric: tools, tension, view switch, in/out, switch, turn, 1 fold, + 1 = 8.
+    assert.deepEqual(totals.slice(1), [8, 7, 8]);
   });
 }
 
@@ -283,14 +287,14 @@ test('a link from one card to another leaves a way back to the first card', () =
     return { classList: { contains: name => name === (back ? 'quiz-back' : '') }, getAttribute() { return href; }, closest() { return card ? { id: card } : null; } };
   } }, preventDefault() {} });
   const panel = page.listeners.get('panel-learn:click');
-  panel(link('#theory-11', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-11').hidden, false);
-  assert.equal(page.elements.get('theory-back-11').textContent, 'カード03に戻る');
+  panel(link('#theory-12', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-12').hidden, false);
+  assert.equal(page.elements.get('theory-back-12').textContent, 'カード03に戻る');
   panel(link('#quiz-title', true));
-  assert.equal(page.elements.get('theory-back-11').hidden, true);
+  assert.equal(page.elements.get('theory-back-12').hidden, true);
   // The last card has a way back too.
-  panel(link('#theory-14', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-14').hidden, false);
+  panel(link('#theory-15', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-15').hidden, false);
 });
 
 test('the tool tab names the tension wrench and the speed has three steps', () => {
@@ -487,7 +491,7 @@ test('the tool tab switches between the pick and the pick gun, and the choice is
   assert.equal(panel.dataset.mode, 'pick');
   // One row: the tool choice, named "道具", then a rule, then the switch for
   // the turning force of the wrench.
-  assert.match(page.markup(), /<div class="tool-head">\s*<div class="mode-switch" role="group" aria-labelledby="tool-mode-label"><span id="tool-mode-label" class="mode-label">道具<\/span><button type="button" id="tool-mode-pick" class="">ピック<\/button><button type="button" id="tool-mode-gun" class="">ピックガン<\/button><\/div>\s*<span class="tool-head-rule" aria-hidden="true"><\/span>\s*<label class="tension-switch" for="tool-tension">.*?<span class="tension-label">レンチで<wbr>回す力を<wbr>かける<\/span><\/label>\s*<\/div>/);
+  assert.match(page.markup(), /<div class="tool-head">\s*<div class="mode-switch" role="radiogroup" aria-labelledby="tool-mode-label"><span id="tool-mode-label" class="mode-label">道具<\/span><button type="button" role="radio" id="tool-mode-pick" aria-checked="false" tabindex="-1">ピック<\/button><button type="button" role="radio" id="tool-mode-gun" aria-checked="false" tabindex="-1">ピックガン<\/button><button type="button" role="radio" id="tool-mode-electric" aria-checked="false" tabindex="-1" aria-label="電動ピックガン">電動<span class="mode-tail">ピックガン<\/span><\/button><\/div>\s*<span class="tool-head-rule" aria-hidden="true"><\/span>\s*<label class="tension-switch" for="tool-tension">.*?<span class="tension-label">レンチで<wbr>回す力を<wbr>かける<\/span><\/label>\s*<\/div>/);
   click('tool-mode-gun');
   assert.equal(panel.dataset.mode, 'gun');
   assert.equal(text('tool-guide'), 'テンション（回す力）をかけて引き金を引くと、ピックガンの針が5本のピンを一度にたたきます。');
@@ -592,4 +596,59 @@ test('with the pick gun, the pick cannot be put in or moved', () => {
   page.listeners.get('tool-side:click')({ target: { closest: selector => selector === '[data-tool-pin]' ? { dataset: { toolPin: '2' } } : null } });
   page.listeners.get('tool-lift:input')({ target: { value: '2' } });
   assert.deepEqual([panel.dataset.pick, panel.dataset.lift, panel.dataset.setCount], ['', 0, 0]);
+});
+
+test('the electric pick gun goes in first, then switches on; a shaking needle cannot go in', () => {
+  for (const lang of ['ja', 'en']) {
+    const { page, click, text, tension, panel } = gunPage(lang);
+    // The arrow keys move between the tools, as in a radio group.
+    page.listeners.get('tool-mode-gun:keydown')({ key: 'ArrowRight', preventDefault() {} });
+    assert.equal(panel.dataset.mode, 'electric');
+    assert.match(text('tool-body'), lang === 'ja' ? /^まず、先を鍵穴に入れます。/ : /^First, put the tip in the lock\./);
+    // Switched on before going in: it will not go in, and the status says why.
+    click('elec-switch');
+    assert.equal(panel.dataset.elecOn, true);
+    assert.equal(text('elec-switch'), lang === 'ja' ? 'スイッチを切る' : 'Switch off');
+    click('elec-insert');
+    assert.equal(panel.dataset.inserted, 0);
+    assert.equal(text('tool-title'), lang === 'ja' ? '震えていて入れられません' : 'It is shaking and will not go in');
+    assert.match(text('tool-aha-text'), lang === 'ja' ? /ふつうは、先を鍵穴に入れてからスイッチを入れます。/ : /Usually the tip goes in first/);
+    // Switched off, it goes in.
+    click('elec-switch'); click('elec-insert');
+    assert.equal(panel.dataset.inserted, 1);
+    assert.equal(text('elec-insert'), lang === 'ja' ? '鍵穴から出す' : 'Take the needle out');
+    assert.match(text('tool-body'), lang === 'ja' ? /上のスイッチでテンション（回す力）をかけてから/ : /Switch on the tension \(a turning force\) above/);
+    tension(true);
+    // The keyboard on the gun in the diagram: up raises the needle, Enter switches.
+    const key = k => page.listeners.get('tool-side:keydown')({ key: k, target: { closest: selector => selector === '[data-elec-body]' ? {} : null }, preventDefault() {} });
+    key('ArrowUp'); key('ArrowUp');
+    assert.equal(panel.dataset.lift, 0.5);
+    key('Enter');
+    assert.equal(panel.dataset.elecOn, true);
+    // Raised too far: key pin 3 crosses the shear line.
+    for (let i = 0; i < 10; i += 1) key('ArrowUp');
+    assert.equal(panel.dataset.lift, 3);
+    assert.equal(text('tool-title'), lang === 'ja' ? '上げすぎです' : 'Lifted too far');
+    // Changing the tool switches it off and drops everything.
+    click('tool-mode-pick');
+    assert.deepEqual([panel.dataset.mode, panel.dataset.elecOn, panel.dataset.setCount], ['pick', false, 0]);
+  }
+});
+
+test('the strength and the tool are radio groups: one stop for the Tab key each', () => {
+  const { page, click } = gunPage('ja');
+  const markup = page.markup();
+  assert.match(markup, /<div class="mode-switch" role="radiogroup"/);
+  assert.match(markup, /<div id="gun-strength" class="gun-strength" role="radiogroup"/);
+  // Each choice starts out of the Tab order; renderTool() puts the chosen one in.
+  assert.equal((markup.match(/role="radio"[^>]*tabindex="-1"/g) || []).length, 6);
+  assert.match(read('app.js'), /node\.setAttribute\('aria-checked',chosen\);node\.tabIndex=chosen\?0:-1;/);
+  click('tool-mode-gun');
+  const panel = page.elements.get('panel-tool');
+  page.listeners.get('gun-normal:keydown')({ key: 'ArrowRight', preventDefault() {} });
+  assert.equal(panel.dataset.strength, 'strong');
+  page.listeners.get('gun-strong:keydown')({ key: 'ArrowRight', preventDefault() {} });
+  assert.equal(panel.dataset.strength, 'weak');
+  page.listeners.get('tool-mode-gun:keydown')({ key: 'End', preventDefault() {} });
+  assert.equal(panel.dataset.mode, 'electric');
 });
