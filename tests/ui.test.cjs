@@ -27,7 +27,7 @@ function standIn(extra) {
   return node;
 }
 
-function boot(lang) {
+function boot(lang, options = {}) {
   const requested = new Set();
   const listeners = new Map();
   let markup = '';
@@ -59,7 +59,8 @@ function boot(lang) {
     document, URLSearchParams,
     location: { search: '?lang=' + lang },
     localStorage: { getItem() { return null; }, setItem() {} },
-    matchMedia() { return { matches: false, addEventListener() {} }; },
+    // With reduce, movements jump straight to where they end.
+    matchMedia(query) { return { matches: Boolean(options.reduce) && query.includes('reduced-motion'), addEventListener() {} }; },
     requestAnimationFrame() { return 0; }, cancelAnimationFrame() {}, setTimeout() { return 0; },
     addEventListener() {}, scrollTo() {}, scrollBy() {}, scrollY: 0, innerHeight: 700, DOMPoint: standIn()
   };
@@ -79,7 +80,7 @@ for (const lang of ['ja', 'en']) {
     const page = boot(lang);
     // Visit each tab and press the main controls so the handlers run too.
     for (const tab of ['tool', 'compare', 'learn', 'key']) page.listeners.get('tab-' + tab + ':click')();
-    for (const id of ['key-A', 'key-action', 'key-action', 'turn-action', 'reset', 'tool-turn', 'tool-release', 'tool-reset', 'tool-view-toggle', 'compare-pin-3', 'cut-lower', 'cut-higher', 'cut-correct', 'transfer', 'quiz-opt-0-1', 'quiz-opt-0-0', 'quiz-reset', 'help-open', 'theme']) {
+    for (const id of ['key-A', 'key-action', 'key-action', 'turn-action', 'reset', 'tool-turn', 'tool-release', 'tool-reset', 'tool-view-toggle', 'tool-mode-gun', 'gun-strong', 'gun-fire', 'gun-reset', 'tool-mode-pick', 'compare-pin-3', 'cut-lower', 'cut-higher', 'cut-correct', 'transfer', 'quiz-opt-0-1', 'quiz-opt-0-0', 'quiz-reset', 'help-open', 'theme']) {
       const handler = page.listeners.get(id + ':click');
       assert.equal(typeof handler, 'function', id + ' has no click handler');
       handler({ target: { closest() { return null; } } });
@@ -96,15 +97,27 @@ for (const lang of ['ja', 'en']) {
     const ids = idsIn(page.markup());
     assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
     const markup = page.markup();
-    for (const [from, to] of [['panel-key', 'panel-tool'], ['panel-tool', 'panel-compare']]) {
-      const panel = markup.slice(markup.indexOf('<section id="' + from + '"'), markup.indexOf('<section id="' + to + '"'));
+    // The tool tab shows the parts of one tool at a time: the pick, or the
+    // pick gun. Parts marked for the other tool are hidden.
+    const without = (panel, mode) => panel
+      .replace(new RegExp('<details[^>]*data-tool-mode="' + mode + '"[\\s\\S]*?</details>', 'g'), '')
+      .replace(new RegExp('<(div|button|p|span)\\b[^>]*data-tool-mode="' + mode + '"[^>]*>[\\s\\S]*?</\\1>', 'g'), '');
+    for (const [from, to, hide, inDiagram] of [['panel-key', 'panel-tool', null, 2], ['panel-tool', 'panel-compare', 'gun', 2], ['panel-tool', 'panel-compare', 'pick', 0]]) {
+      let panel = markup.slice(markup.indexOf('<section id="' + from + '"'), markup.indexOf('<section id="' + to + '"'));
+      if (hide) panel = without(panel, hide);
       // Controls inside <details> are folded away; count what is always shown.
       const shown = panel.replace(/<details[\s\S]*?<\/details>/g, match => match.slice(match.indexOf('<summary'), match.indexOf('</summary>')));
       const controls = (shown.match(/<(button|input|select|summary)\b/g) || []).length;
-      // The diagram adds two more: the draggable key or pick, and the row of
-      // pin numbers.
-      assert.ok(controls + 2 <= 10, from + ': ' + controls + ' controls outside the diagram');
+      // With the key or the pick, the diagram adds two more: the draggable
+      // key or pick, and the row of pin numbers. The pick gun's numbers are
+      // only labels.
+      assert.ok(controls + inDiagram <= 10, from + (hide ? ' without the ' + hide : '') + ': ' + controls + ' controls outside the diagram');
     }
+    const tool = markup.slice(markup.indexOf('<section id="panel-tool"'), markup.indexOf('<section id="panel-compare"'));
+    const count = panel => (panel.replace(/<details[\s\S]*?<\/details>/g, match => match.slice(match.indexOf('<summary'), match.indexOf('</summary>'))).match(/<(button|input|select|summary)\b/g) || []).length;
+    // Pick: 2 tool choices, tension, view switch, turn, 2 folds = 7 (+2 in the diagram).
+    // Pick gun: 2 tool choices, tension, view switch, 3 strengths, trigger, turn, 1 fold = 10.
+    assert.deepEqual([count(without(tool, 'gun')) + 2, count(without(tool, 'pick'))], [9, 10]);
   });
 }
 
@@ -270,11 +283,14 @@ test('a link from one card to another leaves a way back to the first card', () =
     return { classList: { contains: name => name === (back ? 'quiz-back' : '') }, getAttribute() { return href; }, closest() { return card ? { id: card } : null; } };
   } }, preventDefault() {} });
   const panel = page.listeners.get('panel-learn:click');
-  panel(link('#theory-07', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-07').hidden, false);
-  assert.equal(page.elements.get('theory-back-07').textContent, 'カード03に戻る');
+  panel(link('#theory-11', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-11').hidden, false);
+  assert.equal(page.elements.get('theory-back-11').textContent, 'カード03に戻る');
   panel(link('#quiz-title', true));
-  assert.equal(page.elements.get('theory-back-07').hidden, true);
+  assert.equal(page.elements.get('theory-back-11').hidden, true);
+  // The last card has a way back too.
+  panel(link('#theory-14', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-14').hidden, false);
 });
 
 test('the tool tab names the tension wrench and the speed has three steps', () => {
@@ -283,7 +299,11 @@ test('the tool tab names the tension wrench and the speed has three steps', () =
     const tool = markup.slice(markup.indexOf('<section id="panel-tool"'), markup.indexOf('<section id="panel-compare"'));
     assert.match(tool, lang === 'en' ? /Use a tension wrench to apply tension \(a turning force\) and lift each pin with a pick/ : /テンションレンチを使ってテンション（回す力）をかけ/);
     assert.match(tool, lang === 'en' ? /Purple bar: tension wrench</ : /紫の棒：テンションレンチ</);
-    assert.deepEqual([...markup.matchAll(/<option value="(slow|normal|fast)">/g)].map(match => match[1]), ['slow', 'normal', 'fast']);
+    // One speed setting, offered in the key tab and with the pick gun.
+    for (const id of ['speed', 'gun-speed']) {
+      const select = markup.slice(markup.indexOf('<select id="' + id + '">'), markup.indexOf('</select>', markup.indexOf('<select id="' + id + '">')));
+      assert.deepEqual([...select.matchAll(/<option value="(slow|normal|fast)">/g)].map(match => match[1]), ['slow', 'normal', 'fast'], id);
+    }
   }
 });
 
@@ -291,7 +311,7 @@ test('the comparison tab and the cards on how the lock opens use the plain words
   const page = boot('ja');
   const markup = page.markup();
   const compare = markup.slice(markup.indexOf('<section id="panel-compare"'), markup.indexOf('<section id="panel-learn"'));
-  const opening = markup.slice(markup.indexOf('id="theory-01"'), markup.indexOf('aria-labelledby="theory-group-2"'));
+  const opening = markup.slice(markup.indexOf('id="theory-01"'), markup.indexOf('aria-labelledby="theory-group-3"'));
   const quiz = markup.slice(markup.indexOf('id="quiz-title"'), markup.indexOf('id="sources-title"'));
   const help = markup.slice(markup.indexOf('<dialog id="help"'));
   for (const part of [compare, opening, quiz, help]) {
@@ -368,13 +388,14 @@ test('the style sheet covers forced colors and print, and has no rules for parts
 
 test('folded sections stay open across a language change', () => {
   const page = boot('ja');
-  const folds = ['key-edit', 'key-slow', 'tool-slow', 'tool-top-fold'];
+  const folds = ['key-edit', 'key-slow', 'tool-slow', 'tool-top-fold', 'gun-slow'];
+  const tag = id => (page.markup().match(new RegExp('<details id="' + id + '"[^>]*>')) || [''])[0];
   for (const id of folds) {
-    assert.ok(page.markup().includes('<details id="' + id + '">'), id);
+    assert.doesNotMatch(tag(id), /\sopen>/, id);
     page.listeners.get(id + ':toggle')({ target: { open: true } });
   }
   page.listeners.get('language:click')();
-  for (const id of folds) assert.ok(page.markup().includes('<details id="' + id + '" open>'), id);
+  for (const id of folds) assert.match(tag(id), /\sopen>/, id);
 });
 
 test('the screenshot script only uses ids and attributes that the page still has', () => {
@@ -449,4 +470,126 @@ test('the pick tab keeps asking for the turning force while it is off', () => {
     tension(true);
     assert.doesNotMatch(text('tool-body'), ask);
   }
+});
+
+// The pick gun, with movements that end at once.
+function gunPage(lang) {
+  const page = boot(lang, { reduce: true });
+  const click = id => page.listeners.get(id + ':click')({ target: { closest() { return null; } } });
+  const text = id => page.elements.get(id).textContent;
+  const tension = on => page.listeners.get('tool-tension:change')({ target: { checked: on } });
+  click('tab-tool');
+  return { page, click, text, tension, panel: page.elements.get('panel-tool') };
+}
+
+test('the tool tab switches between the pick and the pick gun, and the choice is not saved', () => {
+  const { page, click, text, panel } = gunPage('ja');
+  assert.equal(panel.dataset.mode, 'pick');
+  // One row: the tool choice, named "道具", then a rule, then the switch for
+  // the turning force of the wrench.
+  assert.match(page.markup(), /<div class="tool-head">\s*<div class="mode-switch" role="group" aria-labelledby="tool-mode-label"><span id="tool-mode-label" class="mode-label">道具<\/span><button type="button" id="tool-mode-pick" class="">ピック<\/button><button type="button" id="tool-mode-gun" class="">ピックガン<\/button><\/div>\s*<span class="tool-head-rule" aria-hidden="true"><\/span>\s*<label class="tension-switch" for="tool-tension">.*?<span class="tension-label">レンチで<wbr>回す力を<wbr>かける<\/span><\/label>\s*<\/div>/);
+  click('tool-mode-gun');
+  assert.equal(panel.dataset.mode, 'gun');
+  assert.equal(text('tool-guide'), 'テンション（回す力）をかけて引き金を引くと、ピックガンの針が5本のピンを一度にたたきます。');
+  assert.match(text('tool-body'), /^まず、上のスイッチでテンション（回す力）をかけてください。/);
+  assert.equal(page.elements.get('gun-fire').dataset.locked, false);
+  // The choice survives a change of language, but is never written to storage.
+  click('language');
+  assert.equal(panel.dataset.mode, 'gun');
+  assert.doesNotMatch(read('app.js'), /save\('toolMode'\)|save\('gunStrength'\)/);
+  click('tool-mode-pick');
+  assert.equal(panel.dataset.mode, 'pick');
+});
+
+test('pressing the pick gun in the diagram pulls the trigger, and does nothing while it cannot', () => {
+  const { page, click, tension, panel } = gunPage('ja');
+  const pressGun = () => page.listeners.get('tool-side:click')({ target: { closest: selector => selector === '[data-gun-trigger]' ? {} : null } });
+  // With the pick, the same place does nothing.
+  pressGun();
+  assert.equal(panel.dataset.gunResult, '');
+  click('tool-mode-gun'); tension(true); click('gun-strong');
+  pressGun();
+  assert.deepEqual([panel.dataset.gunResult, panel.dataset.setCount], ['set', 5]);
+  click('tool-turn');
+  assert.equal(panel.dataset.angle, 35);
+  pressGun();
+  assert.equal(panel.dataset.angle, 35);
+  assert.equal(panel.dataset.gunResult, 'set');
+  assert.match(read('diagrams.js'), /'data-gun-trigger': 'true'[^}]*'aria-hidden': 'true'/);
+  // Seen from the key side, the wrench in the front view is one straight bar.
+  assert.match(read('diagrams.js'), /d: 'M 52 326 V 366'[^}]*'data-part': 'tension-wrench-front'/);
+  assert.doesNotMatch(read('diagrams.js'), /V 358 H 72/);
+});
+
+test('the pick gun gives the expected result for each strength, with and without tension', () => {
+  for (const lang of ['ja', 'en']) {
+    for (const [strength, on, result, count, short] of [
+      ['weak', false, 'dropped', 0, '2 4'], ['normal', false, 'dropped', 0, '2'], ['strong', false, 'dropped', 0, ''],
+      ['weak', true, 'blocked', 0, '2 4'], ['normal', true, 'blocked', 0, '2'], ['strong', true, 'set', 5, '']
+    ]) {
+      const { click, text, tension, panel, page } = gunPage(lang);
+      click('tool-mode-gun');
+      if (on) tension(true);
+      click('gun-' + strength);
+      click('gun-fire');
+      const name = lang + ' ' + strength + (on ? ' with tension' : '');
+      assert.deepEqual([panel.dataset.gunResult, panel.dataset.setCount, panel.dataset.short], [result, count, short], name);
+      if (!on) assert.match(text('tool-body'), lang === 'ja' ? /回す力がないので、バネに押されて元に戻りました。上のスイッチでテンション（回す力）をかけ/ : /with no turning force the springs pushed them back down\. Switch on the tension/, name);
+      if (result === 'set') {
+        assert.match(text('tool-body'), lang === 'ja' ? /^上ピンが6段跳ね、5本とも一度にシアラインを越えました。/ : /^The driver pins jumped 6 steps, and all five passed the shear line/, name);
+        assert.equal(text('tool-aha-text'), lang === 'ja' ? '上ピンが越えるのに要る高さ3・5・2・4・3は、合う鍵の鍵山の高さと同じです。' : 'The heights the driver pins must rise, 3, 5, 2, 4, 3, are the cut heights of the matching key.');
+        assert.equal(page.elements.get('tool-turn').dataset.locked, false);
+      }
+      if (result === 'blocked') {
+        assert.equal(text('tool-title'), lang === 'ja' ? (strength === 'weak' ? '越えきれなかった上ピン：2番と4番' : '越えきれなかった上ピン：2番') : (strength === 'weak' ? 'Driver pins that fell short: 2, 4' : 'Driver pin that fell short: 2'));
+        assert.match(text('tool-body'), lang === 'ja' ? new RegExp('^上ピンは' + (strength === 'weak' ? 3 : 4) + '段跳ねましたが、' + (strength === 'weak' ? '2番と4番' : '2番') + 'はシアラインに届かず、内筒と外筒をまたいだままでした。そのため内筒は回れず、越えた上ピンも上に残らずに、5本とも戻りました。$') : /all five dropped back\.$/);
+        assert.equal(text('tool-aha-text'), lang === 'ja' ? (strength === 'weak' ? '上ピンの下端は、2番が5＋3＝8、4番が6＋3＝9で、シアラインの10に届きません。' : '上ピンの下端は、2番が5＋4＝9で、シアラインの10に届きません。') :
+          (strength === 'weak' ? 'Bottom of the driver pins: pin 2: 5+3=8; pin 4: 6+3=9. That is short of the shear line at 10.' : 'Bottom of the driver pin: pin 2: 5+4=9. That is short of the shear line at 10.'));
+        assert.equal(page.elements.get('tool-turn').dataset.locked, true);
+        // The trigger can be pulled again.
+        assert.equal(page.elements.get('gun-fire').dataset.locked, false);
+      }
+    }
+  }
+});
+
+test('with the pick gun, the plug opens after a strong shot, and pins that stayed up drop back on every reset', () => {
+  const { click, text, tension, panel } = gunPage('ja');
+  const success = () => { tension(true); click('gun-strong'); click('gun-fire'); assert.equal(panel.dataset.setCount, 5); };
+  click('tool-mode-gun');
+  success();
+  // Pulling the trigger again does not reach driver pins that already stayed up.
+  click('gun-fire');
+  assert.deepEqual([panel.dataset.gunResult, panel.dataset.setCount], ['kept', 5]);
+  click('tool-turn');
+  assert.equal(panel.dataset.angle, 35);
+  assert.equal(text('tool-title'), '開きました');
+  // While the plug is turned, the trigger, the strengths and the switch cannot be used.
+  click('gun-fire');
+  assert.equal(panel.dataset.gunResult, 'kept');
+  click('tool-turn');
+  assert.deepEqual([panel.dataset.angle, panel.dataset.setCount, panel.dataset.tension], [0, 0, false]);
+  // Turning the force off drops the pins back.
+  success(); tension(false);
+  assert.equal(panel.dataset.setCount, 0);
+  assert.equal(text('tool-body'), '回す力を切ったので、ピンはすべて元に戻りました。もう一度スイッチを入れて、最初からやり直してください。');
+  // Changing the strength drops them back and says so.
+  success(); click('gun-weak');
+  assert.deepEqual([panel.dataset.setCount, panel.dataset.strength], [0, 'weak']);
+  assert.match(text('tool-body'), /^強さを変えたので、上に残っていた上ピンは元に戻りました。/);
+  // Start over: the turning force goes off and the strength goes back to normal.
+  click('gun-strong'); success(); click('gun-reset');
+  assert.deepEqual([panel.dataset.setCount, panel.dataset.tension, panel.dataset.strength, panel.dataset.mode], [0, false, 'normal', 'gun']);
+  // Switching to the pick drops them back, and the pick works as before.
+  success(); click('tool-mode-pick');
+  assert.deepEqual([panel.dataset.mode, panel.dataset.setCount, panel.dataset.tension, panel.dataset.binding], ['pick', 0, true, 3]);
+});
+
+test('with the pick gun, the pick cannot be put in or moved', () => {
+  const { page, click, panel } = gunPage('ja');
+  click('tool-mode-gun');
+  page.listeners.get('tool-tension:change')({ target: { checked: true } });
+  page.listeners.get('tool-side:click')({ target: { closest: selector => selector === '[data-tool-pin]' ? { dataset: { toolPin: '2' } } : null } });
+  page.listeners.get('tool-lift:input')({ target: { value: '2' } });
+  assert.deepEqual([panel.dataset.pick, panel.dataset.lift, panel.dataset.setCount], ['', 0, 0]);
 });

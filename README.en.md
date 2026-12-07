@@ -12,7 +12,8 @@ English · [日本語](README.md)
 
 Pin Tumbler Explorer is a teaching tool with moving diagrams that shows how a pin tumbler lock works. This kind of lock is widely used on house doors and elsewhere.
 Move the key and the pick (a thin rod that pushes the pins up) in the diagrams yourself to see why the lock opens with the right key and why it can open with no key.
-You can also compare a key that differs at just one cut, read ten illustrated cards, and answer five questions.
+Switch to a pick gun (a tool whose needle strikes the pins when you pull the trigger) to strike all five pins at once.
+You can also compare a key that differs at just one cut, read fourteen illustrated cards, and answer five questions.
 
 ## 🌐 Demo
 
@@ -36,14 +37,14 @@ For local use, open [index.html](index.html) from this folder in your browser.
 | Tab | What you can do and learn |
 |---|---|
 | Open with a key | Insert keys A, B, and C and watch the pins rise and fall along the cuts. When all five pins are lined up, turn the plug with a button. Change the cut heights to make your own key |
-| Open with tools | Apply tension (a turning force) and push the pins up one at a time with a pick. A top view shows why just one pin gets pinched first |
+| Open with tools | Apply tension (a turning force) and push the pins up one at a time with a pick. A top view shows why just one pin gets pinched first. Switch with Pick \| Pick gun to strike all five pins at once with a pick gun and compare the strengths Weak, Normal, and Strong |
 | Compare keys | Change just one cut and compare the key with the matching key side by side. Try the changed key in the "Open with a key" tab |
-| Learn | Ten illustrated cards (six on how the lock opens, four on words for the shape of a key) and five questions with three choices each. A list of words to check comes before the cards on the shape of a key |
+| Learn | Fourteen illustrated cards (five on how the lock opens, five on opening with tools, four on words for the shape of a key) and five questions with three choices each. A list of words to check comes before the cards on the shape of a key |
 
 - Controls inside the diagrams: drag the key left and right, drag the pick in any direction, and select the numbered circles 1 to 5
 - Few buttons: the "Open with a key" tab has two, Insert key / Pull key out and Turn the plug / Turn back. While something is moving, the button you pressed becomes Stop
 - Status text: right under the diagram, it says what just happened and what to do next, with the reason added in an “Aha” note of one or two sentences
-- Folded sections: a key position slider, speed (slow, normal, fast), cut editing, pick height, turning direction, and hole offsets
+- Folded sections: a key position slider, speed (slow, normal, fast), cut editing, pick height, turning direction and hole offsets, and the speed of the pick gun
 - Japanese and English, light and dark modes
 - Keyboard operation, with support for the operating system's reduced-motion setting
 
@@ -89,7 +90,7 @@ The status text in the "Open with a key" tab says which cut was changed and by h
 1. Go to the "Open with tools" tab. No tension (turning force) is applied at first.
 2. Select a numbered circle in the diagram. The tip of the pick goes under that pin.
 3. Drag the pick up to push the pin up, then let go. The pick and the pin drop.
-4. Turn on the Apply tension (a turning force) switch. A purple tension wrench appears in the diagram. The pin marked with a red-brown arrow is the one pinched right now.
+4. Turn on the Apply tension switch above the diagram to apply tension (a turning force). A purple tension wrench appears in the diagram. The pin marked with a red-brown arrow is the one pinched right now.
 5. Push the pinched pin up until the break between the driver pin and the key pin reaches the shear line, then let go. The driver pin turns green and stays up, and another pin gets pinched.
 6. When all five driver pins stay up, press Turn the plug.
 
@@ -104,6 +105,22 @@ Change the turning direction or the hole offsets below that diagram, and the pin
 Open “Move it with a slider” for a pick height slider, Lower the pick, and Take the pick out and start over.
 A pick raised with the slider stays up when you let go.
 A slider moved with a finger or a mouse also rests at the height where the driver pin stays up.
+
+### Open the lock with a pick gun and tension
+
+1. In the "Open with tools" tab, choose Pick gun in Tool: Pick | Pick gun above the diagram. The pick in the diagram is replaced by the pick gun and a flat rod (the needle) under the key pins.
+2. Turn on the Apply tension switch to its right.
+3. Under Strength, choose Weak, Normal, or Strong, and press Pull the trigger. Pressing the body of the pick gun in the diagram (the grip and the trigger) does the same. The needle strikes all five key pins from below, and only the driver pins jump up.
+4. If all five driver pins pass the shear line at the same moment, they turn green and stay up. Press Turn the plug to open the lock.
+
+With Weak, driver pins 2 and 4 fall short of the shear line; with Normal, driver pin 2 does.
+A driver pin that falls short stays across the plug and the housing, so the plug cannot turn, and the driver pins that did pass do not stay up either: all five drop back.
+A red-brown × marks the numbers that fell short.
+Pulling the trigger with no tension makes the driver pins jump, but the springs push them back down.
+You can pull the trigger as many times as you like.
+Switching the tension off, changing the strength, switching to Pick, or Start over drops every driver pin that stayed up.
+Open “Speed and start over” for the speed setting and Start over.
+Slow makes it easier to see the driver pins pause for a moment at the top of the jump.
 
 ### Display and keyboard controls
 
@@ -129,7 +146,7 @@ Ways of using this tool in particular
 
 - Show a system that needs every condition: a teacher compares keys A and B, using 4/5 versus 5/5 to explain that one pin out of line stops the whole thing. This can illustrate an AND condition in authentication, but it does not rate a lock's resistance to attack.
 - Practice changing one thing at a time: a student of experiments or test design raises and lowers only cut 3 in Compare keys, then observes whether the driver pin or the key pin stops the plug. The example makes the purpose of leaving the other four cuts unchanged visible.
-- Distinguish measurement references: a student of making or technical drawing compares cards 08 and 09 to separate the cut height measured from the back from the cut depth measured from the original top edge. Values 1–5 are teaching values, not machining dimensions.
+- Distinguish measurement references: a student of making or technical drawing compares cards 12 and 13 to separate the cut height measured from the back from the cut depth measured from the original top edge. Values 1–5 are teaching values, not machining dimensions.
 - Separate a supported pin from one that stayed up: an author preparing a mechanism explanation lowers the pick with tension off and on, comparing both pins dropping back against only the driver pin staying up. This does not calculate real friction or force.
 - Predict an order under changed conditions: a puzzle or lesson designer predicts the next pinched pin for the four combinations of hole offset patterns A and B and turning direction, then checks the diagram. The order comes from the hole offsets defined for this model; it does not predict the order in a real lock.
 
@@ -188,13 +205,31 @@ A pin that is not pinched drops back when the pick is lowered, even after being 
 Changing the tension, the turning direction, or the hole offsets drops every driver pin that stayed up and lowers the pick.
 Specially shaped pins, pins with more than one break, and the detailed shape inside the keyhole are not reproduced.
 
+### Driver pins that jump with a pick gun
+
+The needle of the pick gun strikes all five key pins from below at the same time.
+In this model the key pins do not move, and all five driver pins jump by the same height.
+With no key, the bottoms of the driver pins are at `[7, 5, 8, 6, 7]` from pin 1, so to pass the shear line at `10` they must rise by `[3, 5, 2, 4, 3]`.
+These are the same values as the cut heights of the matching key.
+
+| Strength | Jump height | Driver pins that fall short | Result with tension | Result without tension |
+|---|---|---|---|---|
+| Weak | `3` | 2 and 4 | All five drop back | All five drop back |
+| Normal | `4` | 2 | All five drop back | All five drop back |
+| Strong | `6` | None | All five stay up | All five drop back |
+
+When only some pass with tension applied, the model treats a driver pin that falls short as stopping the plug from across the plug and the housing, so the driver pins that did pass do not stay up either.
+Once all five have stayed up, pulling the trigger again changes nothing, because there is a gap between the driver pins and the key pins.
+The jump heights, the short pause shown at the top, and the rule for whether a pin gets there are rules of this teaching model.
+In a real lock, how far the pins jump depends on their sizes and on how hard they are struck, so they do not always move the same way.
+
 ## 🔒 Data handling and safeguards
 
 Interaction and calculation run in the browser without an input-submission API, analytics, or external runtime libraries.
 Opening the page loads static files from its host; reference links open through explicit user actions.
 
 - Saved settings: only language, theme, and speed are stored in localStorage.
-- Unsaved state: the key you made, the key position, the plug angle, the state of the pick and the driver pins, open or folded sections, and quiz answers start over on reload.
+- Unsaved state: the key you made, the key position, the plug angle, the state of the pick and the driver pins, the choice between the pick and the pick gun, the strength of the pick gun, open or folded sections, and quiz answers start over on reload.
 - Rendering: control values are validated, and changing descriptions use textContent. HTML strings come from fixed interface structure and validated values.
 - Delivery: a meta CSP restricts scripts and styles to the same origin and prohibits connection requests. Referrer-Policy is no-referrer.
 - External links: links opened in a new tab use noopener and noreferrer.
@@ -214,7 +249,7 @@ The status text names the pins that are not lined up and says which pin is acros
 
 On the same blade, the relationship is the reverse.
 The smaller the cut depth, the higher the cut that remains.
-Card 08 shows the height from the back to the bottom of the cut; card 09 shows the depth from the original top edge to the bottom of the cut.
+Card 12 shows the height from the back to the bottom of the cut; card 13 shows the depth from the original top edge to the bottom of the cut.
 References measure depth from different places, so the word alone is not sufficient.
 
 ### Why does a pin remain up after the pick is lowered?
@@ -238,7 +273,7 @@ Use Node.js 22 or later. No dependency installation is required.
 npm test
 ```
 
-Tests cover how the key and pins touch and the baseline examples, the pinched pin and driver pins that stay up under tension, lifting too far, the controls and text on the screen, bilingual README examples, and publication files.
+Tests cover how the key and pins touch and the baseline examples, the pinched pin and driver pins that stay up under tension, lifting too far, each strength of the pick gun with and without tension, the controls and text on the screen, bilingual README examples, and publication files.
 GitHub Actions runs the same tests.
 Unit tests do not establish real-world physical accuracy or guarantee rendering in every browser.
 
@@ -293,6 +328,7 @@ pin-tumbler-explorer/            # Project root
 ├── tests/                       # Node.js built-in tests
 │   ├── core.test.cjs            # Contact and baseline cases
 │   ├── tension.test.cjs         # Pinched pins and driver pins that stay up
+│   ├── pickgun.test.cjs         # Driver pins that jump with a pick gun
 │   ├── ui.test.cjs              # Controls, interactions, and text on the screen
 │   └── publication.test.cjs     # README and publication checks
 ├── scripts/                     # Maintenance scripts
