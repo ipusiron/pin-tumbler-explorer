@@ -165,3 +165,11 @@ test('without an anti-picking pin, the pick, the pick gun, the electric pick gun
   assert.deepEqual([model.security, model.caught, model.extra], [null, false, 0]);
   assert.ok(model.pins.every(pin => pin.shape === null && pin.caught === false));
 });
+
+test('without tension, no pin is pinched with an anti-picking pin either', () => {
+  for (const security of [null, 'spool', 'mushroom']) {
+    const model = core.sampleTool(core.createToolState({ security }));
+    assert.equal(model.bindingIndex, null, String(security));
+    assert.ok(model.pins.every(pin => !pin.binding), String(security));
+  }
+});

@@ -284,6 +284,7 @@
   // extra: how far past the full width of the security pin the plug has
   // turned, from 0 to 1 of SECURITY_TURN.
   function securityBinding(state, pose) {
+    if (!state.tension) return { index: null, travel: 0 };
     let index = null, travel = Infinity;
     for (let i = 0; i < POSITIONS.length; i += 1) {
       if (state.set[i]) continue;
