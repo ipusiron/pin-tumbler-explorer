@@ -140,9 +140,56 @@
     return { selected: contact.selected, inserted: contact.inserted, lift: contact.lift };
   }
 
+  // Anti-picking pins (security pins): a simplified teaching model of a
+  // spool and a mushroom driver pin. Only the pick uses them, and only one
+  // chamber holds one (SECURITY_PIN, pin 2). The pin keeps the length of the
+  // other driver pins, so the matching key lifts its break to the shear line
+  // as before. Heights are measured up from the bottom of the driver pin:
+  // full width up to foot, then (mushroom only) a bevel that narrows up to
+  // lip, the narrow waist from lip to neck, and full width again above neck.
+  // waist: the width of the waist as a fraction of the full width.
+  const SECURITY_PIN = 1;
+  const SECURITY_SHAPES = Object.freeze({
+    spool: Object.freeze({ foot: 1.5, lip: 1.5, neck: 3.5, waist: 0.5 }),
+    mushroom: Object.freeze({ foot: 0.5, lip: 1.5, neck: 3.5, waist: 0.5 })
+  });
+  // How much further the plug can turn, in the same unit as TOOL_GAP, while
+  // the waist is at the shear line.
+  const SECURITY_TURN = 0.8;
+
+  function validateSecurity(security) {
+    if (security !== null && !Object.hasOwn(SECURITY_SHAPES, security)) {
+      throw new RangeError('Security must be null, spool, or mushroom.');
+    }
+    return security;
+  }
+
+  // The width of the driver pin at a height r above its bottom (1 = full).
+  function securityWidth(security, r) {
+    if (!Number.isFinite(r)) throw new TypeError('The height must be finite.');
+    if (validateSecurity(security) === null) return 1;
+    const s = SECURITY_SHAPES[security];
+    if (r < s.foot - ALIGNMENT_EPSILON) return 1;
+    if (r < s.lip - ALIGNMENT_EPSILON) return 1 - (1 - s.waist) * (r - s.foot) / (s.lip - s.foot);
+    if (r <= s.neck + ALIGNMENT_EPSILON) return s.waist;
+    return 1;
+  }
+
+  // The outline of a driver pin from its bottom (y 0) to its top, as widths.
+  function securityOutline(security) {
+    if (validateSecurity(security) === null) return [{ y: 0, w: 1 }, { y: TOP_LENGTH, w: 1 }];
+    const s = SECURITY_SHAPES[security];
+    // A spool steps in at its foot; a mushroom narrows along a bevel.
+    return [{ y: 0, w: 1 }, { y: s.foot, w: 1 }, { y: s.lip, w: s.waist },
+      { y: s.neck, w: s.waist }, { y: s.neck, w: 1 }, { y: TOP_LENGTH, w: 1 }];
+  }
+
   function copyToolState(state) {
     requireObject(state, 'Tool state');
     validateToolSettings(state);
+    const security = validateSecurity(Object.hasOwn(state, 'security') ? state.security : null);
+    const caught = Object.hasOwn(state, 'caught') ? state.caught : false;
+    if (typeof caught !== 'boolean') throw new TypeError('Caught must be boolean.');
     if (!Array.isArray(state.set) || state.set.length !== POSITIONS.length ||
         !Array.isArray(state.overset) || state.overset.length !== POSITIONS.length) {
       throw new TypeError('Tool state must contain five set flags and five overset heights.');
@@ -158,8 +205,12 @@
         throw new RangeError('Pin retention requires tension.');
       }
     }
+    if (caught && (!state.tension || security === null || state.set[SECURITY_PIN] || state.overset[SECURITY_PIN] !== null)) {
+      throw new RangeError('Only a security pin under tension can be caught at its waist.');
+    }
     return {
       tension: state.tension, direction: state.direction, layout: state.layout,
+      security: security, caught: caught,
       set: state.set.slice(), overset: state.overset.slice(), contact: validateContact(state.contact)
     };
   }
@@ -174,6 +225,7 @@
   function clearToolRetention(state) {
     state.set = Array(POSITIONS.length).fill(false);
     state.overset = Array(POSITIONS.length).fill(null);
+    state.caught = false;
   }
 
   function createToolState(options) {
@@ -183,6 +235,7 @@
       tension: Object.hasOwn(options, 'tension') ? options.tension : false,
       direction: Object.hasOwn(options, 'direction') ? options.direction : 'cw',
       layout: Object.hasOwn(options, 'layout') ? options.layout : 'a',
+      security: validateSecurity(Object.hasOwn(options, 'security') ? options.security : null),
       contact: { selected: 2, inserted: 0, lift: 0 }
     };
     validateToolSettings(state);
@@ -208,6 +261,93 @@
     return { index: index, travel: index === null ? releasedTravel : TOOL_GAP - maximum };
   }
 
+  // How far the plug can turn before the edge of a hole meets pin i, with
+  // the pin at its full width.
+  function pinGap(state, i) {
+    return TOOL_GAP - (state.direction === 'cw' ? 1 : -1) * TOOL_OFFSETS[state.layout][i];
+  }
+
+  // The bottom of the security driver pin. Caught at its waist, it rests on
+  // the edge of the plug by the step below its head, unless the key pin
+  // pushes it higher.
+  function securityBottom(state, pose) {
+    const i = SECURITY_PIN;
+    if (state.set[i]) return H;
+    const supported = pose.inserted === 1 && pose.selected === i ? pose.lift : 0;
+    const keyTop = LENGTHS[i] + Math.max(supported, state.overset[i] === null ? 0 : state.overset[i]);
+    return state.caught ? Math.max(H - SECURITY_SHAPES[state.security].neck, keyTop) : keyTop;
+  }
+
+  // With a security pin: the plug turns until the edge of a hole meets the
+  // first pin that has not stayed up. A security pin caught at its waist lets
+  // it turn further by up to SECURITY_TURN, as much as its narrow part allows.
+  // extra: how far past the full width of the security pin the plug has
+  // turned, from 0 to 1 of SECURITY_TURN.
+  function securityBinding(state, pose) {
+    let index = null, travel = Infinity;
+    for (let i = 0; i < POSITIONS.length; i += 1) {
+      if (state.set[i]) continue;
+      let limit = pinGap(state, i);
+      if (i === SECURITY_PIN && state.caught) {
+        const s = SECURITY_SHAPES[state.security];
+        limit += SECURITY_TURN * (1 - securityWidth(state.security, H - securityBottom(state, pose))) / (1 - s.waist);
+      }
+      if (limit < travel - ALIGNMENT_EPSILON) { index = i; travel = limit; }
+    }
+    const offsets = TOOL_OFFSETS[state.layout];
+    if (index === null) travel = TOOL_GAP + Math.max.apply(null, offsets.map(Math.abs));
+    const extra = state.caught ? Math.max(0, Math.min(1, (travel - pinGap(state, SECURITY_PIN)) / SECURITY_TURN)) : 0;
+    return { index: index, travel: travel, extra: extra };
+  }
+
+  function bindingOf(state, pose) {
+    return state.security === null ? toolBinding(state) : securityBinding(state, pose);
+  }
+
+  // The pick under a lock with a security pin (tension on, pick all the way
+  // in). The security pin: while it is the pinched pin, lifting its waist to
+  // the shear line lets the plug turn a little further and catches the pin
+  // there (a false set). Lifted further, the part below the waist reaches
+  // the shear line and pushes the plug back (counter-rotation). Once its
+  // break reaches the shear line it stays up like any other driver pin.
+  // When the plug is pushed back, driver pins that stayed up only because
+  // the plug had turned further drop back.
+  function securityContact(next) {
+    const pose = next.contact, i = pose.selected;
+    if (i === SECURITY_PIN) {
+      if (!next.set[i]) {
+        const keyTop = LENGTHS[i] + pose.lift;
+        const s = SECURITY_SHAPES[next.security];
+        if (!next.caught && bindingOf(next, pose).index === i && H - keyTop <= s.neck + ALIGNMENT_EPSILON) next.caught = true;
+        if (next.caught && keyTop >= H - ALIGNMENT_EPSILON && bindingOf(next, pose).index === i) {
+          next.caught = false;
+          next.set[i] = true;
+        }
+      }
+    } else {
+      const boundary = LENGTHS[i] + pose.lift;
+      const binding = bindingOf(next, pose).index;
+      if (next.overset[i] !== null) {
+        next.overset[i] = Math.max(next.overset[i], pose.lift);
+      } else if ((binding === i || next.set[i]) && boundary > H + ALIGNMENT_EPSILON) {
+        next.set[i] = false;
+        next.overset[i] = pose.lift;
+      } else if (binding === i && Math.abs(boundary - H) <= ALIGNMENT_EPSILON) {
+        next.set[i] = true;
+      }
+    }
+    for (let changed = true; changed;) {
+      changed = false;
+      const travel = bindingOf(next, pose).travel;
+      for (let j = 0; j < POSITIONS.length; j += 1) {
+        if (next.set[j] && pinGap(next, j) > travel + ALIGNMENT_EPSILON) {
+          next.set[j] = false;
+          changed = true;
+        }
+      }
+    }
+  }
+
   // State changes happen only here, never during sampling/rendering.
   // contact: all three values are required; inserted must be exactly 1 to lift.
   // configure: changing tension, direction, or layout clears retention.
@@ -217,20 +357,23 @@
     requireObject(action, 'Tool action');
     if (action.type === 'configure') {
       let changed = false;
-      for (const property of ['tension', 'direction', 'layout']) {
+      for (const property of ['tension', 'direction', 'layout', 'security']) {
         if (Object.hasOwn(action, property)) {
           if (next[property] !== action[property]) changed = true;
           next[property] = action[property];
         }
       }
       validateToolSettings(next);
+      validateSecurity(next.security);
       if (changed) clearToolRetention(next);
     } else if (action.type === 'reset') {
       clearToolRetention(next);
       next.contact = { selected: 2, inserted: 0, lift: 0 };
     } else if (action.type === 'contact') {
       next.contact = validateContact(action);
-      if (next.tension && next.contact.inserted === 1) {
+      if (next.tension && next.contact.inserted === 1 && next.security !== null) {
+        securityContact(next);
+      } else if (next.tension && next.contact.inserted === 1) {
         const i = next.contact.selected;
         const boundary = LENGTHS[i] + next.contact.lift;
         const binding = toolBinding(next).index;
@@ -339,19 +482,23 @@
     const current = copyToolState(state);
     const pose = contact === undefined ? current.contact : validateContact(contact);
     const all = Boolean(options && options.all);
-    const binding = toolBinding(current);
+    const security = current.security;
+    // The security pin only works with the pick (one contact at a time).
+    const binding = all ? toolBinding(current) : bindingOf(current, pose);
     const pins = POSITIONS.map(function (x, i) {
       const supported = pose.inserted === 1 && (all || pose.selected === i) ? pose.lift : 0;
       const lift = Math.max(supported, current.overset[i] === null ? 0 : current.overset[i]);
       const boundary = lift + LENGTHS[i];
       const overset = boundary > H + ALIGNMENT_EPSILON;
       const set = current.set[i] && !overset;
+      const special = security !== null && i === SECURITY_PIN;
       // Only the upper pin is retained. A released lower pin falls to the
       // bottom of this model, leaving a visible gap below the retained upper pin.
-      const upperBottom = set ? H : boundary;
+      // A security pin caught at its waist is held up as well.
+      const upperBottom = set ? H : special && current.caught && !all ? securityBottom(current, pose) : boundary;
       const upperTop = upperBottom + TOP_LENGTH;
       const blocker = overset ? 'lower' : (upperBottom < H - ALIGNMENT_EPSILON ? 'upper' : null);
-      return {
+      const pin = {
         index: i + 1, x: x, lift: lift, boundary: boundary,
         lowerLength: LENGTHS[i], upperBottom: upperBottom, upperTop: upperTop,
         springLength: CEILING - upperTop,
@@ -359,15 +506,33 @@
         blocker: blocker, clear: blocker === null,
         gap: Math.max(0, upperBottom - boundary),
         set: set, binding: binding.index === i,
-        overset: overset, retainedOverset: current.overset[i] !== null
+        overset: overset, retainedOverset: current.overset[i] !== null,
+        shape: special ? security : null, caught: special && current.caught
       };
+      if (special) {
+        // Which part of the driver pin is at the shear line, and how wide it is.
+        const r = H - upperBottom;
+        const s = SECURITY_SHAPES[security];
+        pin.atShear = r <= ALIGNMENT_EPSILON || r >= TOP_LENGTH ? 'none' : r > s.neck + ALIGNMENT_EPSILON ? 'head' : r >= s.lip - ALIGNMENT_EPSILON ? 'waist' : 'foot';
+        pin.widthAtShear = pin.atShear === 'none' ? 1 : securityWidth(security, r);
+      }
+      return pin;
     });
     const setCount = pins.filter(function (pin) { return pin.set; }).length;
+    const caught = security !== null && current.caught && !all;
+    const special = caught ? pins[SECURITY_PIN] : null;
     return {
       pins: pins, bindingIndex: binding.index, setCount: setCount,
       canTurn: current.tension && setCount === POSITIONS.length && pins.every(function (pin) { return pin.clear; }),
       travel: binding.travel, offsets: TOOL_OFFSETS[current.layout].slice(),
       direction: current.direction, tension: current.tension, layout: current.layout,
+      security: security, securityIndex: security === null ? null : SECURITY_PIN,
+      // falseSet: the plug has turned past the full width of the caught pin.
+      // counter: the part below the waist is at the shear line, pushing the
+      // plug back. extra: how far past the full width it has turned (0 to 1).
+      caught: caught, falseSet: caught && binding.extra > ALIGNMENT_EPSILON,
+      counter: caught && special.atShear === 'foot',
+      extra: caught ? binding.extra : 0,
       contact: { selected: pose.selected, inserted: pose.inserted, lift: pose.lift }
     };
   }
@@ -601,6 +766,11 @@
     createToolState: createToolState,
     updateTool: updateTool,
     sampleTool: sampleTool,
+    SECURITY_PIN: SECURITY_PIN,
+    SECURITY_SHAPES: SECURITY_SHAPES,
+    SECURITY_TURN: SECURITY_TURN,
+    securityWidth: securityWidth,
+    securityOutline: securityOutline,
     GUN_JUMPS: GUN_JUMPS,
     GUN_NEEDED: GUN_NEEDED,
     GUN_TIMING: GUN_TIMING,
