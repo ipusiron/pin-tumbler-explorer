@@ -915,6 +915,7 @@
       tools: en ? 'A tension wrench turns the plug; a pick lifts the pins' : 'テンションレンチは内筒を回し、ピックはピンを押し上げる',
       set: en ? 'Pushed up to the shear line, then the driver pin stays up with a gap below it' : 'シアラインまで押し上げると、上ピンが上に残り、下にすきまができる',
       electric: en ? 'The needle keeps shaking, and the driver pins stay up one at a time' : '針が震え続け、上ピンが1本ずつ上に残っていく',
+      'key-edges': en ? 'A key blank has a straight cut edge and a back; on the cut bump key, the peaks sit below where the cut edge was' : 'ブランクキーの腹と背中。刻んだバンプキーのピークは、元の腹より低い',
       'bump-tools': en ? 'A bump key with five cuts and five peaks, a thin rubber ring on its shoulder, and a bump hammer' : '切り込みとピークが5つずつのバンプキー、肩の薄いゴムの輪、バンプハンマー',
       'bump-principle': en ? 'Each key pin rests on a ramp; struck, the key moves in a little, the ramps push the key pins up at once and only the driver pins jump' : '下ピンは斜面に乗っていて、たたくと鍵が少しだけ進み、斜面が下ピンを同時に突き上げ、上ピンだけが跳ねる',
       'bump-pullout': en ? 'Pulled back one pin, then struck: every key pin rides over the peak in front of it' : '1段引いてからたたくと、どの下ピンも手前のピークを乗り越える',
@@ -922,7 +923,7 @@
       'gun-set': en ?'At the moment of the strike, all five driver pins are above the shear line' : 'たたいた一瞬に、5本の上ピンがすべてシアラインを越えている'
     };
     if (!Object.prototype.hasOwnProperty.call(titles, example)) throw new RangeError('Unknown learning diagram.');
-    const heights = { 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'gun-set': 262, electric: 240, 'bump-tools': 240, 'bump-principle': 470, 'bump-pullout': 430, bump: 256 };
+    const heights = { 'key-edges': 300, 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'gun-set': 262, electric: 240, 'bump-tools': 240, 'bump-principle': 470, 'bump-pullout': 430, bump: 256 };
     reset(svg, 400, heights[example] || 250, titles[example], '');
     svg.setAttribute('data-learning-example', example);
     const label = function (x, y, content, extra) {
@@ -1019,6 +1020,33 @@
         label(i ? 358 : 42, (top + contactY) / 2 + 28, en ? 'depth' : '深さ', { fill: depthColor, 'font-size': 24 });
         label(x, 229, en ? (i ? 'Higher' : 'Lower') : (i ? '高い' : '低い'), { 'font-size': 24, fill: C.selected });
         label(x, 267, en ? 'cut' : '接触面', { 'font-size': 24, fill: C.selected });
+      });
+    } else if (example === 'key-edges') {
+      // Top: a key blank, drawn like the keys in the tabs, with its straight
+      // cut edge and its back. Bottom: the same blank cut into the bump key;
+      // a dotted line shows where the cut edge was, above the peaks.
+      const core = root.PinCore, sx = 1.5, sy = 5, shoulder = 132, blankTop = 5;
+      const rows = [[92, en ? 'Key blank' : 'ブランクキー'], [236, en ? 'Cut (a bump key)' : '刻んだ鍵（バンプキー）']];
+      rows.forEach(function (row, r) {
+        const base = row[0], up = function (y) { return base - y * sy; }, at = function (x) { return shoulder + x * sx; };
+        label(4, base - 52, row[1], { 'font-size': 18, 'font-weight': 700, 'text-anchor': 'start' });
+        if (r === 0) {
+          const blank = [{ x: 0, y: blankTop }, { x: core.BUMP_BLANK_TIP - 10, y: blankTop }, { x: core.BUMP_BLANK_TIP, y: 0 }];
+          keyShape(svg, core.BUMP_KEY, shoulder, base, sx, sy, { small: true, profile: blank, tip: core.BUMP_BLANK_TIP, part: 'edges-blank' });
+          // Names with leaders: the cut edge above, the back below.
+          label(at(84), up(blankTop) - 16, en ? 'Cut edge' : '腹（鍵山を刻む側の縁）', { 'font-size': 17 });
+          line(svg, at(84), up(blankTop) - 12, at(84), up(blankTop) - 2, { stroke: C.keyEdge, 'stroke-width': 1.5 });
+          label(at(84), up(-2.5) + 26, en ? 'Back' : '背中（背）', { 'font-size': 17 });
+          line(svg, at(84), up(-2.5) + 10, at(84), up(-2.5) + 2, { stroke: C.keyEdge, 'stroke-width': 1.5 });
+        } else {
+          keyShape(svg, core.BUMP_KEY, shoulder, base, sx, sy, { small: true, profile: core.bumpProfile(), tip: core.BUMP_TIP, shave: core.BUMP_SHAVE, part: 'edges-cut' });
+          // Where the cut edge was, and a peak below it.
+          line(svg, at(-core.BUMP_SHAVE), up(blankTop), at(core.BUMP_BLANK_TIP), up(blankTop), { stroke: C.keyEdge, 'stroke-width': 1.5, 'stroke-dasharray': '5 4', 'data-part': 'edges-old-edge' });
+          label(396, up(blankTop) - 8, en ? 'Dotted: the cut edge before cutting' : '点線：刻む前の腹', { 'font-size': 16, 'text-anchor': 'end', fill: C.keyEdge });
+          const peakX = at(84);
+          label(peakX, up(-2.5) + 26, en ? 'Peak (not the cut edge)' : 'ピーク（腹ではない）', { 'font-size': 17 });
+          line(svg, peakX, up(-2.5) + 10, peakX, up(core.BUMP_PEAK) + 3, { stroke: C.keyEdge, 'stroke-width': 1.5 });
+        }
       });
     } else if (example === 'pitch') {
       const centers = [55, 127.5, 200, 272.5, 345];

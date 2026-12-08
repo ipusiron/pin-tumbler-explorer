@@ -288,14 +288,14 @@ test('a link from one card to another leaves a way back to the first card', () =
     return { classList: { contains: name => name === (back ? 'quiz-back' : '') }, getAttribute() { return href; }, closest() { return card ? { id: card } : null; } };
   } }, preventDefault() {} });
   const panel = page.listeners.get('panel-learn:click');
-  panel(link('#theory-16', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-16').hidden, false);
-  assert.equal(page.elements.get('theory-back-16').textContent, 'カード03に戻る');
+  panel(link('#theory-17', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-17').hidden, false);
+  assert.equal(page.elements.get('theory-back-17').textContent, 'カード03に戻る');
   panel(link('#quiz-title', true));
-  assert.equal(page.elements.get('theory-back-16').hidden, true);
+  assert.equal(page.elements.get('theory-back-17').hidden, true);
   // The last card has a way back too.
-  panel(link('#theory-19', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-19').hidden, false);
+  panel(link('#theory-20', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-20').hidden, false);
 });
 
 test('the tool tab names the tension wrench and the speed has three steps', () => {
