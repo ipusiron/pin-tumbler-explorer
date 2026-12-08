@@ -84,11 +84,14 @@
 .tension-label{word-break:keep-all;overflow-wrap:anywhere}
 /* Narrower screens: smaller words and spacing keep the three tools and the
    switch on one row (Japanese below 360px uses two rows, see below). */
-@media(max-width:599px){.tool-head{column-gap:.35rem}.mode-switch button{padding:0 .35rem;font-size:.75rem}.mode-label{padding:0 .3rem;font-size:.6875rem}.tool-head .tension-switch{gap:.35rem;font-size:.75rem;line-height:1.2}}
-@media(max-width:359px){.tool-head{column-gap:.25rem}.mode-switch button{padding:0 .25rem}.tool-head .tension-switch{flex-basis:5.5em}}
-/* The Japanese label does not fit next to the tool choice below 360px:
-   the switch goes on its own row there. */
-@media(max-width:359px){:lang(ja) .tool-head{row-gap:.75rem}:lang(ja) .tool-head-rule{display:none}:lang(ja) .tool-head .tension-switch{flex-basis:100%}}
+@media(max-width:599px){.tool-head{column-gap:.25rem}.mode-switch button{padding:0 .25rem;font-size:.6875rem}.mode-label{padding:0 .25rem;font-size:.6875rem}.tool-head .tension-switch{gap:.3rem;font-size:.6875rem;line-height:1.12;flex-basis:4.5em}}
+/* Below 360px the Japanese switch does not fit next to the four tools: it
+   goes on its own row there. The English one stays in the row once the
+   "Tool" label is hidden (the radio group keeps it as its name). */
+@media(max-width:359px){:lang(ja) .tool-head{row-gap:.25rem}:lang(ja) .tool-head-rule{display:none}:lang(ja) .tool-head .tension-switch{flex-basis:100%}:lang(en) .mode-label,:lang(en) .tool-head-rule{display:none}:lang(en) .tool-head{column-gap:.2rem}:lang(en) .tool-head .tension-switch{flex:1 1 0;min-width:0;gap:.25rem;line-height:1.05}}
+/* From 360px to 380px the Japanese label wraps to three lines next to the
+   "Tool" label: hide that label there too. */
+@media(min-width:360px) and (max-width:379.98px){:lang(ja) .mode-label{display:none}}
 @media(min-width:600px){.mode-switch button,.tool-head .tension-switch{font-size:.9375rem}.mode-label{font-size:.8125rem}}
 .gun-strength{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center;gap:.375rem}
 .gun-strength-label{font-size:.875rem;font-weight:700;padding-right:.2rem}
@@ -113,6 +116,8 @@
 @media(min-width:360px) and (max-width:379.98px){[data-mode=gun] .status-tool{--lines:8}:lang(ja) [data-mode=gun] .status-tool{--lines:6}}
 @media(min-width:380px) and (max-width:599.98px){[data-mode=gun] .status-tool{--lines:7}:lang(ja) [data-mode=gun] .status-tool{--lines:6}}
 @media(min-width:480px) and (max-width:599.98px){[data-mode=gun] .status-tool{--lines:6}}
+@media(min-width:380px) and (max-width:479.98px){[data-mode=bump] .status-tool{--lines:7}}
+@media(min-width:380px) and (max-width:479.98px){:lang(ja) [data-mode=bump] .status-tool{--lines:6}}
 [hidden]{display:none!important}
 .status-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .custom-key{flex:0 0 auto;padding:0 .5em;border-radius:999px;background:var(--surface);color:var(--text);font-size:.75rem;font-weight:700;line-height:1.5;white-space:nowrap}
@@ -179,3 +184,5 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 .elec-body:focus{outline:none}
 .elec-body:focus-visible [data-part=elec-tube],.elec-body:focus-visible [data-part=elec-head]{stroke:var(--focus);stroke-width:4px}
 .elec-switch-target{cursor:pointer}
+.bump-body:focus{outline:none}
+.bump-body:focus-visible [data-part=key-blade]{stroke:var(--focus);stroke-width:4px}

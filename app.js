@@ -25,6 +25,10 @@
     // The electric pick gun: whether the needle is shaking, and a one-off
     // note for the status. Its position uses toolInserted and toolLift.
     elecOn: false, elecNote: '',
+    // The bump key: how far it is in (0 out, 1 resting in the lock, pushed
+    // back a little by the springs), and a one-off note for the status.
+    // bumpVariant: the key to compare (filed, thick ring, unfiled tip).
+    bumpP: 0, bumpNote: '', bumpVariant: 'filed',
     view: 'side', frontSeen: false, tried: { A: false, B: false, C: false },
     open: { edit: false, slow: false, top: false, toolSlow: false, gunSlow: false },
     // Comparison tab: the cut that was put back when another number was chosen.
@@ -130,20 +134,22 @@
         <div class="card flow">
           <p id="tool-guide" class="guide">${U('鍵がなくても開くのは、なぜでしょうか。テンションレンチを使ってテンション（回す力）をかけながら、細い棒（ピック）でピンを1本ずつ押し上げます。', 'Why can a lock open with no key? Use a tension wrench to apply tension (a turning force) and lift each pin with a pick.')}</p>
           <div class="tool-head">
-            <div class="mode-switch" role="radiogroup" aria-labelledby="tool-mode-label"><span id="tool-mode-label" class="mode-label">${U('道具','Tool')}</span>${radio('tool-mode-pick','ピック','Pick')}${radio('tool-mode-gun','ピックガン','Pick gun')}${radio('tool-mode-electric','電動<span class="mode-tail">ピックガン</span>','Electric',U('電動ピックガン','Electric pick gun'))}</div>
+            <div class="mode-switch" role="radiogroup" aria-labelledby="tool-mode-label"><span id="tool-mode-label" class="mode-label">${U('道具','Tool')}</span>${radio('tool-mode-pick','ピック','Pick')}${radio('tool-mode-gun','ピックガン','Pick gun')}${radio('tool-mode-electric','電動<span class="mode-tail">ピックガン</span>','Electric',U('電動ピックガン','Electric pick gun'))}${radio('tool-mode-bump','バンプ<span class="mode-tail">キー</span>','Bump<span class="mode-tail"> key</span>',U('バンプキー','Bump key'))}</div>
             <span class="tool-head-rule" aria-hidden="true"></span>
-            <label class="tension-switch" for="tool-tension"><input type="checkbox" role="switch" id="tool-tension"><span class="switch-track" aria-hidden="true"></span><span class="tension-label">${U('レンチで回す力をかける','Apply tension').replace('で','で<wbr>').replace('力を','力を<wbr>')}</span></label>
+            <label class="tension-switch" for="tool-tension"><input type="checkbox" role="switch" id="tool-tension"><span class="switch-track" aria-hidden="true"></span><span class="tension-label" data-tool-mode="pick gun electric">${U('レンチで回す力をかける','Apply tension').replace('で','で<wbr>').replace('力を','力を<wbr>')}</span><span class="tension-label" data-tool-mode="bump" hidden>${U('鍵を軽く回す','Turn the key lightly').replace('を','を<wbr>')}</span></label>
           </div>
           <div id="tool-stage" class="stage stage-tool" data-view="${state.toolView}">
             <button type="button" id="tool-view-toggle" class="view-toggle" role="switch" aria-checked="${state.toolView==='front'}" aria-label="${U('正面から見る', 'Front view')}"><span class="view-toggle-track"><span data-view="side">${U('横から', 'Side')}</span><span data-view="front">${U('正面から', 'Front')}</span></span></button>
             ${svg('tool-side','stage-side')}${svg('tool-front','stage-front')}
           </div>
           <div id="tool-status" class="status status-fixed status-tool" role="status"><strong id="tool-title"></strong><p id="tool-body"></p><p id="tool-aha" class="aha"><b class="aha-label">${U('なるほど', 'Aha')}</b><span id="tool-aha-text"></span></p></div>
-          <div id="gun-strength" class="gun-strength" role="radiogroup" aria-labelledby="gun-strength-label" data-tool-mode="gun"><span id="gun-strength-label" class="gun-strength-label">${U('強さ','Strength')}</span>${radio('gun-weak','弱い','Weak')}${radio('gun-normal','ふつう','Normal')}${radio('gun-strong','強い','Strong')}</div>
+          <div id="bump-variant" class="gun-strength bump-variant" role="radiogroup" aria-labelledby="bump-variant-label" data-tool-mode="bump"><span id="bump-variant-label" class="gun-strength-label">${U('鍵','Key')}</span>${radio('bump-filed','削った鍵','Filed key')}${radio('bump-thick','輪が厚い','Thick ring')}${radio('bump-tipless','先が元のまま','Unfiled tip')}</div>
+          <div id="gun-strength" class="gun-strength" role="radiogroup" aria-labelledby="gun-strength-label" data-tool-mode="gun bump"><span id="gun-strength-label" class="gun-strength-label">${U('強さ','Strength')}</span>${radio('gun-weak','弱い','Weak')}${radio('gun-normal','ふつう','Normal')}${radio('gun-strong','強い','Strong')}</div>
           <div id="elec-row" class="actions" data-tool-mode="electric">${button('elec-insert','鍵穴に入れる','Put the needle in')}${button('elec-switch','スイッチを入れる','Switch on')}</div>
+          <div id="bump-row" class="actions" data-tool-mode="bump">${button('bump-insert','鍵を入れる','Insert key')}${button('bump-strike','たたく','Strike')}</div>
           <div id="tool-actions" class="actions actions-one"><button type="button" id="gun-fire" data-tool-mode="gun">${U('引き金を引く','Pull the trigger')}</button><button type="button" id="tool-turn" aria-describedby="tool-why">${U('内筒を回す','Turn the plug')}</button></div>
           <p id="tool-why" class="why"></p>
-          <details id="gun-slow" data-tool-mode="gun electric"${state.open.gunSlow?' open':''}><summary>${U('速さと最初に戻す', 'Speed and start over')}</summary><div class="fold">
+          <details id="gun-slow" data-tool-mode="gun electric bump"${state.open.gunSlow?' open':''}><summary>${U('速さと最初に戻す', 'Speed and start over')}</summary><div class="fold">
             <p class="small">${U('「ゆっくり」にすると、上ピンが跳ねる様子を見やすくなります。','“Slow” makes it easier to watch the driver pins jump.')}</p>
             <div class="speed-row"><label for="gun-speed">${U('動きの速さ','Speed')}</label><select id="gun-speed"><option value="slow">${U('ゆっくり','Slow')}</option><option value="normal">${U('ふつう','Normal')}</option><option value="fast">${U('はやい','Fast')}</option></select>${button('gun-reset','最初に戻す','Start over')}</div>
           </div></details>
@@ -163,9 +169,11 @@
             <label for="tool-layout">${U('穴のずれ方','Hole offsets')}<select id="tool-layout"><option value="a">${U('ずれ方A','Pattern A')}</option><option value="b">${U('ずれ方B','Pattern B')}</option></select></label></div>
             <p class="small">${U('回す向きや穴のずれ方を変えると、挟まれる順番が変わります。順番は錠前1個ごとに違い、外からは見えません。変えたときは、上に残った上ピンがすべて元に戻ります。', 'Changing the turning direction or the hole offsets changes the order in which the pins get pinched. Every lock has its own order, and it cannot be seen from outside. When you change either one, every driver pin that stayed up drops back.')}</p>
           </div></details>
-          <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="pick" data-tool-mode="pick">${U('灰色の棒：ピック','Gray rod: pick')}</span><span class="pick" data-tool-mode="gun">${U('灰色：ピックガンと、その先の平たい棒（針）','Gray: pick gun and the flat rod at its tip (the needle)')}</span><span class="pick" data-tool-mode="electric">${U('濃い灰色：電動ピックガン（赤いつまみがスイッチ）と、その先の平たい棒（針）','Dark gray: electric pick gun (the red knob is its switch) and the flat rod at its tip (the needle)')}</span><span class="wrench">${U('紫の棒：テンションレンチ','Purple bar: tension wrench')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="set-mark">${U('緑：上に残った上ピン（下にすきまができる）','Green: driver pin that stayed up (a gap opens below it)')}</span><span class="binding-mark" data-tool-mode="pick electric">${U('赤茶の矢印：いま挟まれているピン','Red-brown arrow: pin pinched right now')}</span><span class="blocked-mark" data-tool-mode="pick electric">${U('赤茶の×：上げすぎた下ピン','Red-brown ×: key pin lifted too far')}</span><span class="blocked-mark" data-tool-mode="gun">${U('赤茶の×：シアラインまで届かなかった上ピン','Red-brown ×: driver pin that fell short of the shear line')}</span></div>
+          <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="pick" data-tool-mode="pick">${U('灰色の棒：ピック','Gray rod: pick')}</span><span class="pick" data-tool-mode="gun">${U('灰色：ピックガンと、その先の平たい棒（針）','Gray: pick gun and the flat rod at its tip (the needle)')}</span><span class="key" data-tool-mode="bump">${U('金：バンプキー（肩の黒っぽい輪はゴムの輪）。灰色：バンプハンマー','Gold: bump key (the dark ring on its shoulder is the rubber ring). Gray: bump hammer')}</span><span class="pick" data-tool-mode="electric">${U('濃い灰色：電動ピックガン（赤いつまみがスイッチ）と、その先の平たい棒（針）','Dark gray: electric pick gun (the red knob is its switch) and the flat rod at its tip (the needle)')}</span><span class="wrench" data-tool-mode="pick gun electric">${U('紫の棒：テンションレンチ','Purple bar: tension wrench')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="set-mark">${U('緑：上に残った上ピン（下にすきまができる）','Green: driver pin that stayed up (a gap opens below it)')}</span><span class="binding-mark" data-tool-mode="pick electric">${U('赤茶の矢印：いま挟まれているピン','Red-brown arrow: pin pinched right now')}</span><span class="blocked-mark" data-tool-mode="pick electric">${U('赤茶の×：上げすぎた下ピン','Red-brown ×: key pin lifted too far')}</span><span class="blocked-mark" data-tool-mode="gun bump">${U('赤茶の×：シアラインまで届かなかった上ピン','Red-brown ×: driver pin that fell short of the shear line')}</span></div>
           <p id="tool-drag-hint" class="small" data-tool-mode="pick">${U('番号の丸を押すと、ピックの先がそのピンの下に入ります。ピックは上下左右にドラッグでき、手を離すと下がります。番号の丸を選んでから上下の矢印キーを押しても、ピックを上げ下げできます。', 'Select a numbered circle and the tip of the pick goes under that pin. Drag the pick up, down, left, or right. It drops when you let go. You can also select a numbered circle and press the up and down arrow keys to raise and lower the pick.')}</p>
           <p id="gun-hint" class="small" data-tool-mode="gun">${U('強さを選んで「引き金を引く」を押すと、針が5本の下ピンを下から同時にたたきます。弱い・ふつう・強いで、上ピンが跳ねる高さが変わります。', 'Choose a strength and press “Pull the trigger.” The needle strikes all five key pins from below at the same time. Weak, Normal, and Strong change how high the driver pins jump.')}</p>
+          <p id="bump-hint" class="small" data-tool-mode="bump">${U('図のバンプキーを右へドラッグするか「鍵を入れる」を押すと、鍵は奥まで入り、バネに押されて少しだけ戻ります。「鍵」の3つで、削った鍵と、ゴムの輪が厚い鍵、先を削っていない鍵を比べられます。強さを選んで「たたく」を押すか、図の鍵の頭かバンプハンマーを押すと、鍵の頭をたたきます。図の鍵を選んで、左右の矢印キーで出し入れ、Enterキーでたたけます。削った量とゴムの輪の厚さは、見やすくするため実際より大きく描いています。', 'Drag the bump key in the diagram to the right, or press “Insert key.” The key goes all the way in, and the springs push it back a little. Under Key, compare the filed key with a key with a thick ring and a key with an unfiled tip. Choose a strength and press “Strike,” or press the head of the key or the bump hammer in the diagram, to strike the head of the key. You can also select the key in the diagram and use the left and right arrow keys to move it in and out, and Enter to strike. The filing and the thickness of the rubber ring are drawn larger than they really are, so that they can be seen.')}</p>
+          <p class="small tool-warning" data-tool-mode="bump">${U('この模型では、ピックガンと同じく、5本の上ピンが同じ高さだけ跳ねます。実物では、ピンの寸法やたたく力で跳ね方が変わり、いつも同じようには動きません。厚い輪と先を削っていない鍵の動きは、資料にある説明（ゴムの輪は1mmに満たない分しかつぶれないものを選ぶこと、肩と先の両方を削ること）をもとに、この模型の形から導いたものです。', 'In this model, as with the pick gun, all five driver pins jump by the same height. In a real lock, how far the pins jump depends on their sizes and on how hard the key is struck, so they do not always move the same way. How the keys with a thick ring and with an unfiled tip move is worked out from the shape of this model, following what the sources say: choose a ring that squeezes by less than 1 mm, and file both the shoulder and the tip.')}</p>
           <p id="elec-hint" class="small" data-tool-mode="electric">${U('図の電動ピックガンを右へドラッグすると、先が鍵穴に入ります。入れたあとは上下にドラッグして、針の高さを変えます。赤いつまみか「スイッチを入れる」で、針が震え始めます。図の電動ピックガンを選んで、矢印キー（左右で出し入れ、上下で高さ）とEnterキー（スイッチ）でも動かせます。', 'Drag the electric pick gun in the diagram to the right to put its tip in the lock. Once it is in, drag up or down to change the height of the needle. The red knob or “Switch on” starts the needle shaking. You can also select the electric pick gun and use the arrow keys (left and right to move it in and out, up and down for the height) and Enter (the switch).')}</p>
           <p class="small tool-warning" data-tool-mode="electric">${U('この模型では、震えの幅は決まっていて、針の高さだけで上ピンが上に残るかどうかが決まります。実物では、ピンの寸法や震え方で変わり、いつも同じようには動きません。', 'In this model, the needle always shakes by the same amount, and only the height of the needle decides whether a driver pin stays up. In a real lock, this depends on the pin sizes and on how the needle shakes, so the pins do not always move the same way.')}</p>
           <p class="small tool-warning" data-tool-mode="pick">${U('この模型では、穴のずれ方と回す向きだけで、挟まれる順番が決まります。力の強さや摩擦、開けにくくするための特別な形のピンは再現していません。', 'In this model, only the hole offsets and the turning direction decide the order in which pins get pinched. It does not reproduce how strong the force is, friction, or the specially shaped pins that make a lock harder to open.')}</p>
@@ -464,6 +472,7 @@
   // the lock to all the way in (must match diagrams.js).
   const ELEC_TRAVEL=412;
   const onElec=target=>state.toolMode==='electric'&&Boolean(target.closest('[data-elec-drag]'));
+  const onBump=target=>state.toolMode==='bump'&&Boolean(target.closest('[data-bump-drag]'));
   function bindToolDiagram() {
     const svg=$('tool-side');
     svg.setAttribute('tabindex','-1');
@@ -471,10 +480,13 @@
     // Some mobile browsers still pan over SVG hit paths with touch-action:none.
     // Reserve only a touch that starts on the pick; the diagram background scrolls.
     svg.addEventListener('touchstart',event=>{
-      if(event.cancelable&&state.toolAngle===0&&event.touches.length===1&&(onPick(svg,event.target,toolPoint(svg,event.touches[0]))||onElec(event.target)))event.preventDefault();
+      if(event.cancelable&&state.toolAngle===0&&event.touches.length===1&&(onPick(svg,event.target,toolPoint(svg,event.touches[0]))||onElec(event.target)||onBump(event.target)))event.preventDefault();
     },{passive:false});
     svg.addEventListener('click',event=>{
       if(elecGesture){elecGesture=false;return;}
+      if(bumpGesture){bumpGesture=false;return;}
+      // The hammer and the head of the bump key in the diagram strike, like the button.
+      if(state.toolMode==='bump'&&event.target.closest('[data-bump-strike]')){strikeBump();return;}
       // The red knob on the electric pick gun is its switch.
       if(state.toolMode==='electric'&&event.target.closest('[data-elec-switch]')){setElecOn(!state.elecOn);return;}
       if(toolGesture){toolGesture=false;return;}
@@ -484,6 +496,16 @@
       if(target)selectToolPin(Number(target.dataset.toolPin));
     });
     svg.addEventListener('keydown',event=>{
+      if(state.toolMode==='bump'&&event.target.closest('[data-bump-body]')){
+        // Left and right move the key out and in by one stop; Enter and Space strike.
+        const k=event.key;
+        if(k==='Enter'||k===' '){event.preventDefault();strikeBump();return;}
+        const step=k==='ArrowRight'||k==='End'?1:k==='ArrowLeft'||k==='Home'?-1:0;
+        if(!step)return;
+        event.preventDefault();
+        if(k==='End'||k==='Home')setBumpP(k==='End'?1:0);else stepBump(step);
+        renderTool();return;
+      }
       if(state.toolMode==='electric'&&event.target.closest('[data-elec-body]')){
         // Left and right move the needle out and in, up and down change its
         // height, Enter and Space work the switch.
@@ -503,6 +525,37 @@
       }else if(step){
         event.preventDefault();stepToolPin(Number(target.dataset.toolPin),step);
       }
+    });
+    // The bump key: drag it right and left. While dragging it follows the
+    // pointer; let go, and it settles at the nearest place it can rest.
+    svg.addEventListener('pointerdown',event=>{
+      if(state.toolMode!=='bump'||bumpDrag||state.toolAngle>0||state.playing||event.button!==0||event.isPrimary===false||!onBump(event.target))return;
+      const point=toolPoint(svg,event);if(!point)return;
+      event.preventDefault();bumpGesture=false;
+      bumpDrag={pointerId:event.pointerId,start:point,p:state.bumpP,strike:Boolean(event.target.closest('[data-bump-strike]'))};
+      svg.setPointerCapture(event.pointerId);event.target.closest('[data-bump-body]')?.focus({preventScroll:true});
+      state.toolView='side';renderTool();
+    });
+    svg.addEventListener('pointermove',event=>{
+      if(!bumpDrag||bumpDrag.pointerId!==event.pointerId)return;
+      const point=toolPoint(svg,event);if(!point)return;
+      event.preventDefault();
+      const dx=point.x-bumpDrag.start.x;
+      if(Math.abs(dx)>4)bumpGesture=true;
+      if(!bumpGesture)return;
+      state.bumpP=clamp(bumpDrag.p+dx/(C.BUMP_TRAVEL*3),0,1);state.bumpNote='';renderTool();
+    });
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,event=>{
+      if(!bumpDrag||bumpDrag.pointerId!==event.pointerId)return;
+      const drag=bumpDrag;bumpDrag=null;
+      if(svg.hasPointerCapture(event.pointerId))svg.releasePointerCapture(event.pointerId);
+      // A press on the hammer or the head that did not move strikes. Pointer
+      // capture sends the click to the diagram, so it is handled here.
+      if(type==='pointerup'&&drag.strike&&!bumpGesture){bumpGesture=true;setTimeout(()=>{bumpGesture=false;},0);strikeBump();return;}
+      const moved=state.bumpP;state.bumpP=drag.p;setBumpP(moved);
+      if(type!=='pointerup')bumpGesture=false;
+      setTimeout(()=>{bumpGesture=false;},0);
+      renderTool();
     });
     // The electric pick gun: drag it right and left to put the needle in and
     // take it out, and up and down to change the height of the needle. The
@@ -604,18 +657,18 @@
     setToolMechanism(C.updateTool(state.toolMechanism,{type:'configure',...settings}));
     // Switching the turning force off drops every pin back; say so once.
     if(settings.tension===false&&before.tension&&before.pins.some(pin=>pin.set||pin.retainedOverset))state.toolNote='released';
-    state.gunShot=null;state.gunNote='';
+    state.gunShot=null;state.gunNote='';state.bumpNote='';
     state.phase=state.toolInserted===1?'toolReady':'toolInsert';state.toolPhase=state.phase;render();
   }
   // Switching between the pick and the pick gun takes the pick out and drops
   // every driver pin back. The turning force stays as it was.
   function setToolMode(mode) {
-    if(state.toolAngle>0||state.toolMode===mode||!['pick','gun','electric'].includes(mode))return;
+    if(state.toolAngle>0||state.toolMode===mode||!['pick','gun','electric','bump'].includes(mode))return;
     pause();stopElec();
     state.toolMode=mode;state.toolInserted=0;state.toolLift=0;state.toolSelected=2;state.toolView='side';
     setToolMechanism(C.updateTool(state.toolMechanism,{type:'reset'}));
-    state.toolOrder=[];state.toolLastSet=null;state.toolNote='';state.gunShot=null;state.gunNote='';state.elecNote='';
-    state.phase=mode==='gun'?'toolReady':'toolInsert';state.toolPhase=state.phase;render();
+    state.toolOrder=[];state.toolLastSet=null;state.toolNote='';state.gunShot=null;state.gunNote='';state.elecNote='';state.bumpP=0;state.bumpNote='';
+    state.phase=mode==='gun'||mode==='bump'?'toolReady':'toolInsert';state.toolPhase=state.phase;render();
     // The pick gun adds a row of strengths. When the buttons have moved
     // below the screen, scroll just far enough to show them, keeping the
     // top of the diagram below the tab row.
@@ -641,9 +694,81 @@
     // The jump is seen from the side.
     state.toolView='side';start('gunFire');
   }
+  // ---- Bump key ----
+  // Where the key may rest: out of the lock, or in it (all the way in,
+  // pushed back a little by the springs).
+  const bumpStops=()=>[0,1];
+  const nearestStop=value=>bumpStops().reduce((a,b)=>Math.abs(b-value)<Math.abs(a-value)?b:a);
+  let bumpDrag=null,bumpGesture=false;
+  // Move the key to a stop. Taking it out of the lock also takes away the
+  // turning force, which is applied through the key: every pin drops back.
+  function setBumpP(value){
+    if(state.toolMode!=='bump'||state.toolAngle>0||state.playing)return;
+    const next=nearestStop(clamp(value,0,1));
+    state.bumpNote='';state.gunShot=null;state.gunNote='';state.toolNote='';
+    if(next===0&&state.bumpP>0&&state.toolMechanism.tension){
+      const held=sampleMech().setCount>0;
+      setToolMechanism(C.updateTool(state.toolMechanism,{type:'configure',tension:false}));
+      if(held)state.toolNote='released';
+    }
+    state.bumpP=next;
+  }
+  function stepBump(direction){
+    const stops=bumpStops(),i=stops.indexOf(nearestStop(state.bumpP));
+    setBumpP(stops[clamp(i+direction,0,stops.length-1)]);
+  }
+  function toggleBumpInsert(){
+    if(state.toolMode!=='bump'||state.toolAngle>0||state.playing)return;
+    setBumpP(state.bumpP>0?0:1);render();
+  }
+  // Strike the head of the key. It works only on a key resting in the lock;
+  // otherwise the status says why nothing happened.
+  // Choose the key to compare. The key is taken out of the lock.
+  function setBumpVariant(variant){
+    if(state.toolMode!=='bump'||state.toolAngle>0||state.playing||state.bumpVariant===variant)return;
+    setBumpP(0);state.bumpVariant=variant;render();
+  }
+  function strikeBump(){
+    if(state.toolMode!=='bump'||state.toolAngle>0||state.playing)return;
+    state.toolNote='';state.gunNote='';state.bumpNote='';
+    const shot=C.bumpStrike(state.toolMechanism,state.gunStrength,state.bumpP,state.bumpVariant);
+    if(shot.result==='notin'){state.gunShot=null;state.bumpNote=shot.result;render();return;}
+    state.gunShot=shot;state.gunProgress=0;
+    state.toolView='side';start('gunFire');
+  }
+  // How far the ring is squeezed during a strike (0 to 1 of BUMP_CRUSH): the
+  // hammer squeezes it and the key moves in a little; then the ring pushes
+  // the key back.
+  function bumpSqueezeNow(){
+    if(!(state.playing&&state.phase==='gunFire'&&state.gunShot&&state.bumpP===1))return 0;
+    const T=C.GUN_TIMING,q=state.gunProgress,smooth=x=>x*x*(3-2*x);
+    return q<=T.strike?smooth(q/T.strike):q<=T.hold?1:1-smooth((q-T.hold)/(1-T.hold));
+  }
+  // The pins with the bump key: the key pins rest on the key, and while a
+  // strike moves, the driver pins jump as with the pick gun.
+  function bumpPins(model){
+    const p=state.bumpP,squeeze=bumpSqueezeNow(),keyPins=C.bumpSample(p,squeeze,state.bumpVariant).pins,shot=state.gunShot;
+    const flying=shot&&state.playing&&state.phase==='gunFire'&&shot.result!=='kept';
+    const pose=flying?C.gunPose(shot,state.gunProgress):null;
+    const pins=model.pins.map((pin,i)=>{
+      const lift=keyPins[i].lift,boundary=C.LENGTHS[i]+lift,set=!flying&&pin.set;
+      const upperBottom=set?C.H:flying?Math.max(pose.bottoms[i],boundary):boundary,upperTop=upperBottom+C.TOP_LENGTH;
+      return {...pin,lift,boundary,set,binding:false,overset:false,retainedOverset:false,aligned:Math.abs(boundary-C.H)<1e-9,
+        upperBottom,upperTop,springLength:C.CEILING-upperTop,gap:set?Math.max(0,C.H-boundary):0};
+    });
+    // The hammer: how far it is from the head of the key (0 = touching).
+    const q=flying||(shot&&state.playing&&state.phase==='gunFire')?state.gunProgress:1,T=C.GUN_TIMING;
+    const hammer=q<=T.strike?1-q/T.strike:q<=2*T.strike?(q-T.strike)/T.strike:1;
+    return {pins,needle:0,top:Boolean(pose&&pose.top),bumpP:p,squeeze,hammer};
+  }
+  function bumpValueText(model){
+    const where=state.bumpP===0?U('鍵穴の外','outside the lock'):state.bumpP===1?U('鍵穴の中（バネに押されて少しだけ戻っている）','in the lock, pushed back a little by the springs'):U(`鍵穴に${Math.round(state.bumpP*100)}%入っている`,`${Math.round(state.bumpP*100)}% of the way in`);
+    return where+U(`、上に残った上ピン${model.setCount}本`,`, ${model.setCount} driver ${model.setCount===1?'pin':'pins'} staying up`);
+  }
   function resetGun() {
     // Like the pick's own start-over button: the turning force goes off too.
     pause();stopElec();state.toolAngle=0;state.toolView='side';state.gunShot=null;state.gunNote='';state.toolNote='';state.elecNote='';state.gunStrength='normal';
+    state.bumpP=0;state.bumpNote='';state.bumpVariant='filed';
     state.toolInserted=0;state.toolLift=0;
     setToolMechanism(C.createToolState());state.toolOrder=[];
     state.phase='toolReady';state.toolPhase=state.phase;render();
@@ -760,8 +885,11 @@
     on('tool-direction','change',e=>configureTool({direction:e.target.value}));
     on('tool-layout','change',e=>configureTool({layout:e.target.value}));
     on('tool-turn','click',turnTool);
-    radioGroup(['pick','gun','electric'],value=>'tool-mode-'+value,setToolMode);
+    radioGroup(['pick','gun','electric','bump'],value=>'tool-mode-'+value,setToolMode);
+    on('bump-insert','click',toggleBumpInsert);
+    on('bump-strike','click',strikeBump);
     radioGroup(['weak','normal','strong'],value=>'gun-'+value,setGunStrength);
+    radioGroup(['filed','thick','tipless'],value=>'bump-'+value,setBumpVariant);
     on('elec-insert','click',toggleElecInsert);
     on('elec-switch','click',()=>setElecOn(!state.elecOn));
     on('gun-fire','click',fireGun);
@@ -846,7 +974,7 @@
     const solved=state.quiz.filter(record=>record.right).length,first=state.quiz.filter(record=>record.first).length;
     setText('quiz-score',solved<5?U(`正解した問題：${solved}/5問`,`Solved: ${solved} of 5`):
       U(`1回目の答えで正解：5問中${first}問`,`Right on the first try: ${first} of 5`)+(first===5?U('。全問正解です。','. A perfect score.'):''));
-    for(let n=1;n<=15;n++){
+    for(let n=1;n<=20;n++){
       const number=String(n).padStart(2,'0'),show=state.quizBack!==null&&state.quizBack.card===number;
       $('theory-back-'+number).hidden=!show;
       if(show)setText('theory-back-'+number,state.quizBack.from?U(`カード${state.quizBack.from}に戻る`,`Back to card ${state.quizBack.from}`):U(`問${state.quizBack.q+1}に戻る`,`Back to question ${state.quizBack.q+1}`));
@@ -1080,6 +1208,67 @@
         pinched+(first?U(`まず${name(binding)}を押し上げます。`,` Push ${name(binding)} up first.`):U(`次は${name(binding)}を押し上げます。`,` Push ${name(binding)} up next.`)),
       aha:first?U('5つの穴は、わずかにずれて並んでいます。だから回す力をかけると、5本同時ではなく、まず1本だけが挟まれます。','The five holes are not in a perfectly straight row. So a turning force pinches just one pin first, not all five at once.'):''};
   }
+  // Title, up to three sentences, and an optional "aha" note for the bump key.
+  function bumpStatus(model) {
+    const count=U(`上に残った上ピン：${model.setCount}/5本`,`Driver pins staying up: ${model.setCount}/5`);
+    const shot=state.gunShot,ask=U('上のスイッチで鍵を軽く回して','Turn the key lightly with the switch above');
+    if(state.toolAngle===35)return {tone:'open',title:U('開きました','Unlocked'),
+      body:U('合わない鍵のまま、内筒が回りました。','The plug has turned with a key that does not fit.'),
+      aha:U('実物の錠前には、ピンの形を変えるなどして、この開け方を難しくしたものがあります。','Some real locks make this harder, for example by using specially shaped pins.')};
+    if(state.toolAngle>0)return {tone:'',title:state.playing?U('内筒が回っています','The plug is turning'):U('内筒を途中で止めました','The plug is stopped partway'),
+      body:U('鍵と下ピンは、内筒と一緒に回ります。上ピンとバネは外筒に残っています。','The key and the key pins turn together with the plug. The driver pins and springs stay in the housing.'),aha:''};
+    // Why the two keys to compare do not open the lock.
+    const why={thick:U('ゴムの輪が厚いので、鍵が奥まで入りません。下ピンが斜面に乗らず、たたいても押し上がりません。','The rubber ring is thick, so the key does not go in far enough. The key pins do not reach the ramps, and a strike does not push them up.'),
+      tipless:U('先を削っていないので、先が奥に当たって止まります。肩を削っても、鍵は奥まで入りません。','The tip is not filed, so it hits the back of the plug. Filing the shoulder alone does not let the key go further in.')}[state.bumpVariant]||'';
+    if(state.playing&&state.phase==='gunFire'&&why)return {tone:'',title:U('たたきました','Struck'),
+      body:U('バンプハンマーが鍵の頭をたたきました。','The bump hammer has struck the head of the key.'),aha:''};
+    if(state.playing&&state.phase==='gunFire')return {tone:'',title:U('たたきました','Struck'),
+      body:U('バンプハンマーが鍵の頭をたたき、ゴムの輪がわずかにつぶれて、鍵が少しだけ奥へ進みました。斜面が5本の下ピンを下から同時に突き上げ、上ピンだけが跳ね上がります。','The bump hammer has struck the head of the key. The rubber ring is squeezed a little, and the key moves in a little. The ramps strike all five key pins from below at once, and only the driver pins jump up.'),aha:''};
+    if(state.toolNote==='returned')return {tone:'',title:count,
+      body:U('元の位置に戻りました。回す力もなくなったので、上ピンは5本とも下がりました。','The plug is back where it started. The turning force is gone too, so all five driver pins have dropped back.'),aha:''};
+    if(state.toolNote==='released')return {tone:'',title:count,
+      body:U('鍵を回す力がなくなったので、ピンはすべて元に戻りました。','The key is no longer being turned, so every pin has dropped back.'),aha:''};
+    if(state.gunNote==='strength')return {tone:'',title:count,
+      body:U('強さを変えたので、上に残っていた上ピンは元に戻りました。もう一度たたいてください。','The strength has changed, so the driver pins that stayed up have dropped back. Strike again.'),aha:''};
+    if(state.bumpNote==='notin')return {tone:'',title:count,
+      body:U('バンプキーが鍵穴に入っていないので、たたいても何も起きません。先に「鍵を入れる」を押してください。','The bump key is not in the lock, so striking does nothing. Press “Insert key” first.'),aha:''};
+    if(shot&&shot.result==='kept')return {tone:'',title:count,
+      body:U('上ピンは、もう5本とも上に残っています。「内筒を回す」で開けられます。','All five driver pins have already stayed up. Press “Turn the plug” to open the lock.'),aha:''};
+    if(shot&&shot.result==='nopush')return {tone:'warn',title:count,
+      body:state.bumpVariant==='thick'?U('たたいても、鍵は輪がつぶれる分しか進まず、下ピンは切り込みの底から動きません。上ピンは跳ねません。','The strike moves the key in only as far as the ring can be squeezed, and the key pins stay on the bottoms of the cuts. The driver pins do not jump.'):U('たたいても、先が奥に当たっていて鍵が進みません。下ピンは押し上がらず、上ピンは跳ねません。','The tip is against the back of the plug, so the strike cannot move the key in. The key pins are not pushed up, and the driver pins do not jump.'),
+      aha:why};
+    if(shot){
+      const jump=shot.jump;
+      if(shot.result==='set')return {tone:'',title:count,
+        body:U(`上ピンが${jump}段跳ね、5本とも一度にシアラインを越えました。その一瞬に鍵と一緒に内筒がわずかに回り、上ピンが上に残りました。「内筒を回す」で開けます。`,`The driver pins jumped ${jump} steps and all five passed the shear line at once. In that instant the plug turned a tiny bit with the key, and they stayed up. Press “Turn the plug” to open.`),
+        aha:U('レンチがなくても、鍵を軽く回せば回す力がかかります。','No wrench is needed: turning the key lightly applies the force.')};
+      if(shot.result==='dropped')return {tone:'',title:count,
+        body:U('上ピンは跳ねましたが、回す力がないので、バネに押されて元に戻りました。上のスイッチで鍵を軽く回してから、もう一度たたいてください。','The driver pins jumped, but with no turning force the springs pushed them back down. Turn the key lightly with the switch above, then strike again.'),
+        aha:U('跳ねた上ピンを上に残すのは、わずかに回った内筒のふちです。','What keeps a jumping driver pin up is the edge of the plug, turned a tiny bit.')};
+      const short=shot.missed,many=short.length>1;
+      const sums=short.map(i=>U(`${i+1}番が${nw(`${C.LENGTHS[i]}＋${jump}＝${C.LENGTHS[i]+jump}`)}`,`pin ${i+1}: ${nw(`${C.LENGTHS[i]}+${jump}=${C.LENGTHS[i]+jump}`)}`)).join(U('、','; '));
+      return {tone:'warn',title:U(`越えきれなかった上ピン：${pinNames(short)}`,`Driver ${many?'pins':'pin'} that fell short: ${short.map(i=>i+1).join(', ')}`),
+        body:U(`上ピンは${jump}段跳ねましたが、${pinNames(short)}はシアラインに届かず、内筒と外筒をまたいだままでした。そのため内筒は回れず、5本とも戻りました。`,`The driver pins jumped ${jump} steps, but ${pinNames(short)} did not reach the shear line and stayed across the plug and the housing. So the plug could not turn, and all five dropped back.`),
+        aha:U(`上ピンの下端は、${sums}で、シアラインの10に届きません。`,`Bottom of the driver ${many?'pins':'pin'}: ${sums}. That is short of the shear line at 10.`)};
+    }
+    if(state.bumpP===0)return {tone:'',title:count,
+      body:U('まず、バンプキーを鍵穴に入れます。図の鍵を右へドラッグするか、「鍵を入れる」を押してください。','First, put the bump key in the lock. Drag the key in the diagram to the right, or press “Insert key.”'),
+      aha:{thick:U('この鍵は、肩のゴムの輪が厚くしてあります。','This key has a thick rubber ring on its shoulder.'),tipless:U('この鍵は、肩は削ってありますが、先は元のままです。','This key has its shoulder filed down, but its tip is not.')}[state.bumpVariant]||U('肩と先を少し削ってあるので、ふつうの鍵より少し奥まで入ります。','Its shoulder and tip are filed down a little, so it goes in a little further than a normal key.')};
+    if(state.bumpP<1)return {tone:'',title:count,
+      body:U('鍵を入れているところです。手を離すと、奥まで入るか、外へ出ます。','The key is on its way. Let go, and it goes all the way in or comes out.'),aha:''};
+    if(why&&!model.tension)return {tone:'',title:count,
+      body:state.bumpVariant==='thick'?U(`厚いゴムの輪がつっかえて、鍵が奥まで入りません。${ask}から、たたいてください。`,`The key is in, but the thick ring stops it before it is in as far as a normal key. ${ask}, then press “Strike.”`):U(`鍵を入れましたが、先が内筒の奥に当たって止まりました。${ask}から、「たたく」を押してください。`,`The key is in, but its tip hit the back of the plug. ${ask}, then press “Strike.”`),
+      aha:why};
+    if(why)return {tone:'',title:count,
+      body:U('鍵を軽く回しています。強さを選んで「たたく」を押すか、図の鍵の頭を押してください。','The key is being turned lightly. Choose a strength and press “Strike,” or press the head of the key in the diagram.'),
+      aha:why};
+    if(!model.tension)return {tone:'',title:count,
+      body:U(`鍵が奥まで入り、バネに押されて少しだけ戻っています。下ピンは斜面に少し乗っています。${ask}から、「たたく」を押してください。`,`The key has gone all the way in, and the springs have pushed it back a little. The key pins rest on the ramps. ${ask}, then press “Strike.”`),
+      aha:U('バンプキーでは、レンチの代わりに鍵そのものを軽く回します。','With a bump key, the key itself is turned lightly instead of a tension wrench.')};
+    return {tone:'',title:count,
+      body:U('鍵を軽く回しています。強さを選んで「たたく」を押すか、図の鍵の頭を押してください。','The key is being turned lightly. Choose a strength and press “Strike,” or press the head of the key in the diagram.'),
+      aha:U('たたくと鍵が少しだけ進み、ピーク（切り込みの間に残ったとがった部分）の斜面が5本の下ピンを同時に突き上げます。','A strike moves the key in a little, and the ramps of the peaks (the points left between the cuts) push all five key pins up at once.')};
+  }
   // The pins to draw with the electric pick gun. While the needle shakes in
   // the lock, the driver pins that have not stayed up bounce on it. With
   // reduced motion they stay still, and the diagram marks the shaking.
@@ -1163,30 +1352,33 @@
     return {pins,needle:pose.needle,top:pose.top};
   }
   function renderTool() {
-    const model=sampleMech(),turning=state.toolAngle>0,gun=state.toolMode==='gun',electric=state.toolMode==='electric';
-    const shown=gun?gunPins(model):electric?elecPins(model):{pins:model.pins,needle:0,top:false},pins=shown.pins;
+    const model=sampleMech(),turning=state.toolAngle>0,gun=state.toolMode==='gun',electric=state.toolMode==='electric',bump=state.toolMode==='bump',shooter=gun||bump;
+    const shown=gun?gunPins(model):electric?elecPins(model):bump?bumpPins(model):{pins:model.pins,needle:0,top:false},pins=shown.pins;
     const active=document.activeElement,focusedPin=$('tool-side').contains(active)?active.closest('[data-tool-pin]'):null;
     const focusedIndex=focusedPin?focusedPin.dataset.toolPin:null;
-    const shot=state.gunShot,settled=gun&&shot&&!(state.playing&&state.phase==='gunFire');
+    const shot=state.gunShot,settled=shooter&&shot&&shot.missed&&!(state.playing&&state.phase==='gunFire');
     // Pins that fell short are marked at the top of the jump, and on their
     // numbers once the shot is over.
-    const short=gun&&shot&&shot.result!=='kept'?shot.missed:[];
-    const draw={key:C.CORRECT,insertion:0,angle:state.toolAngle*(model.direction==='ccw'?-1:1),selected:state.toolSelected,lang:state.lang,mode:'tool',toolPosition:C.POSITIONS[state.toolSelected]/C.TIP,toolInserted:gun?0:state.toolInserted,toolLift:gun?0:state.toolLift,pins,toolModel:model,tension:model.tension,direction:model.direction,
+    const short=shooter&&shot&&shot.missed&&shot.result!=='kept'?shot.missed:[];
+    const draw={key:C.CORRECT,insertion:0,angle:state.toolAngle*(model.direction==='ccw'?-1:1),selected:state.toolSelected,lang:state.lang,mode:'tool',toolPosition:C.POSITIONS[state.toolSelected]/C.TIP,toolInserted:gun||bump?0:state.toolInserted,toolLift:gun||bump?0:state.toolLift,pins,toolModel:model,tension:model.tension,
+      bump,bumpP:shown.bumpP,bumpSqueeze:shown.squeeze,bumpVariant:state.bumpVariant,hammer:shown.hammer,bumpText:bump?bumpValueText(model):'',direction:model.direction,
       electric,elecOn:state.elecOn,elecShake:shown.shake||0,elecDragging:!!elecDrag,elecText:electric?elecValueText(model):'',
-      gun,needle:shown.needle,gunLocked:turning||(state.playing&&state.phase==='gunFire'),shortNow:shown.top?short:[],shortAfter:settled&&shot.result==='blocked'?short:[],
+      gun:gun,shooter,needle:shown.needle,gunLocked:turning||(state.playing&&state.phase==='gunFire'),shortNow:shown.top?short:[],shortAfter:settled&&shot.result==='blocked'?short:[],
       crop:!wide.matches,tall:narrow.matches,tight:narrow.matches,large:true};
     D.renderSide($('tool-side'),draw);D.renderFront($('tool-front'),draw);D.renderTop($('tool-top'),draw);
     // Parts that belong to only one of the two tools.
     document.querySelectorAll('#panel-tool [data-tool-mode]').forEach(node=>{node.hidden=!node.dataset.toolMode.split(' ').includes(state.toolMode);});
     $('tool-actions').classList.toggle('actions-one',!gun);
-    $('tool-side').setAttribute('aria-describedby',gun?'gun-hint':electric?'elec-hint':'tool-drag-hint');
+    $('tool-side').setAttribute('aria-describedby',gun?'gun-hint':electric?'elec-hint':bump?'bump-hint':'tool-drag-hint');
     setText('tool-guide',gun?U('テンション（回す力）をかけて引き金を引くと、ピックガンの針が5本のピンを一度にたたきます。','Apply tension (a turning force) and pull the trigger. The needle of the pick gun strikes all five pins at once.'):
+      bump?U('バンプキーは、鍵山を全部いちばん低く切った鍵です。鍵を軽く回しながら、鍵の頭をたたいて、5本のピンを一度に跳ね上げます。','A bump key has every cut at the lowest height. Turn the key lightly and strike its head to make all five pins jump at once.'):
       electric?U('電動ピックガンは、スイッチを入れると針が震え続けます。先を鍵穴に入れてからスイッチを入れ、針の高さを少しずつ変えます。','The needle of an electric pick gun keeps shaking while it is switched on. Put its tip in the lock first, switch it on, then change the height of the needle little by little.'):
       U('鍵がなくても開くのは、なぜでしょうか。テンションレンチを使ってテンション（回す力）をかけながら、細い棒（ピック）でピンを1本ずつ押し上げます。', 'Why can a lock open with no key? Use a tension wrench to apply tension (a turning force) and lift each pin with a pick.'));
     const switchLocked=turning||state.playing;
     // Radio groups: the chosen one is the stop for the Tab key.
-    for(const mode of ['pick','gun','electric']){const node=$('tool-mode-'+mode),chosen=state.toolMode===mode;node.setAttribute('aria-checked',chosen);node.tabIndex=chosen?0:-1;node.disabled=switchLocked&&!chosen;}
+    for(const mode of ['pick','gun','electric','bump']){const node=$('tool-mode-'+mode),chosen=state.toolMode===mode;node.setAttribute('aria-checked',chosen);node.tabIndex=chosen?0:-1;node.disabled=switchLocked&&!chosen;}
     for(const strength of ['weak','normal','strong']){const node=$('gun-'+strength),chosen=state.gunStrength===strength;node.setAttribute('aria-checked',chosen);node.tabIndex=chosen?0:-1;node.disabled=switchLocked&&!chosen;}
+    for(const variant of ['filed','thick','tipless']){const node=$('bump-'+variant),chosen=state.bumpVariant===variant;node.setAttribute('aria-checked',chosen);node.tabIndex=chosen?0:-1;node.disabled=switchLocked&&!chosen;}
     // Electric: put the needle in or take it out, and the switch.
     setText('elec-insert',state.toolInserted===1?U('鍵穴から出す','Take the needle out'):U('鍵穴に入れる','Put the needle in'));
     $('elec-insert').disabled=turning||state.playing;
@@ -1195,6 +1387,12 @@
     $('elec-insert').classList.toggle('primary',electric&&state.toolInserted<1&&!state.elecOn);
     $('elec-switch').classList.toggle('primary',electric&&!turning&&!model.canTurn&&(state.elecOn?state.toolInserted<1:state.toolInserted===1));
     const firing=state.playing&&state.phase==='gunFire',fireLocked=turning||firing;
+    // Bump key: put it in or take it out, and strike.
+    setText('bump-insert',state.bumpP>0?U('鍵を抜く','Pull key out'):U('鍵を入れる','Insert key'));
+    $('bump-insert').disabled=turning||state.playing;
+    $('bump-strike').setAttribute('aria-disabled',String(fireLocked));$('bump-strike').dataset.locked=fireLocked;
+    $('bump-insert').classList.toggle('primary',bump&&state.bumpP===0);
+    $('bump-strike').classList.toggle('primary',bump&&state.bumpP>0&&!model.canTurn&&!turning);
     $('gun-fire').setAttribute('aria-disabled',String(fireLocked));$('gun-fire').dataset.locked=fireLocked;
     $('gun-fire').classList.toggle('primary',gun&&!model.canTurn&&!turning);
     $('tool-side').classList.toggle('is-dragging',!!toolDrag);
@@ -1206,9 +1404,9 @@
     ['tool-tension','tool-direction','tool-layout'].forEach(id=>$(id).disabled=turning||state.playing);
     $('tool-lift').value=state.toolLift;$('tool-lift-value').textContent=state.toolLift.toFixed(2);$('tool-lift').disabled=state.playing||turning;
     $('tool-release').disabled=state.toolLift===0||state.playing||turning;
-    panel.dataset.inserted=state.toolInserted;panel.dataset.elecOn=state.elecOn;panel.dataset.order=state.toolOrder.map(i=>i+1).join(' ');
-    const status=gun?gunStatus(model):electric?elecStatus(model):toolStatus(model);
-    $('tool-status').setAttribute('aria-live',state.playing||toolDrag||elecDrag||(electric&&state.elecOn)?'off':'polite');
+    panel.dataset.inserted=state.toolInserted;panel.dataset.elecOn=state.elecOn;panel.dataset.bump=state.bumpP===0?'out':state.bumpP===1?'in':'partly';panel.dataset.variant=state.bumpVariant;panel.dataset.order=state.toolOrder.map(i=>i+1).join(' ');
+    const status=gun?gunStatus(model):electric?elecStatus(model):bump?bumpStatus(model):toolStatus(model);
+    $('tool-status').setAttribute('aria-live',state.playing||toolDrag||elecDrag||bumpDrag||(electric&&state.elecOn)?'off':'polite');
     setText('tool-title',status.title);setText('tool-body',status.body);setRich('tool-aha-text',status.aha);$('tool-aha').hidden=!status.aha;
     $('tool-status').classList.toggle('warn',status.tone==='warn');$('tool-status').classList.toggle('open',status.tone==='open');
     // One button turns the plug and brings it back. While the plug moves,
