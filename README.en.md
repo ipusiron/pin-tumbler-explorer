@@ -288,12 +288,12 @@ In a real lock, this depends on the pin sizes and on how the needle shakes, so t
 The cut heights of the bump key are `1` at all five positions, the lowest value in this model.
 With the key pins at the bottoms of the cuts, the break heights are `[8, 6, 9, 7, 8]`, and none reaches the shear line at `10`.
 Between neighbouring cuts, and behind the fifth cut, there is a peak of height `3` (five peaks).
-The flat bottom of each cut runs `1.5` to each side of its middle.
+As on the other keys, the flat bottom of each cut runs `4` to each side of its middle.
 The scale of the model takes one pin pitch, `24`, as about 4 mm (`1` is about 0.17 mm).
 The shoulder and the tip are filed down by `8` (about 1.3 mm), so the key goes in further than a normal key. The key is `144` long (the other keys are `132`). With the bump key, the lock is drawn a little longer for that reason.
 Put in the lock, the springs push the key back so that it rests `4.5` past where a normal key is all the way in. The rubber ring between the shoulder and the face of the lock is then `3.5` thick (about 0.6 mm).
-Every key pin then rests a little way up the shoulder-side ramp of its own cut, at a height of about `1.57`.
-A strike squeezes the ring by `3` (about 0.5 mm) and drives the key in by as much; all five key pins climb their ramps at the same moment (to about `2.14`), and only then do the driver pins jump. Afterward, the ring pushes the key back.
+Every key pin then rests just past the flat bottom, a little way up the shoulder-side ramp of its own cut, at a height of about `1.13`.
+A strike squeezes the ring by `3` (about 0.5 mm) and drives the key in by as much; all five key pins climb their ramps at the same moment (to about `1.88`), and only then do the driver pins jump. Afterward, the ring pushes the key back.
 The filing and the thickness of the ring are larger than on a real key, so that they can be seen.
 The jump heights, the driver pins that fall short, and the rule for staying up are the same as for the pick gun (the same function).
 Striking a key that is not in the lock does nothing.

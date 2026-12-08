@@ -15,6 +15,8 @@
   const TOP_LENGTH = 6;
   const CEILING = 24;
   const TIP = 132;
+  // Half the width of the flat bottom of every cut, on every key.
+  const CUT_FLAT = 4;
   const ALIGNMENT_EPSILON = 1e-9;
 
   function validateKey(key) {
@@ -33,8 +35,8 @@
     const heights = validateKey(key);
     const points = [{ x: 0, y: heights[0] }];
     POSITIONS.forEach(function (x, index) {
-      points.push({ x: x - 4, y: heights[index] });
-      points.push({ x: x + 4, y: heights[index] });
+      points.push({ x: x - CUT_FLAT, y: heights[index] });
+      points.push({ x: x + CUT_FLAT, y: heights[index] });
     });
     points.push({ x: TIP, y: 0 });
     return points;
@@ -435,8 +437,9 @@
   // minimal-movement method. Every cut is the lowest one (1), so no break
   // reaches the shear line. Between neighbouring cuts the blade rises to a
   // peak (BUMP_PEAK), so each side of a peak is a slope (a ramp); there are
-  // five peaks, the fifth between the last cut and the tip. The bottoms of
-  // the cuts are narrow (BUMP_FLAT each side of the middle).
+  // five peaks, the fifth between the last cut and the tip. The cuts are cut
+  // like those of any key, so their flat bottoms are as wide (BUMP_FLAT,
+  // the same CUT_FLAT each side of the middle).
   // The shoulder and the tip are filed down (BUMP_SHAVE), so the key goes in
   // a little further than a normal key. A thin rubber ring sits between the
   // filed shoulder and the face of the lock. Pushed in, the key is pushed
@@ -454,7 +457,7 @@
   const BUMP_KEY = Object.freeze([1, 1, 1, 1, 1]);
   const BUMP_STEP = POSITIONS[1] - POSITIONS[0];
   const BUMP_PEAK = 3;
-  const BUMP_FLAT = 1.5;
+  const BUMP_FLAT = CUT_FLAT;
   const BUMP_SHAVE = 8;
   const BUMP_HOLD = 4.5;
   const BUMP_CRUSH = 3;
@@ -532,6 +535,7 @@
     TOP_LENGTH: TOP_LENGTH,
     CEILING: CEILING,
     TIP: TIP,
+    CUT_FLAT: CUT_FLAT,
     validateKey: validateKey,
     profile: profile,
     heightAt: heightAt,

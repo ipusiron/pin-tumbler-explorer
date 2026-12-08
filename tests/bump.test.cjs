@@ -20,6 +20,12 @@ test('the bump key has five cuts and five peaks of one shape, and its shoulder a
   const peaks = profile.filter((point, i) => i > 1 && point.y === core.BUMP_PEAK).map(point => point.x);
   // One peak between each pair of neighbouring cuts, and one behind the last cut.
   assert.deepEqual(peaks, core.POSITIONS.map(x => x + 12));
+  // The cuts are cut like those of any key: the flat bottoms are as wide.
+  assert.equal(core.BUMP_FLAT, core.CUT_FLAT);
+  assert.ok(core.profile([1, 1, 1, 1, 1]).some(point => point.x === core.POSITIONS[0] - core.CUT_FLAT));
+  // Resting in the lock, the key is in far enough that the pins are off the flat bottoms,
+  // and never further in than the filing lets it go.
+  assert.ok(core.BUMP_HOLD > core.BUMP_FLAT && core.BUMP_HOLD + core.BUMP_CRUSH <= core.BUMP_SHAVE);
   // Every cut is as wide and as low.
   for (const x of core.POSITIONS) {
     assert.ok(profile.some(point => point.x === x - core.BUMP_FLAT && point.y === 1) && profile.some(point => point.x === x + core.BUMP_FLAT && point.y === 1), String(x));
