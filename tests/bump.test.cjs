@@ -86,3 +86,15 @@ test('invalid strikes are rejected', function () {
   assert.throws(() => core.bumpStrike(withTension(), 'hard', core.BUMP_REST));
   assert.throws(() => core.bumpStrike(null, 'strong', core.BUMP_REST));
 });
+
+test('the bump hammer is one shape everywhere: a head along the key on a handle that hangs straight down, with a grip', function () {
+  const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'diagrams.js'), 'utf8');
+  const fn = source.slice(source.indexOf('function bumpHammer('), source.indexOf('function crossBadge('));
+  for (const part of ["part + '-handle'", "part + '-grip'", "part + '-head'", "part + '-face'"]) assert.ok(fn.includes(part), part);
+  // It swings about the bottom of the grip.
+  assert.match(fn, /rotate\(' \+ n\(-angle\) \+ ' ' \+ n\(pivotX\) \+ ' ' \+ n\(pivotY\)/);
+  // The tool tab and both learning diagrams use it, and the old slanting handle is gone.
+  assert.equal((source.match(/bumpHammer\((g|svg), /g) || []).length, 2);
+  assert.match(source, /bumpHammer\(g, bowLeft - 2, cy, 1, 12 \* clamp/);
+  assert.doesNotMatch(source, /bump-hammer-handle'|'#7a5a3a'/);
+});

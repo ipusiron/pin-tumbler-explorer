@@ -321,11 +321,10 @@
     if (state.bumpRing) {
       el(g, 'rect', { x: n(keyX), y: n(ringTop), width: n(thick), height: n(ringBottom - ringTop), rx: n(Math.min(12, thick / 2)), fill: BUMP_RING_COLOR, 'fill-opacity': .45, stroke: BUMP_RING_COLOR, 'stroke-width': 3, 'pointer-events': 'none', 'data-part': 'bump-ring', 'data-thickness': n(thick) });
     }
-    // The hammer: a short head that meets the back of the key head, on a
-    // handle that runs back and a little down, above the names.
-    const away = 12 * clamp(state.hammer === undefined ? 1 : state.hammer, 0, 1), hx = bowLeft - 2 - away;
-    el(g, 'path', { d: 'M ' + n(hx - 20) + ' ' + n(cy + 6) + ' L ' + n(hx - 120) + ' ' + n(cy + 30), fill: 'none', stroke: '#7a5a3a', 'stroke-width': 9, 'stroke-linecap': 'round', 'pointer-events': 'none', 'data-part': 'bump-hammer-handle' });
-    el(g, 'rect', { x: n(hx - 26), y: n(cy - 26), width: 26, height: 52, rx: 6, fill: '#798597', stroke: '#414f62', 'stroke-width': 2, 'pointer-events': 'none', 'data-part': 'bump-hammer' });
+    // The bump hammer: its face meets the back of the head of the key, along
+    // the key; the handle hangs straight down, left of the names. Between
+    // strikes it is swung back; a strike swings it in about the grip.
+    bumpHammer(g, bowLeft - 2, cy, 1, 12 * clamp(state.hammer === undefined ? 1 : state.hammer, 0, 1), 'bump-hammer');
     // Names, apart from each other, each with a leader to its own part:
     // the ring's name just left of the face of the lock, the key's name
     // lower down at the left, under the head.
@@ -350,7 +349,37 @@
     if (hit) while (hit.nextSibling) g.insertBefore(hit.nextSibling, hit);
     // It reaches from the hammer over the head to the neck before the
     // shoulder, so enough of it stays in the narrow window to press.
-    keep(hit, 'rect', { x: n(bowLeft - 40), y: n(cy - 80), width: n(keyX - 10 - bowLeft + 40), height: 160, fill: 'transparent', 'pointer-events': 'all', class: 'gun-trigger-target', 'data-bump-strike': 'true', 'data-bump-drag': 'true', 'data-locked': String(Boolean(state.gunLocked)), 'aria-hidden': 'true', 'data-part': 'bump-strike-hit' });
+    keep(hit, 'rect', { x: n(bowLeft - 130), y: n(cy - 80), width: n(keyX - 10 - bowLeft + 130), height: 160, fill: 'transparent', 'pointer-events': 'all', class: 'gun-trigger-target', 'data-bump-strike': 'true', 'data-bump-drag': 'true', 'data-locked': String(Boolean(state.gunLocked)), 'aria-hidden': 'true', 'data-part': 'bump-strike-hit' });
+    return g;
+  }
+
+  // A bump hammer, drawn for this tool after the shape of bump hammers on
+  // sale: a short cylinder of hard plastic as the head, its flat end the
+  // striking face, fixed across the top of a long, thin, flat handle that
+  // flexes, with a rubber grip on its lower half. The face points along the
+  // key (to the right) and the handle hangs straight down from the back of
+  // the head. angle swings the whole hammer back about the bottom of the
+  // grip (degrees, counterclockwise). s scales it; length, if given, is the
+  // length of the handle below the middle of the head.
+  function bumpHammer(parent, face, cy, s, angle, part, length) {
+    const head = 80 * s, tall = 100 * s, thick = 12 * s, grip = 22 * s;
+    length = length || 280 * s;
+    const back = face - head, pivotX = back + thick / 2, pivotY = cy + length;
+    const g = el(parent, 'g', { 'data-part': part, 'pointer-events': 'none', transform: 'rotate(' + n(-angle) + ' ' + n(pivotX) + ' ' + n(pivotY) + ')' });
+    // The flexible handle: a thin strip seen edge on.
+    el(g, 'rect', { x: n(back), y: n(cy - tall / 2), width: n(thick), height: n(length), rx: n(thick / 2), fill: '#9aa6b4', stroke: '#5d6876', 'stroke-width': 1.2 * Math.max(s, .6), 'data-part': part + '-handle' });
+    // The rubber grip on the lower part, with a few ribs.
+    const gripTop = cy + tall / 2 + (length - tall / 2) * .3;
+    el(g, 'rect', { x: n(pivotX - grip / 2), y: n(gripTop), width: n(grip), height: n(pivotY - gripTop), rx: n(grip / 2.5), fill: '#2b3038', stroke: '#14171b', 'stroke-width': 1.2 * Math.max(s, .6), 'data-part': part + '-grip' });
+    for (let y = gripTop + 14 * s; y < pivotY - 8 * s; y += 14 * s) {
+      line(g, pivotX - grip / 2 + 2 * s, y, pivotX + grip / 2 - 2 * s, y, { stroke: '#4a515c', 'stroke-width': 1.4 * Math.max(s, .6) });
+    }
+    // The head: a short cylinder of hard plastic, seen from the side, with
+    // its flat striking face on the right.
+    el(g, 'rect', { x: n(back), y: n(cy - tall / 2), width: n(head), height: n(tall), rx: n(5 * s), fill: '#3c434e', stroke: '#1c2026', 'stroke-width': 1.6 * Math.max(s, .6), 'data-part': part + '-head' });
+    el(g, 'rect', { x: n(face - 12 * s), y: n(cy - tall / 2), width: n(12 * s), height: n(tall), rx: n(4 * s), fill: '#59626f', stroke: '#1c2026', 'stroke-width': 1.2 * Math.max(s, .6), 'data-part': part + '-face' });
+    // A highlight along the top of the cylinder.
+    line(g, back + 8 * s, cy - tall / 2 + 12 * s, face - 18 * s, cy - tall / 2 + 12 * s, { stroke: '#6f7987', 'stroke-width': 4 * s, 'stroke-linecap': 'round' });
     return g;
   }
 
@@ -1188,10 +1217,11 @@
       key.setAttribute('data-part', 'bump-learning-key');
       // The thin rubber ring on the shoulder.
       el(svg, 'rect', { x: shoulder, y: up(6.1), width: 24 * sx, height: up(-3.1) - up(6.1), rx: 7, fill: ringDark, 'fill-opacity': .45, stroke: ringDark, 'stroke-width': 2.4, 'data-part': 'bump-learning-ring' });
-      // The bump hammer at the back of the head.
-      const bowLeft = shoulder - 62 * sx, cy = up(1.4);
-      el(svg, 'path', { d: 'M ' + n(bowLeft - 14) + ' ' + n(cy + 4) + ' L ' + n(bowLeft - 46) + ' ' + n(cy + 16), fill: 'none', stroke: '#7a5a3a', 'stroke-width': 6, 'stroke-linecap': 'round' });
-      el(svg, 'rect', { x: n(bowLeft - 20), y: n(cy - 18), width: 18, height: 36, rx: 4, fill: '#798597', stroke: '#414f62', 'stroke-width': 1.6, 'data-part': 'bump-learning-hammer' });
+      // The bump hammer at the back of the head, the same shape as in the
+      // "Open with tools" tab: touching the head at the moment of the strike,
+      // a little apart before it.
+      const bowLeft = shoulder - 62 * sx, cy = up(1.4), hs = tools ? .4 : .34, strikeFace = bowLeft - (tools ? 4 : 1), handle = tools ? 96 : 56;
+      bumpHammer(svg, strikeFace, cy, hs, 0, 'bump-learning-hammer', handle);
       // Names, each with a leader to its own part.
       const name = function (x, y, content, anchor, color, toX, toY, fromY) {
         label(x, y, content, { 'font-size': 18, 'text-anchor': anchor, fill: color });
@@ -1203,11 +1233,9 @@
         name(ringX - 4, 40, en ? 'Rubber ring' : 'ゴムの輪', 'middle', ringDark, ringX, up(6.1) - 3, 46);
         name(peakX, 40, en ? 'Peak' : 'ピーク', 'middle', C.keyEdge, peakX, up(core.BUMP_PEAK) - 3, 46);
         name(cutX + 18, 40, en ? 'Cut' : '切り込み', 'middle', C.keyEdge, cutX, up(1) - 3, 46);
-        name(bowLeft - 20, 214, en ? 'Bump hammer' : 'バンプハンマー', 'start', '#414f62', bowLeft - 11, cy + 21, 196);
+        name(4, 232, en ? 'Bump hammer' : 'バンプハンマー', 'start', '#414f62', strikeFace - 80 * hs + 6 * hs, cy + handle + 3, 214);
         name(at(70), 214, en ? 'Bump key' : 'バンプキー', 'middle', C.keyEdge, at(70), below + 3, 196);
       } else {
-        label(6, cy + 42, en ? 'Strike' : 'たたく', { 'font-size': 18, 'text-anchor': 'start', fill: C.blocked });
-        el(svg, 'polygon', { points: n(bowLeft - 34) + ',' + n(cy - 24) + ' ' + n(bowLeft - 34) + ',' + n(cy - 12) + ' ' + n(bowLeft - 24) + ',' + n(cy - 18), fill: C.blocked });
         name(ringX, 246, en ? 'Rubber ring' : 'ゴムの輪', 'middle', ringDark, ringX, up(-3.1) + 3, 228);
         name(at(96), 246, en ? 'Bump key' : 'バンプキー', 'middle', C.keyEdge, at(96), below + 3, 228);
       }
