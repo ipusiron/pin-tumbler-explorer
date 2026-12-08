@@ -144,7 +144,7 @@ With the operating system's reduced-motion setting enabled, the diagram does not
 
 ### Open the lock with a bump key
 
-1. In the "Open with tools" tab, choose Bump (Bump key on a wide screen) under Tool above the diagram. The diagram shows a bump key, a thin rubber ring on its shoulder, and a bump hammer. The bump key has the same head as the key in "Open with a key," and every cut is at the deepest depth (every cut height is the lowest). Between neighbouring cuts a pointed part, the peak, is left, with a slope on each side, the ramp. The shoulder and the tip are also filed down a little (dotted lines in the diagram show what was filed off).
+1. In the "Open with tools" tab, choose Bump (Bump key on a wide screen) under Tool above the diagram. The diagram shows a bump key, a thin rubber ring on its shoulder, and a bump hammer. The bump key has the same head as the key in "Open with a key," and every cut is at the deepest depth (every cut height is the lowest). Between neighbouring cuts a pointed part, the peak, is left, with a slope on each side, the ramp. The shoulder and the tip are also filed down a little.
 2. Drag the key in the diagram to the right, or press Insert key. The key goes all the way in, and the springs push it back a little. The rubber ring sits between the shoulder and the face of the lock, and every key pin rests a little way up the ramp of its own cut.
 3. Turn on the Turn the key lightly switch to its right. With a bump key, the key itself applies the turning force, instead of a tension wrench.
 4. Under Strength, choose Weak, Normal, or Strong, and press Strike. Pressing the head of the key or the bump hammer in the diagram does the same. The ring is squeezed a little and the key moves in a little; the ramps strike all five key pins at once, and only the driver pins jump up. Afterward, the ring pushes the key back to where it was, so it can be struck again.
@@ -156,6 +156,18 @@ Striking a key that is not in the lock does nothing.
 Pulling the key out also takes away the turning force, so the driver pins that stayed up drop back.
 Changing the strength, switching off Turn the key lightly, switching to another tool, or Start over drops them too.
 A bump key can also be used another way: with an unfiled shoulder, pushed all the way in, pulled back one pin, and then struck. This model lets you move only the minimal-movement method; card 15 in Learn explains the method of pulling back one pin.
+
+#### Compare the filing and the ring
+
+Under Key, switch between three keys to compare them. Switching takes the key out of the lock.
+
+| Key | Put in | Struck | Driver pins staying up (turning force on, Strong) |
+|---|---|---|---|
+| Filed key (default) | Goes all the way in; the key pins rest on the ramps | Moves in a little; the key pins climb the ramps | 5 |
+| Thick ring | The thick ring stops it before it is in as far as a normal key; the key pins stay on the bottoms of the cuts | Moves in only as far as the ring squeezes; the key pins do not leave the bottoms | 0 |
+| Unfiled tip | The tip hits the back of the plug, where a normal key stops | Cannot move in, because the tip is against the back | 0 |
+
+How the keys with a thick ring and with an unfiled tip move is worked out from the shape of this model, following what the sources say: choose a ring that squeezes by less than 1 mm, and file both the shoulder and the tip.
 
 ### Display and keyboard controls
 
@@ -171,7 +183,7 @@ Space toggles the tension switch, and arrow keys move a slider.
 | Key in the diagram | Left and Right move it 5% at a time; Home and End move it to either end |
 | Numbered circles in the "Open with a key" tab | Enter or Space shows that pin from the front |
 | Numbered circles in the "Open with tools" tab | Enter or Space puts the tip of the pick under that pin; Up and Down raise and lower the pick |
-| The Tool and Strength rows | Left and Right move to the next choice |
+| The Tool, Key, and Strength rows | Left and Right move to the next choice |
 | Electric pick gun in the diagram | Left and Right move it in and out; Up and Down change the needle height; Enter or Space works the switch |
 | Bump key in the diagram | Left and Right move it out and in; Enter or Space strikes it |
 | Help | Esc closes it |
@@ -298,6 +310,9 @@ The filing and the thickness of the ring are larger than on a real key, so that 
 The jump heights, the driver pins that fall short, and the rule for staying up are the same as for the pick gun (the same function).
 Striking a key that is not in the lock does nothing.
 Turning the key lightly is treated the same as tension (only on or off).
+The two keys to compare have their shoulders filed by as much. With Thick ring, the ring where the key rests is `10` thick (about 1.7 mm), and the key stops `2` short of where a normal key is all the way in. Squeezed by `3`, it goes only `1` past that, and the key pins do not leave the flat bottoms of the cuts (`4` to each side of the middle).
+With Unfiled tip, the tip keeps its length before filing, `152`, and hits the back of the plug where a normal key is all the way in. The key goes no further, and a strike cannot move it.
+In both, the key pins are not pushed up, so the driver pins do not jump (`bumpStrike` returns `nopush`).
 These are rules of this teaching model.
 In a real lock, this depends on the shape of the key and on how hard it is struck, so the pins do not always move the same way.
 

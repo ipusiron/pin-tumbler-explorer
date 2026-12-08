@@ -282,8 +282,8 @@
   // The bump key. It is cut from the same blank as the key in the key tab,
   // so it is drawn with the same head and blade; only the edge differs: all
   // cuts at the lowest height, a peak between neighbouring cuts and one
-  // more behind the last cut, and the shoulder and the tip filed down. Dotted
-  // lines show what was filed off. A thin rubber ring sits on the shoulder
+  // more behind the last cut, and the shoulder and the tip filed down (the
+  // key to compare with an unfiled tip keeps its tip). A rubber ring sits on the shoulder
   // (between the shoulder and the face of the lock). A bump hammer strikes
   // the head. The group is kept between redraws; only its contents change.
   const BUMP_RING_COLOR = '#25292f';
@@ -299,7 +299,8 @@
       return node;
     };
     const core = root.PinCore, sx = 3, sy = Y(0) - Y(1);
-    const p = clamp(state.bumpP, 0, 1), keyX = X(core.bumpOffset(p, p === 1 ? clamp(state.bumpSqueeze || 0, 0, 1) : 0));
+    const variant = Object.prototype.hasOwnProperty.call(core.BUMP_VARIANTS, state.bumpVariant) ? state.bumpVariant : 'filed', shape0 = core.BUMP_VARIANTS[variant];
+    const p = clamp(state.bumpP, 0, 1), keyX = X(core.bumpOffset(p, p === 1 ? clamp(state.bumpSqueeze || 0, 0, 1) : 0, variant));
     const attributes = {
       'data-part': 'bump-assembly', 'data-bump-body': 'true', class: 'tool-drag-target bump-body', role: 'slider',
       tabindex: rotated ? -1 : 0, 'aria-disabled': String(rotated), 'aria-orientation': 'horizontal',
@@ -310,16 +311,26 @@
     Object.keys(attributes).forEach(function (key) { g.setAttribute(key, String(attributes[key])); });
     const xAt = function (v) { return n(keyX + v * sx); };
     // One band along the blade takes the touch, like the key in the key tab.
-    band = keep(band, 'rect', { x: xAt(-core.BUMP_SHAVE), y: n(Y(-2.5) - 90), width: n((core.BUMP_TIP + core.BUMP_SHAVE) * sx), height: 90, fill: 'transparent', 'pointer-events': 'all', 'data-bump-drag': 'true', 'data-part': 'bump-hit-band', 'aria-hidden': 'true' });
-    const shape = keyShape(g, core.BUMP_KEY, keyX, Y(0), sx, sy, { small: false, profile: core.bumpProfile(), tip: core.BUMP_TIP, shave: core.BUMP_SHAVE, part: 'bump-key-shape' });
+    band = keep(band, 'rect', { x: xAt(-core.BUMP_SHAVE), y: n(Y(-2.5) - 90), width: n((shape0.tip + core.BUMP_SHAVE) * sx), height: 90, fill: 'transparent', 'pointer-events': 'all', 'data-bump-drag': 'true', 'data-part': 'bump-hit-band', 'aria-hidden': 'true' });
+    const shape = keyShape(g, core.BUMP_KEY, keyX, Y(0), sx, sy, { small: false, profile: core.bumpProfile(variant), tip: shape0.tip, shave: core.BUMP_SHAVE, part: 'bump-key-shape' });
     shape.setAttribute('pointer-events', 'none');
-    bumpFiled(g, xAt, function (v) { return n(Y(v)); }, 1.5);
+    shape.setAttribute('data-variant', variant);
+    // The key with an unfiled tip: its tip touches the back of the plug.
+    // A short wall marks the back, and a mark where the tip touches it.
+    if (variant === 'tipless') {
+      const stop = X(core.BUMP_STOP);
+      line(g, stop, Y(5.5), stop, Y(-2.9), { stroke: C.stroke, 'stroke-width': 3, 'pointer-events': 'none', 'data-part': 'bump-plug-back' });
+      if (p === 1) {
+        el(g, 'polygon', { points: n(stop + 4) + ',' + n(Y(0)) + ' ' + n(stop + 16) + ',' + n(Y(0) - 8) + ' ' + n(stop + 16) + ',' + n(Y(0) + 8), fill: C.blocked, 'pointer-events': 'none', 'data-part': 'bump-tip-touch' });
+        if (state.crop === false) text(g, stop - 4, Y(-5.6), en ? 'The tip hits the back' : '先が奥に当たる', { 'font-size': KEY_LABEL, 'text-anchor': 'end', fill: C.blocked, 'pointer-events': 'none', 'data-part': 'bump-tip-label' });
+      }
+    }
     // Head of the key, as in the key tab.
     const cy = Y(1.4), bowLeft = keyX - 62 * sx, bowRight = keyX - 12 * sx, bowBottom = cy + 25 * sx;
-    // The thin rubber ring on the filed shoulder, squeezed between the
-    // shoulder and the face of the lock; a strike squeezes it a little more.
+    // The rubber ring on the filed shoulder, squeezed between the shoulder
+    // and the face of the lock; a strike squeezes it a little more.
     // Uncompressed, the ring is a little thicker than where it rests.
-    const ringFull = (core.BUMP_SHAVE - core.BUMP_HOLD + 1) * sx;
+    const ringFull = (shape0.ring + 1) * sx;
     const lockFace = X(0), shoulder = keyX - core.BUMP_SHAVE * sx, thick = clamp(lockFace - shoulder, 2, ringFull), bulge = (ringFull - thick) / 4;
     const ringTop = Y(6.1) - bulge, ringBottom = Y(-3.1) + bulge, ringX = shoulder + thick / 2;
     el(g, 'rect', { x: n(shoulder), y: n(ringTop), width: n(thick), height: n(ringBottom - ringTop), rx: n(Math.min(6, thick / 2)), fill: BUMP_RING_COLOR, 'fill-opacity': .55, stroke: BUMP_RING_COLOR, 'stroke-width': 2, 'pointer-events': 'none', 'data-part': 'bump-ring', 'data-thickness': n(thick) });
@@ -342,26 +353,18 @@
     // With the key out of the lock, the ring's name is at the left too: the
     // key's name then goes to the right of it, so its leader meets the blade.
     const keyName = ringShown && p === 0 ? ringEnd + 16 : Math.max(bowLeft + 10, left + 6), keyY = cy + 141, tx = keyName + 20;
-    const onBow = tx >= bowLeft + 30 && tx <= bowRight - 30, onBlade = tx >= keyX && tx <= keyX + (core.BUMP_TIP - 4) * sx;
+    const onBow = tx >= bowLeft + 30 && tx <= bowRight - 30, onBlade = tx >= keyX && tx <= keyX + (shape0.tip - 4) * sx;
     text(g, keyName, keyY, en ? 'Bump key' : 'バンプキー', { 'font-size': KEY_LABEL, fill: C.keyEdge, 'pointer-events': 'none', 'data-part': 'bump-label' });
     if (onBow || onBlade) line(g, tx, keyY - 24, tx, (onBow ? bowBottom : Y(-2.5)) + 3, { stroke: C.keyEdge, 'stroke-width': 1.5, 'pointer-events': 'none', 'data-part': 'bump-key-leader' });
     // Pressing the hammer or the head strikes, like the button below. It is
     // an extra way in: keyboard users and screen readers use the button.
     // Everything drawn this time goes below it, so it stays on top.
     if (hit) while (hit.nextSibling) g.insertBefore(hit.nextSibling, hit);
-    // It reaches from the hammer over the head to the neck before the
-    // shoulder, so enough of it stays in the narrow window to press.
-    keep(hit, 'rect', { x: n(bowLeft - 130), y: n(cy - 80), width: n(keyX - 10 - bowLeft + 130), height: 160, fill: 'transparent', 'pointer-events': 'all', class: 'gun-trigger-target', 'data-bump-strike': 'true', 'data-bump-drag': 'true', 'data-locked': String(Boolean(state.gunLocked)), 'aria-hidden': 'true', 'data-part': 'bump-strike-hit' });
+    // It reaches from the hammer over the head to the neck, so enough of it
+    // stays in the narrow window to press, and stops before the filed
+    // shoulder, where the band along the blade (dragged sideways) begins.
+    keep(hit, 'rect', { x: n(bowLeft - 130), y: n(cy - 80), width: n(keyX - (core.BUMP_SHAVE + 1) * sx - bowLeft + 130), height: 160, fill: 'transparent', 'pointer-events': 'all', class: 'gun-trigger-target', 'data-bump-strike': 'true', 'data-bump-drag': 'true', 'data-locked': String(Boolean(state.gunLocked)), 'aria-hidden': 'true', 'data-part': 'bump-strike-hit' });
     return g;
-  }
-
-  // What was filed off the bump key, as dotted outlines: the shoulder step
-  // and the end of the tip. xAt and yAt take key units.
-  function bumpFiled(parent, xAt, yAt, width) {
-    const core = root.PinCore, shave = core.BUMP_SHAVE, tip = core.BUMP_TIP;
-    const dotted = { fill: 'none', stroke: C.keyEdge, 'stroke-width': width, 'stroke-dasharray': '4 3', 'pointer-events': 'none' };
-    el(parent, 'path', Object.assign({ d: 'M ' + xAt(-shave) + ' ' + yAt(5) + ' L ' + xAt(-3) + ' ' + yAt(5) + ' L ' + xAt(-3) + ' ' + yAt(5.5) + ' L ' + xAt(0) + ' ' + yAt(5.5) + ' L ' + xAt(0) + ' ' + yAt(core.BUMP_PEAK), 'data-part': 'bump-filed-shoulder' }, dotted));
-    el(parent, 'path', Object.assign({ d: 'M ' + xAt(tip - 4) + ' ' + yAt(1) + ' L ' + xAt(tip + shave - 4) + ' ' + yAt(1) + ' L ' + xAt(tip + shave) + ' ' + yAt(0) + ' L ' + xAt(tip + shave) + ' ' + yAt(-1.2) + ' L ' + xAt(tip + shave - 2.5) + ' ' + yAt(-2.5) + ' L ' + xAt(tip - 2.5) + ' ' + yAt(-2.5), 'data-part': 'bump-filed-tip' }, dotted));
   }
 
   // A bump hammer, drawn for this tool after the shape of bump hammers on
@@ -1203,7 +1206,7 @@
       // The bump key as in the "Open with tools" tab, at a smaller scale: the
       // head of the key in "Open with a key", five cuts and five peaks of
       // one shape at equal spacing, a straight back, the shoulder and the tip
-      // filed down (dotted: what was filed off), and a thin rubber ring on
+      // filed down, and a thin rubber ring on
       // the filed shoulder. A bump hammer at the head.
       const tools = example === 'bump-tools';
       const core = root.PinCore, ringDark = BUMP_RING_COLOR, sx = 1.5, sy = 5.2, base = tools ? 128 : 196, face = 176;
@@ -1230,7 +1233,6 @@
       }
       const key = keyShape(svg, core.BUMP_KEY, shoulder, base, sx, sy, { small: true, profile: core.bumpProfile(), tip: core.BUMP_TIP, shave: core.BUMP_SHAVE, part: 'bump-learning-key' });
       key.setAttribute('data-part', 'bump-learning-key');
-      bumpFiled(svg, function (v) { return n(at(v)); }, function (v) { return n(up(v)); }, 1.2);
       // The thin rubber ring on the filed shoulder: as it is off the lock, and
       // squeezed against the face of the lock at the moment of the strike.
       const filed = at(-core.BUMP_SHAVE), ringWidth = tools ? (core.BUMP_SHAVE - core.BUMP_HOLD + 1) * sx : Math.max(2.5, face - filed), ringX = filed + ringWidth / 2;
@@ -1253,7 +1255,7 @@
         name(cutX + 18, 40, en ? 'Cut' : '切り込み', 'middle', C.keyEdge, cutX, up(1) - 3, 46);
         name(4, 232, en ? 'Bump hammer' : 'バンプハンマー', 'start', '#414f62', strikeFace - 80 * hs + 6 * hs, cy + handle + 3, 214);
         name(at(40), 206, en ? 'Bump key' : 'バンプキー', 'middle', C.keyEdge, at(40), below + 3, 188);
-        label(396, 232, en ? 'Dotted: filed off' : '点線：削った所', { 'font-size': 16, 'text-anchor': 'end', fill: C.keyEdge });
+        name(396, 232, en ? 'Filed tip' : '削った先', 'end', C.keyEdge, at(core.BUMP_TIP - 6), below + 3, 214);
       } else {
         name(ringX, 246, en ? 'Rubber ring' : 'ゴムの輪', 'middle', ringDark, ringX, up(-3.1) + 3, 228);
         name(at(96), 246, en ? 'Bump key' : 'バンプキー', 'middle', C.keyEdge, at(96), below + 3, 228);

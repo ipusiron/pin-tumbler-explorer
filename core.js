@@ -463,34 +463,77 @@
   const BUMP_CRUSH = 3;
   // The blade before filing ran one pitch past the last cut (to 152); the
   // tip is filed back by BUMP_SHAVE.
-  const BUMP_TIP = POSITIONS[POSITIONS.length - 1] + BUMP_STEP + 8 - BUMP_SHAVE;
-  // From all the way out (0) to resting in the lock (1).
-  const BUMP_TRAVEL = BUMP_TIP + BUMP_HOLD;
-  const BUMP_PROFILE = (function () {
+  const BUMP_BLANK_TIP = POSITIONS[POSITIONS.length - 1] + BUMP_STEP + 8;
+  const BUMP_TIP = BUMP_BLANK_TIP - BUMP_SHAVE;
+  // The back of the plug: an unfiled tip touches it when the key is in as
+  // far as a normal key.
+  const BUMP_STOP = BUMP_BLANK_TIP;
+  // Three keys to compare, all with the shoulder filed by BUMP_SHAVE:
+  // filed: the tip filed too, a thin ring (this model; the default).
+  // thick: the same key with a thick ring (BUMP_THICK_RING). The ring stops
+  //   the key before it is in as far as a normal key, so every key pin stays
+  //   on the flat bottom of its cut, and a strike, which moves the key in
+  //   only as far as the ring can be squeezed, does not reach the ramps.
+  // tipless: the tip is not filed. It touches the back of the plug when the
+  //   key is in as far as a normal key, so the key cannot go further in, and
+  //   a strike cannot move it.
+  // ring: the thickness of the ring where the key rests.
+  const BUMP_THICK_RING = 10;
+  const BUMP_VARIANTS = Object.freeze({
+    filed: Object.freeze({ ring: BUMP_SHAVE - BUMP_HOLD, tip: BUMP_TIP }),
+    thick: Object.freeze({ ring: BUMP_THICK_RING, tip: BUMP_TIP }),
+    tipless: Object.freeze({ ring: BUMP_SHAVE - BUMP_HOLD, tip: BUMP_BLANK_TIP })
+  });
+  function bumpVariant(name) {
+    const variant = BUMP_VARIANTS[name === undefined ? 'filed' : name];
+    if (!variant || !Object.prototype.hasOwnProperty.call(BUMP_VARIANTS, name === undefined ? 'filed' : name)) throw new RangeError('Unknown bump key.');
+    return variant;
+  }
+  function makeBumpProfile(tip) {
     const low = BUMP_KEY[0], points = [{ x: -BUMP_SHAVE, y: BUMP_PEAK }, { x: POSITIONS[0] - 12, y: BUMP_PEAK }];
     POSITIONS.forEach(function (x, i) {
       if (i) points.push({ x: x - 12, y: BUMP_PEAK });
       points.push({ x: x - BUMP_FLAT, y: low }, { x: x + BUMP_FLAT, y: low });
     });
     const last = POSITIONS[POSITIONS.length - 1];
-    points.push({ x: last + 12, y: BUMP_PEAK }, { x: last + 20, y: low }, { x: BUMP_TIP, y: 0 });
+    points.push({ x: last + 12, y: BUMP_PEAK }, { x: last + 20, y: low });
+    // An unfiled tip keeps the flat behind the fifth peak.
+    if (tip > last + 20 + 4) points.push({ x: tip - 4, y: low });
+    points.push({ x: tip, y: 0 });
     return Object.freeze(points.map(Object.freeze));
-  }());
-  function bumpProfile() { return BUMP_PROFILE.map(function (point) { return { x: point.x, y: point.y }; }); }
+  }
+  const BUMP_PROFILE = makeBumpProfile(BUMP_TIP);
+  const BUMP_PROFILES = Object.freeze({ filed: BUMP_PROFILE, thick: BUMP_PROFILE, tipless: makeBumpProfile(BUMP_BLANK_TIP) });
+  function bumpProfile(name) { return BUMP_PROFILES[name === undefined ? 'filed' : (bumpVariant(name), name)].map(function (point) { return { x: point.x, y: point.y }; }); }
+  // Where the key rests in the lock, past the normal all-the-way-in
+  // position: the ring or the tip stops it, whichever comes first.
+  function bumpHold(name) {
+    const v = bumpVariant(name);
+    return Math.min(BUMP_SHAVE - v.ring, BUMP_STOP - v.tip);
+  }
+  // How far a strike moves it in: as far as the ring can be squeezed, but
+  // not past the back of the plug.
+  function bumpReach(name) {
+    const v = bumpVariant(name);
+    return Math.max(0, Math.min(BUMP_CRUSH, BUMP_STOP - v.tip - bumpHold(name)));
+  }
+  // From all the way out (0) to resting in the lock (1).
+  const BUMP_TRAVEL = BUMP_TIP + BUMP_HOLD;
   // Where the shoulder of the key (before filing) is, along the lock: 0 is
   // the normal all-the-way-in position. p: 0 out to 1 resting in the lock;
-  // squeeze: 0 to 1 of BUMP_CRUSH during a strike.
-  function bumpOffset(p, squeeze) {
+  // squeeze: 0 to 1 of the strike.
+  function bumpOffset(p, squeeze, name) {
     if (!Number.isFinite(p) || p < 0 || p > 1) throw new RangeError('Key position must be a number from 0 to 1.');
     const s = squeeze === undefined ? 0 : squeeze;
     if (!Number.isFinite(s) || s < 0 || s > 1) throw new RangeError('The squeeze must be a number from 0 to 1.');
     if (s > 0 && p !== 1) throw new RangeError('Only a key that rests in the lock can be squeezed in.');
-    return BUMP_TRAVEL * (p - 1) + BUMP_HOLD + BUMP_CRUSH * s;
+    const hold = bumpHold(name), v = bumpVariant(name);
+    return (v.tip + hold) * (p - 1) + hold + bumpReach(name) * s;
   }
-  function bumpSample(p, squeeze) {
-    const offset = bumpOffset(p, squeeze);
+  function bumpSample(p, squeeze, name) {
+    const offset = bumpOffset(p, squeeze, name), profile = BUMP_PROFILES[name === undefined ? 'filed' : name];
     const pins = POSITIONS.map(function (x, i) {
-      const lift = heightOnProfile(BUMP_PROFILE, x - offset), boundary = lift + LENGTHS[i], upperTop = boundary + TOP_LENGTH;
+      const lift = heightOnProfile(profile, x - offset), boundary = lift + LENGTHS[i], upperTop = boundary + TOP_LENGTH;
       const aligned = Math.abs(boundary - H) <= ALIGNMENT_EPSILON;
       return { index: i + 1, x: x, lift: lift, boundary: boundary, lowerLength: LENGTHS[i], upperTop: upperTop, springLength: CEILING - upperTop, aligned: aligned, blocker: aligned ? null : (boundary < H ? 'upper' : 'lower') };
     });
@@ -499,13 +542,25 @@
 
   // position: how far the key is in (0 out to 1 resting in the lock). The
   // strike works only on a key that rests in the lock; otherwise there is
-  // nothing to strike ('notin').
-  function bumpStrike(state, strength, position) {
+  // nothing to strike ('notin'). If the strike does not push the key pins
+  // up (the ramps do not move under them), the driver pins do not jump
+  // ('nopush'). Otherwise the results are those of the pick gun.
+  function bumpStrike(state, strength, position, name) {
     copyToolState(state);
     validateStrength(strength);
+    bumpVariant(name);
     if (!Number.isFinite(position) || position < 0 || position > 1) throw new RangeError('Key position must be a number from 0 to 1.');
-    if (position === 1) return pickGun(state, strength);
-    return Object.freeze({ strength: strength, result: 'notin', state: freezeToolState(copyToolState(state)) });
+    if (position !== 1) return Object.freeze({ strength: strength, result: 'notin', state: freezeToolState(copyToolState(state)) });
+    const rest = bumpSample(1, 0, name).pins, hit = bumpSample(1, 1, name).pins;
+    const pushed = hit.every(function (pin, i) { return pin.lift - rest[i].lift > ALIGNMENT_EPSILON; });
+    if (pushed) return pickGun(state, strength);
+    const before = copyToolState(state);
+    const allSet = before.tension && before.set.every(Boolean) && before.overset.every(function (h) { return h === null; });
+    return Object.freeze({
+      strength: strength, jump: 0, result: allSet ? 'kept' : 'nopush',
+      needed: GUN_NEEDED.slice(), peaks: LENGTHS.slice(), crossed: LENGTHS.map(function () { return false; }), missed: POSITIONS.map(function (x, i) { return i; }),
+      before: freezeToolState(before), state: freezeToolState(copyToolState(before))
+    });
   }
 
   function gunPose(shot, progress) {
@@ -560,6 +615,12 @@
     BUMP_CRUSH: BUMP_CRUSH,
     BUMP_TIP: BUMP_TIP,
     BUMP_TRAVEL: BUMP_TRAVEL,
+    BUMP_BLANK_TIP: BUMP_BLANK_TIP,
+    BUMP_STOP: BUMP_STOP,
+    BUMP_THICK_RING: BUMP_THICK_RING,
+    BUMP_VARIANTS: BUMP_VARIANTS,
+    bumpHold: bumpHold,
+    bumpReach: bumpReach,
     bumpProfile: bumpProfile,
     bumpOffset: bumpOffset,
     bumpSample: bumpSample,

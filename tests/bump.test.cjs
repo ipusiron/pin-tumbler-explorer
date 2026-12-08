@@ -108,3 +108,33 @@ test('the bump hammer is one shape everywhere: a head along the key on a handle 
   assert.match(source, /bumpHammer\(g, bowLeft - 2, cy, 1, 12 \* clamp/);
   assert.doesNotMatch(source, /bump-hammer-handle'|'#7a5a3a'/);
 });
+
+test('three keys to compare: only the filed key with a thin ring pushes the key pins up and opens', function () {
+  // Where each key rests and how far a strike moves it, past the normal all-the-way-in position.
+  assert.deepEqual(['filed', 'thick', 'tipless'].map(v => [core.bumpHold(v), core.bumpReach(v)]), [[core.BUMP_HOLD, core.BUMP_CRUSH], [core.BUMP_SHAVE - core.BUMP_THICK_RING, core.BUMP_CRUSH], [0, 0]]);
+  // The thick ring keeps the key from going in as far as a normal key, and
+  // even squeezed it does not let the key pins leave the flat bottoms.
+  assert.ok(core.bumpHold('thick') < 0 && core.bumpHold('thick') + core.bumpReach('thick') <= core.BUMP_FLAT);
+  // The unfiled tip is as long as the blank and stops at the back of the plug.
+  assert.equal(core.BUMP_VARIANTS.tipless.tip, core.BUMP_STOP);
+  const lifts = (v, s) => core.bumpSample(1, s, v).pins.map(pin => pin.lift);
+  assert.deepEqual(lifts('thick', 0), lifts('thick', 1));
+  assert.deepEqual(lifts('tipless', 0), lifts('tipless', 1));
+  assert.ok(lifts('filed', 1)[0] > lifts('filed', 0)[0]);
+  const counts = {};
+  for (const v of ['filed', 'thick', 'tipless']) {
+    for (const strength of ['weak', 'normal', 'strong']) {
+      const shot = core.bumpStrike(withTension(), strength, 1, v);
+      counts[v + ' ' + strength] = [shot.result, core.sampleTool(shot.state).setCount];
+    }
+  }
+  assert.deepEqual(counts, {
+    'filed weak': ['blocked', 0], 'filed normal': ['blocked', 0], 'filed strong': ['set', 5],
+    'thick weak': ['nopush', 0], 'thick normal': ['nopush', 0], 'thick strong': ['nopush', 0],
+    'tipless weak': ['nopush', 0], 'tipless normal': ['nopush', 0], 'tipless strong': ['nopush', 0]
+  });
+  // The same results every time (nothing random).
+  assert.deepEqual(core.bumpStrike(withTension(), 'strong', 1, 'thick'), core.bumpStrike(withTension(), 'strong', 1, 'thick'));
+  assert.throws(() => core.bumpStrike(withTension(), 'strong', 1, 'round'));
+  assert.throws(() => core.bumpSample(1, 0, 'round'));
+});

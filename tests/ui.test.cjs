@@ -121,8 +121,8 @@ for (const lang of ['ja', 'en']) {
     // Pick: tools, tension, view switch, turn, 2 folds, + 2 = 8.
     // Pick gun: tools, tension, view switch, strengths, trigger, turn, 1 fold = 7.
     // Electric: tools, tension, view switch, in/out, switch, turn, 1 fold, + 1 = 8.
-    // Bump key: tools, tension, view switch, strengths, in/out, strike, turn, 1 fold, + 1 (the key) = 9.
-    assert.deepEqual(totals.slice(1), [8, 7, 8, 9]);
+    // Bump key: tools, tension, view switch, key to compare, strengths, in/out, strike, turn, 1 fold, + 1 (the key) = 10.
+    assert.deepEqual(totals.slice(1), [8, 7, 8, 10]);
   });
 }
 
@@ -655,7 +655,7 @@ test('the strength and the tool are radio groups: one stop for the Tab key each'
   assert.match(markup, /<div class="mode-switch" role="radiogroup"/);
   assert.match(markup, /<div id="gun-strength" class="gun-strength" role="radiogroup"/);
   // Each choice starts out of the Tab order; renderTool() puts the chosen one in.
-  assert.equal((markup.match(/role="radio"[^>]*tabindex="-1"/g) || []).length, 7);
+  assert.equal((markup.match(/role="radio"[^>]*tabindex="-1"/g) || []).length, 10);
   assert.match(read('app.js'), /node\.setAttribute\('aria-checked',chosen\);node\.tabIndex=chosen\?0:-1;/);
   click('tool-mode-gun');
   const panel = page.elements.get('panel-tool');
@@ -717,4 +717,29 @@ test('the bump key has no ring switch and no pull-back step; the keyboard moves 
   assert.equal(panel.dataset.bump, 'in');
   key('Home');
   assert.equal(panel.dataset.bump, 'out');
+});
+
+test('the three keys to compare: only the filed key with a thin ring opens; the thick ring and the unfiled tip say why not', () => {
+  for (const lang of ['ja', 'en']) {
+    const { page, click, text, tension, panel } = gunPage(lang);
+    click('tool-mode-bump');
+    assert.equal(panel.dataset.variant, 'filed');
+    const results = {};
+    for (const variant of ['filed', 'thick', 'tipless']) {
+      click('bump-' + variant);
+      // Switching takes the key out of the lock.
+      assert.deepEqual([panel.dataset.variant, panel.dataset.bump, panel.dataset.setCount], [variant, 'out', 0]);
+      click('bump-insert');
+      const node = page.elements.get('tool-aha-text');
+      const aha = (node.parts || []).map(part => typeof part === 'string' ? part : part.tag === 'wbr' ? '' : part.textContent).join('') || node.textContent || '';
+      if (variant !== 'filed') assert.match(aha, variant === 'thick' ? (lang === 'ja' ? /ゴムの輪が厚いので、鍵が奥まで入りません。/ : /The rubber ring is thick/) : (lang === 'ja' ? /先を削っていないので、先が奥に当たって止まります。/ : /The tip is not filed/));
+      tension(true); click('gun-strong'); click('bump-strike');
+      results[variant] = [panel.dataset.gunResult, panel.dataset.setCount];
+      if (variant !== 'filed') assert.match(text('tool-body'), lang === 'ja' ? /上ピンは跳ねません。$/ : /the driver pins do not jump\.$/i);
+    }
+    assert.deepEqual(results, { filed: ['set', 5], thick: ['nopush', 0], tipless: ['nopush', 0] });
+    // The arrow keys move along the three.
+    page.listeners.get('bump-tipless:keydown')({ key: 'ArrowRight', preventDefault() {} });
+    assert.equal(panel.dataset.variant, 'filed');
+  }
 });
