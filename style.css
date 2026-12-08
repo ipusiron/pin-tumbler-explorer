@@ -186,6 +186,6 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 .elec-body:focus-visible [data-part=elec-tube],.elec-body:focus-visible [data-part=elec-head]{stroke:var(--focus);stroke-width:4px}
 .elec-switch-target{cursor:pointer}
 .bump-body:focus{outline:none}
-.bump-body:focus-visible [data-part=bump-blade],.bump-body:focus-visible [data-part=bump-head]{stroke:var(--focus);stroke-width:4px}
+.bump-body:focus-visible [data-part=key-blade]{stroke:var(--focus);stroke-width:4px}
 .ring-switch{display:flex;align-items:center;gap:.5rem;min-height:44px;font-size:.875rem}
 .ring-switch input{width:20px;height:20px;margin:0;accent-color:var(--accent)}

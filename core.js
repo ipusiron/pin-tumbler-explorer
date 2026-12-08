@@ -41,7 +41,7 @@
   }
 
   function heightOnProfile(points, x) {
-    if (x < points[0].x || x > TIP) return 0;
+    if (x < points[0].x || x > points[points.length - 1].x) return 0;
     for (let i = 1; i < points.length; i += 1) {
       const right = points[i];
       if (x <= right.x) {
@@ -59,11 +59,16 @@
   }
 
   function sample(key, p) {
+    return sampleOn(profile(key), TIP, p);
+  }
+
+  // The pins on any key edge (points) whose shoulder is at x=0 and whose tip
+  // is at length, inserted by the fraction p of that length.
+  function sampleOn(points, length, p) {
     if (!Number.isFinite(p) || p < 0 || p > 1) {
       throw new RangeError('Insertion must be a finite number from 0 to 1.');
     }
-    const points = profile(key);
-    const translation = TIP * (p - 1);
+    const translation = length * (p - 1);
     const pins = POSITIONS.map(function (x, i) {
       // Move the whole key under stationary chambers. A pin touches the local
       // profile, rather than interpolating directly toward its final height.
@@ -428,14 +433,32 @@
   // bottoms: height of the bottom of each driver pin.
   // Bump key: a simplified, deterministic teaching model. Every cut is the
   // lowest one (1), so with the key all the way in no break reaches the
-  // shear line. A rubber ring on the shoulder keeps the key one pin pitch
-  // (24) short of all the way in. A strike on the head drives the key in by
-  // that one pitch; the slopes of the cuts strike the five key pins from
-  // below at once, and, as with the pick gun, only the driver pins jump, by
-  // the same heights for the same strengths.
+  // shear line. Between neighbouring cuts the blade rises to a peak, so each
+  // side of a peak is a slope; there are five peaks, the fifth between the
+  // last cut and the tip, and the blade runs on one pitch past the last cut,
+  // as on real bump keys. A rubber ring on the shoulder keeps the key one
+  // pin pitch (24) short of all the way in: there every key pin rests on a
+  // low flat, the fifth on the flat behind the fifth peak. A strike on the
+  // head drives the key in by that one pitch; all five key pins ride over a
+  // peak at the same moment, and, as with the pick gun, only the driver pins
+  // jump, by the same heights for the same strengths.
   const BUMP_KEY = Object.freeze([1, 1, 1, 1, 1]);
   const BUMP_STEP = POSITIONS[1] - POSITIONS[0];
-  const BUMP_REST = 1 - BUMP_STEP / TIP;
+  const BUMP_PEAK = 3;
+  const BUMP_TIP = POSITIONS[POSITIONS.length - 1] + BUMP_STEP + 8;
+  const BUMP_REST = 1 - BUMP_STEP / BUMP_TIP;
+  const BUMP_PROFILE = (function () {
+    const low = BUMP_KEY[0], points = [{ x: 0, y: BUMP_PEAK }, { x: POSITIONS[0] - 12, y: BUMP_PEAK }];
+    // Low flats at the five cuts and one more behind the fifth peak.
+    POSITIONS.concat([POSITIONS[POSITIONS.length - 1] + BUMP_STEP]).forEach(function (x, i) {
+      if (i) points.push({ x: x - 12, y: BUMP_PEAK });
+      points.push({ x: x - 4, y: low }, { x: x + 4, y: low });
+    });
+    points.push({ x: BUMP_TIP, y: 0 });
+    return Object.freeze(points.map(Object.freeze));
+  }());
+  function bumpProfile() { return BUMP_PROFILE.map(function (point) { return { x: point.x, y: point.y }; }); }
+  function bumpSample(p) { return sampleOn(BUMP_PROFILE, BUMP_TIP, p); }
 
   // position: how far the key is in (0 to 1). The strike works only from
   // one pitch short of all the way in: from there the slopes have room to
@@ -480,6 +503,7 @@
     profile: profile,
     heightAt: heightAt,
     sample: sample,
+    sampleOn: sampleOn,
     TOOL_GAP: TOOL_GAP,
     TOOL_OFFSETS: TOOL_OFFSETS,
     createToolState: createToolState,
@@ -493,6 +517,10 @@
     BUMP_KEY: BUMP_KEY,
     BUMP_STEP: BUMP_STEP,
     BUMP_REST: BUMP_REST,
+    BUMP_PEAK: BUMP_PEAK,
+    BUMP_TIP: BUMP_TIP,
+    bumpProfile: bumpProfile,
+    bumpSample: bumpSample,
     bumpStrike: bumpStrike,
     ELECTRIC_SHAKE: ELECTRIC_SHAKE,
     electricContact: electricContact,

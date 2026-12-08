@@ -18,7 +18,7 @@
   // The pick tab adds a strip of numbers below a deeper lock.
   const TOOL_VIEW = Object.freeze({ crop: '362 33 562 407', tall: '362 33 562 427', full: '-10 60 1010 380' });
   // With the bump key, the narrow window starts further left, so the head of
-  // the key and the hammer stay in view.
+  // the head of the key stays in view.
   const BUMP_VIEW = Object.freeze({ crop: '312 33 562 407', tall: '312 33 562 427', full: '-10 60 1010 380' });
   const KEY_LABEL = 23;
   // The strip of numbers in the key tab starts just below the blade, so a
@@ -90,14 +90,17 @@
     });
   }
   function keyShape(parent, key, x, baseline, sx, sy, options) {
-    const shape = options.existing || el(parent, 'g', { 'data-part': 'key-shape' });
+    const shape = options.existing || el(parent, 'g', { 'data-part': options.part || 'key-shape' });
     const part = function (tag, name, attributes) {
       const existing = shape.querySelector('[data-part="' + name + '"]');
       if (!existing) return el(shape, tag, Object.assign({ 'data-part': name }, attributes));
       Object.keys(attributes).forEach(function (key) { existing.setAttribute(key, String(attributes[key])); });
       return existing;
     };
-    const profile = root.PinCore.profile(key);
+    // The bump key is cut from the same blank: only its edge and its length
+    // differ.
+    const profile = options.profile || root.PinCore.profile(key);
+    const tip = options.tip || root.PinCore.TIP;
     const xAt = function (p) { return n(x + p * sx); };
     const yAt = function (p) { return n(baseline - p * sy); };
     const top = profile.map(function (p, i) { return (i ? 'L ' : 'M ') + xAt(p.x) + ' ' + yAt(p.y); }).join(' ');
@@ -108,8 +111,8 @@
     const bowTop = n(bowCenterY - 25 * sx), bowBottom = n(bowCenterY + 25 * sx);
     const corner = 10 * sx;
     const outline = top +
-      ' L ' + xAt(root.PinCore.TIP) + ' ' + yAt(-1.2) +
-      ' L ' + xAt(root.PinCore.TIP - 2.5) + ' ' + yAt(-2.5) +
+      ' L ' + xAt(tip) + ' ' + yAt(-1.2) +
+      ' L ' + xAt(tip - 2.5) + ' ' + yAt(-2.5) +
       ' L ' + xAt(0) + ' ' + yAt(-2.5) +
       ' L ' + xAt(-7) + ' ' + yAt(-2.5) +
       ' Q ' + xAt(-10) + ' ' + yAt(-2.5) + ' ' + bowRight + ' ' + n(yAt(-2.5) + 4 * sx) +
@@ -129,11 +132,11 @@
     part('path', 'key-blade', {
       d: outline,
       fill: C.key, stroke: C.keyEdge, 'stroke-width': options.small ? 1.1 : 2, 'stroke-linejoin': 'round', 'data-part': 'key-blade',
-      'data-shoulder-x': xAt(0), 'data-tip-x': xAt(root.PinCore.TIP), 'data-tip-y': yAt(0)
+      'data-shoulder-x': xAt(0), 'data-tip-x': xAt(tip), 'data-tip-y': yAt(0)
     });
     part('circle', 'key-bow-hole', { cx: xAt(-48), cy: bowCenterY, r: 7 * sx, fill: C.bg, stroke: C.keyEdge, 'stroke-width': options.small ? .8 : 1.5 });
     [-.7, -1.6].forEach(function (height, i) {
-      part('line', 'key-groove-' + (i + 1), { x1: xAt(2), y1: yAt(height), x2: xAt(122), y2: yAt(height), stroke: '#b48b32', 'stroke-width': options.small ? .65 : 1.3 });
+      part('line', 'key-groove-' + (i + 1), { x1: xAt(2), y1: yAt(height), x2: xAt(tip - 10), y2: yAt(height), stroke: '#b48b32', 'stroke-width': options.small ? .65 : 1.3 });
     });
     if (options.draggable) {
       shape.setAttribute('class', 'key-drag-target');
@@ -146,6 +149,7 @@
       // blade, where the strip of numbers begins.
       part('rect', 'key-hit-band', { x: xAt(-3), y: n(yAt(-2.5) - 90), width: n((root.PinCore.TIP + 3) * sx), height: 90, fill: 'transparent', 'pointer-events': 'all', 'data-key-drag': 'true', 'data-key-interactive': String(Boolean(options.interactive)), 'aria-hidden': 'true' });
     }
+    return shape;
   }
 
   // A manual pick gun seen from the side, drawn for this tool after the
@@ -272,12 +276,15 @@
     return g;
   }
 
-  // The bump key, drawn for this tool after the shape of bump keys: a key
-  // whose cuts are all the lowest, so the blade is a row of even teeth, a
-  // short head, and a rubber ring on the shoulder (between the shoulder and
+  // The bump key. It is cut from the same blank as the key in the key tab,
+  // so it is drawn with the same head and blade; only the edge differs: all
+  // cuts at the lowest height, a peak between neighbouring cuts and one
+  // more behind the last cut, and the blade one pitch longer past the last
+  // cut. A thin rubber ring sits on the shoulder (between the shoulder and
   // the face of the lock). A small hammer strikes the head. The group is
   // kept between redraws; only its contents change.
   const BUMP_RING = 72;
+  const BUMP_RING_COLOR = '#25292f';
   function drawBump(svg, state, existing, X, Y, rotated, en) {
     const g = existing || el(svg, 'g', {});
     // The two hit areas are kept, not drawn again: a touch whose target is
@@ -289,8 +296,8 @@
       Object.keys(attributes).forEach(function (key) { node.setAttribute(key, String(attributes[key])); });
       return node;
     };
-    const core = root.PinCore, sx = 3;
-    const p = clamp(state.bumpP, 0, 1), keyX = X(core.TIP * (p - 1));
+    const core = root.PinCore, sx = 3, sy = Y(0) - Y(1);
+    const p = clamp(state.bumpP, 0, 1), keyX = X(core.BUMP_TIP * (p - 1));
     const attributes = {
       'data-part': 'bump-assembly', 'data-bump-body': 'true', class: 'tool-drag-target bump-body', role: 'slider',
       tabindex: rotated ? -1 : 0, 'aria-disabled': String(rotated), 'aria-orientation': 'horizontal',
@@ -300,53 +307,50 @@
     };
     Object.keys(attributes).forEach(function (key) { g.setAttribute(key, String(attributes[key])); });
     const xAt = function (v) { return n(keyX + v * sx); };
-    // Blade: the profile of the key along the top, a straight back below.
-    // The cuts (where the pins rest) are all the lowest. Between them the
-    // blade rises to points, so the teeth have slopes: the slopes are what
-    // strike the key pins when the key is driven in by one pin.
-    const teeth = [[0, 3], [12, 4]];
-    core.POSITIONS.forEach(function (x, i) {
-      teeth.push([x - 4, core.BUMP_KEY[i]], [x + 4, core.BUMP_KEY[i]]);
-      if (i < core.POSITIONS.length - 1) teeth.push([x + 12, 4]);
-    });
-    teeth.push([core.TIP, 0]);
-    const top = teeth.map(function (point, i) { return (i ? 'L ' : 'M ') + xAt(point[0]) + ' ' + n(Y(point[1])); }).join(' ');
-    const blade = top + ' L ' + xAt(core.TIP) + ' ' + n(Y(-1.2)) + ' L ' + xAt(core.TIP - 2.5) + ' ' + n(Y(-2.5)) + ' L ' + xAt(0) + ' ' + n(Y(-2.5)) + ' Z';
     // One band along the blade takes the touch, like the key in the key tab.
-    band = keep(band, 'rect', { x: xAt(-3), y: n(Y(-2.5) - 90), width: n((core.TIP + 3) * sx), height: 90, fill: 'transparent', 'pointer-events': 'all', 'data-bump-drag': 'true', 'data-part': 'bump-hit-band', 'aria-hidden': 'true' });
-    el(g, 'path', { d: blade, fill: C.key, stroke: C.keyEdge, 'stroke-width': 2, 'stroke-linejoin': 'round', 'pointer-events': 'none', 'data-part': 'bump-blade' });
-    // Shoulder and a short head with a hole.
-    const cy = Y(1.4), headLeft = keyX - 78;
-    el(g, 'rect', { x: n(keyX - 9), y: n(Y(6.5)), width: 9, height: n(Y(-3.5) - Y(6.5)), fill: C.key, stroke: C.keyEdge, 'stroke-width': 2, 'pointer-events': 'none' });
-    el(g, 'rect', { x: n(headLeft), y: n(cy - 45), width: 69, height: 90, rx: 14, fill: C.key, stroke: C.keyEdge, 'stroke-width': 2, 'pointer-events': 'none', 'data-part': 'bump-head' });
-    el(g, 'circle', { cx: n(headLeft + 26), cy: n(cy), r: 11, fill: C.bg, stroke: C.keyEdge, 'stroke-width': 1.5, 'pointer-events': 'none' });
-    // The rubber ring on the shoulder: as thick as one pin pitch, squeezed
-    // between the shoulder and the face of the lock when the key goes in.
-    // Squeezed, it bulges upward only, so it never reaches the names below.
+    band = keep(band, 'rect', { x: xAt(-3), y: n(Y(-2.5) - 90), width: n((core.BUMP_TIP + 3) * sx), height: 90, fill: 'transparent', 'pointer-events': 'all', 'data-bump-drag': 'true', 'data-part': 'bump-hit-band', 'aria-hidden': 'true' });
+    const shape = keyShape(g, core.BUMP_KEY, keyX, Y(0), sx, sy, { small: false, profile: core.bumpProfile(), tip: core.BUMP_TIP, part: 'bump-key-shape' });
+    shape.setAttribute('pointer-events', 'none');
+    // Head of the key, as in the key tab.
+    const cy = Y(1.4), bowLeft = keyX - 62 * sx, bowRight = keyX - 12 * sx, bowBottom = cy + 25 * sx;
+    // The rubber ring on the shoulder: a thin ring around the blade, one pin
+    // pitch thick, squeezed between the shoulder and the face of the lock
+    // when the key goes in.
+    const lockFace = X(0), thick = clamp(lockFace - keyX, 8, BUMP_RING), bulge = (BUMP_RING - thick) / 10;
+    const ringTop = Y(6.1) - bulge, ringBottom = Y(-3.1) + bulge, ringX = keyX + thick / 2;
     if (state.bumpRing) {
-      const lockFace = X(0), thick = clamp(lockFace - keyX, 8, BUMP_RING), bulge = (BUMP_RING - thick) / 6;
-      el(g, 'rect', { x: n(keyX), y: n(Y(5.5) - 12 - bulge), width: n(thick), height: n(Y(-2.5) - Y(5.5) + 24 + bulge), rx: n(Math.min(12, thick / 2)), fill: '#3b3f46', stroke: '#1d2025', 'stroke-width': 1.6, 'pointer-events': 'none', 'data-part': 'bump-ring', 'data-thickness': n(thick) });
+      el(g, 'rect', { x: n(keyX), y: n(ringTop), width: n(thick), height: n(ringBottom - ringTop), rx: n(Math.min(12, thick / 2)), fill: BUMP_RING_COLOR, 'fill-opacity': .45, stroke: BUMP_RING_COLOR, 'stroke-width': 3, 'pointer-events': 'none', 'data-part': 'bump-ring', 'data-thickness': n(thick) });
     }
     // The hammer: a short head that meets the back of the key head, on a
     // handle that runs back and a little down, above the names.
-    const away = 12 * clamp(state.hammer === undefined ? 1 : state.hammer, 0, 1), hx = headLeft - 2 - away;
+    const away = 12 * clamp(state.hammer === undefined ? 1 : state.hammer, 0, 1), hx = bowLeft - 2 - away;
     el(g, 'path', { d: 'M ' + n(hx - 20) + ' ' + n(cy + 6) + ' L ' + n(hx - 120) + ' ' + n(cy + 30), fill: 'none', stroke: '#7a5a3a', 'stroke-width': 9, 'stroke-linecap': 'round', 'pointer-events': 'none', 'data-part': 'bump-hammer-handle' });
     el(g, 'rect', { x: n(hx - 26), y: n(cy - 26), width: 26, height: 52, rx: 6, fill: '#798597', stroke: '#414f62', 'stroke-width': 2, 'pointer-events': 'none', 'data-part': 'bump-hammer' });
-    // Names, under the key and the ring.
-    // The ring's name comes first, nearest the ring, with a short leader.
-    // The names stay left of the face of the lock, so the outline of the
-    // lock never runs through them when the key goes all the way in.
-    const lx = Math.min(Math.max(headLeft, state.crop !== false ? 314 : -6), X(0) - (en ? 132 : 126)), ringName = state.bumpRing && p > 0;
-    if (ringName) {
-      text(g, lx, cy + 70, en ? 'Rubber ring' : 'ゴムの輪', { 'font-size': KEY_LABEL, fill: '#3b3f46', 'pointer-events': 'none', 'data-part': 'bump-ring-label' });
-      line(g, lx + (en ? 126 : 96), cy + 62, keyX + 14, Y(-2.5) + 12, { stroke: '#3b3f46', 'stroke-width': 1.5, 'pointer-events': 'none', 'data-part': 'bump-ring-leader' });
+    // Names, apart from each other, each with a leader to its own part:
+    // the ring's name just left of the face of the lock, the key's name
+    // lower down at the left, under the head.
+    const cropped = state.crop !== false, left = cropped ? 312 : -10, right = cropped ? 874 : 1000;
+    const inView = function (x) { return x >= left + 4 && x <= right - 4; };
+    const ringWidth = en ? 126 : 96, ringEnd = clamp(ringX + 60, left + ringWidth + 6, lockFace - 6), ringY = cy + 103;
+    const ringShown = state.bumpRing && inView(ringX);
+    if (ringShown) {
+      text(g, ringEnd, ringY, en ? 'Rubber ring' : 'ゴムの輪', { 'font-size': KEY_LABEL, 'text-anchor': 'end', fill: BUMP_RING_COLOR, 'pointer-events': 'none', 'data-part': 'bump-ring-label' });
+      const lead = clamp(ringX, ringEnd - ringWidth + 12, ringEnd - 12);
+      line(g, lead, ringY - 24, ringX, ringBottom + 3, { stroke: BUMP_RING_COLOR, 'stroke-width': 1.5, 'pointer-events': 'none', 'data-part': 'bump-ring-leader' });
     }
-    text(g, lx, cy + (ringName ? 97 : 70), en ? 'Bump key' : 'バンプキー', { 'font-size': KEY_LABEL, fill: C.keyEdge, 'pointer-events': 'none', 'data-part': 'bump-label' });
+    // With the key out of the lock, the ring's name is at the left too: the
+    // key's name then goes to the right of it, so its leader meets the blade.
+    const keyName = ringShown && p === 0 ? ringEnd + 16 : Math.max(bowLeft + 10, left + 6), keyY = cy + 141, tx = keyName + 30;
+    const onBow = tx >= bowLeft + 30 && tx <= bowRight - 30, onBlade = tx >= keyX + 4 && tx <= keyX + (core.BUMP_TIP - 4) * sx;
+    text(g, keyName, keyY, en ? 'Bump key' : 'バンプキー', { 'font-size': KEY_LABEL, fill: C.keyEdge, 'pointer-events': 'none', 'data-part': 'bump-label' });
+    if (onBow || onBlade) line(g, tx, keyY - 24, tx, (onBow ? bowBottom : Y(-2.5)) + 3, { stroke: C.keyEdge, 'stroke-width': 1.5, 'pointer-events': 'none', 'data-part': 'bump-key-leader' });
     // Pressing the hammer or the head strikes, like the button below. It is
     // an extra way in: keyboard users and screen readers use the button.
     // Everything drawn this time goes below it, so it stays on top.
     if (hit) while (hit.nextSibling) g.insertBefore(hit.nextSibling, hit);
-    keep(hit, 'rect', { x: n(headLeft - 52), y: n(cy - 50), width: 121, height: 100, fill: 'transparent', 'pointer-events': 'all', class: 'gun-trigger-target', 'data-bump-strike': 'true', 'data-bump-drag': 'true', 'data-locked': String(Boolean(state.gunLocked)), 'aria-hidden': 'true', 'data-part': 'bump-strike-hit' });
+    // It reaches from the hammer over the head to the neck before the
+    // shoulder, so enough of it stays in the narrow window to press.
+    keep(hit, 'rect', { x: n(bowLeft - 40), y: n(cy - 80), width: n(keyX - 10 - bowLeft + 40), height: 160, fill: 'transparent', 'pointer-events': 'all', class: 'gun-trigger-target', 'data-bump-strike': 'true', 'data-bump-drag': 'true', 'data-locked': String(Boolean(state.gunLocked)), 'aria-hidden': 'true', 'data-part': 'bump-strike-hit' });
     return g;
   }
 
@@ -397,7 +401,7 @@
         : isTool && state.electric
         ? (en ? 'The needle of the electric pick gun goes under the five key pins and lifts them together. While it is switched on, the needle keeps shaking and the driver pins bounce.' : '電動ピックガンの針が5本の下ピンの下に入り、まとめて押し上げます。スイッチを入れている間は針が震え続け、上ピンが跳ねます。')
         : isTool && state.bump
-        ? (en ? 'A bump key with every cut at the lowest height is in the lock, held one pin short by a rubber ring on its shoulder. A hammer strikes its head.' : '鍵山を全部いちばん低くしたバンプキーが鍵穴に入り、肩のゴムの輪で1段手前に止まっています。槌が鍵の頭をたたきます。')
+        ? (en ? 'A bump key with every cut at the deepest depth is in the lock, held one pin short by a thin rubber ring on its shoulder. Right in front of every key pin there is a peak. A bump hammer strikes the head of the key.' : '切り込みを全部いちばん深くしたバンプキーが鍵穴に入り、肩の薄いゴムの輪で1段手前に止まっています。どの下ピンのすぐ手前にもピークがあります。バンプハンマーが鍵の頭をたたきます。')
         : isTool
         ? (en ? 'The pick keeps its shape as it moves up. The key pin on its tip rises with it, together with the driver pin and spring above.' : 'ピックは形を変えずに上がります。先に乗った下ピンと、その上の上ピン・バネが一緒に上がります。')
         : (en ? 'The key enters from the left. The tip of each key pin follows the cuts of the key. The driver pins and springs move with it.' :'左から鍵が入ります。下ピンの先が鍵山をたどり、上ピンとバネも上下します。'), [previousTool || previousKey, previousElec, previousBump]);
@@ -427,8 +431,11 @@
       svg.setAttribute('data-key-x', n(X(m.core.TIP * (m.insertion - 1))));
       svg.setAttribute('data-key-bottom', NUMBER_STRIP_TOP);
     }
-    el(svg, 'rect', { x: X(0), y: 96, width: 420, height: lockBottom - 96, rx: 12, fill: C.housing, stroke: C.stroke, 'stroke-width': 2, 'data-part': 'housing-side' });
-    el(svg, 'rect', { x: X(0), y: Y(10), width: 420, height: isTool ? lockBottom - Y(10) : 108, fill: C.plug, stroke: C.stroke, 'stroke-width': 1.4, 'data-part': 'plug-side' });
+    // The bump key is longer than the other keys (it runs one pitch past the
+    // last cut), so with it the lock is drawn a little longer.
+    const lockLength = isTool && state.bump ? 160 : 140;
+    el(svg, 'rect', { x: X(0), y: 96, width: lockLength * sx, height: lockBottom - 96, rx: 12, fill: C.housing, stroke: C.stroke, 'stroke-width': 2, 'data-part': 'housing-side' });
+    el(svg, 'rect', { x: X(0), y: Y(10), width: lockLength * sx, height: isTool ? lockBottom - Y(10) : 108, fill: C.plug, stroke: C.stroke, 'stroke-width': 1.4, 'data-part': 'plug-side' });
     // Open chambers are drawn before the moving components. Pin widths and
     // lengths do not change during insertion; only their y positions change.
     m.pins.forEach(function (pin, i) {
@@ -437,8 +444,8 @@
       if (i === selected && marked) el(svg, 'rect', { x: x - 20, y: 101, width: 40, height: 231, rx: 7, fill: 'none', stroke: C.selected, 'stroke-width': 2, 'stroke-dasharray': '4 4' });
     });
     const keywayFloor = isTool ? 364 : Y(-2.9);
-    el(svg, 'rect', { x: X(0), y: Y(5.5), width: 412, height: isTool ? keywayFloor - Y(5.5) : 66, fill: C.chamber, 'data-part': 'keyway-side' });
-    line(svg, X(0), keywayFloor, X(140), keywayFloor, { stroke: C.stroke, 'stroke-width': 2, 'data-part': 'keyway-floor' });
+    el(svg, 'rect', { x: X(0), y: Y(5.5), width: lockLength * sx - 8, height: isTool ? keywayFloor - Y(5.5) : 66, fill: C.chamber, 'data-part': 'keyway-side' });
+    line(svg, X(0), keywayFloor, X(lockLength), keywayFloor, { stroke: C.stroke, 'stroke-width': 2, 'data-part': 'keyway-floor' });
     // The few labels left inside the drawing use one size, large enough to
     // stay legible when the cropped window is shown on a 320px screen.
     // Labels and guide lines never take a touch meant for the key or the pick.
@@ -865,11 +872,13 @@
       tools: en ? 'A tension wrench turns the plug; a pick lifts the pins' : 'テンションレンチは内筒を回し、ピックはピンを押し上げる',
       set: en ? 'Pushed up to the shear line, then the driver pin stays up with a gap below it' : 'シアラインまで押し上げると、上ピンが上に残り、下にすきまができる',
       electric: en ? 'The needle keeps shaking, and the driver pins stay up one at a time' : '針が震え続け、上ピンが1本ずつ上に残っていく',
+      'bump-tools': en ? 'A bump key with five cuts and five peaks, a thin rubber ring on its shoulder, and a bump hammer' : '切り込みとピークが5つずつのバンプキー、肩の薄いゴムの輪、バンプハンマー',
+      'bump-principle': en ? 'A peak right in front of every pin; struck, the ramps push the key pins up at once and only the driver pins jump' : 'どのピンのすぐ手前にもピークがあり、たたくと斜面が下ピンを同時に突き上げ、上ピンだけが跳ねる',
       bump: en ? 'A rubber ring holds the bump key one pin short; a strike drives it in and only the driver pins jump' : 'ゴムの輪がバンプキーを1段手前に保ち、たたくと奥へ進んで上ピンだけが跳ねる',
       'gun-set': en ?'At the moment of the strike, all five driver pins are above the shear line' : 'たたいた一瞬に、5本の上ピンがすべてシアラインを越えている'
     };
     if (!Object.prototype.hasOwnProperty.call(titles, example)) throw new RangeError('Unknown learning diagram.');
-    const heights = { 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'gun-set': 262, electric: 240, bump: 240 };
+    const heights = { 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'gun-set': 262, electric: 240, 'bump-tools': 236, 'bump-principle': 430, bump: 256 };
     reset(svg, 400, heights[example] || 250, titles[example], '');
     svg.setAttribute('data-learning-example', example);
     const label = function (x, y, content, extra) {
@@ -1149,44 +1158,106 @@
       [shearY, 166].forEach(function (y) { line(svg, 299, y, 309, y, { stroke: C.good, 'stroke-width': 1.5 }); });
       label(314, 154, en ? 'Gap' : 'すきま', { 'font-size': 18, 'text-anchor': 'start', fill: C.good });
       label(200, 252, en ? 'Green: the driver pin that stayed up' : '緑：上に残った上ピン', { 'font-size': 18, fill: C.muted });
-    } else if (example === 'bump') {
-      // A bump key held one pin short by the rubber ring on its shoulder, a
-      // hammer at its head, and three pins whose driver pins have jumped.
-      const face = 172, shoulder = 150, base = 188, shearY = 100, dark = '#3b3f46';
-      el(svg, 'rect', { x: face, y: 30, width: 222, height: 172, rx: 8, fill: C.housing, stroke: C.stroke, 'stroke-width': 1.5 });
-      line(svg, 8, shearY, 394, shearY, { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
-      label(8, 92, en ? 'Shear line' : 'シアライン', { 'font-size': 18, 'text-anchor': 'start', fill: C.shear });
-      // Blade with even teeth: valleys where the pins rest, points between.
-      const valleys = [222, 278, 334], unit = 8;
-      let blade = 'M ' + shoulder + ' ' + (base - 3 * unit);
-      [194].concat(valleys).forEach(function (x, i) {
-        if (i) blade += ' L ' + (x - 18) + ' ' + (base - 4 * unit) + ' L ' + (x - 8) + ' ' + (base - unit) + ' L ' + (x + 8) + ' ' + (base - unit);
-        else blade += ' L ' + x + ' ' + (base - 4 * unit);
+    } else if (example === 'bump-tools' || example === 'bump') {
+      // The bump key as in the "Open with tools" tab, at a smaller scale: the
+      // head of the key in "Open with a key", five cuts and five peaks of
+      // one shape at equal spacing, a straight back, and a thin rubber ring
+      // on the shoulder. A bump hammer at the head.
+      const tools = example === 'bump-tools';
+      const sx = 1.55, sy = 5.2, base = tools ? 128 : 196, shoulder = 140, face = shoulder + 24 * sx;
+      const core = root.PinCore, ringDark = BUMP_RING_COLOR;
+      const at = function (x) { return shoulder + x * sx; }, up = function (y) { return base - y * sy; };
+      if (!tools) {
+        // The lock: housing, chambers, and five pins whose driver pins jumped.
+        el(svg, 'rect', { x: face, y: 34, width: 400 - face + 8, height: base + 22 - 34, rx: 8, fill: C.housing, stroke: C.stroke, 'stroke-width': 1.5 });
+        el(svg, 'rect', { x: face, y: up(10), width: 400 - face + 8, height: base + 22 - up(10), fill: C.plug, stroke: C.stroke, 'stroke-width': 1 });
+        core.POSITIONS.forEach(function (x, i) {
+          const px = face + x * sx, keyPinTop = up(1 + core.LENGTHS[i]), upperBottom = up(12.5), upperTop = up(18.5);
+          el(svg, 'rect', { x: px - 8, y: 38, width: 16, height: base - sy - 38, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1 });
+          spring(svg, px, 40, upperTop, 5);
+          el(svg, 'rect', { x: px - 6, y: upperTop, width: 12, height: upperBottom - upperTop, rx: 2, fill: C.upper, stroke: C.upperEdge, 'stroke-width': 1.4 });
+          lowerPin(svg, px, keyPinTop, base - sy, 6);
+        });
+        line(svg, 8, up(10), 394, up(10), { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
+        label(8, up(10) - 8, en ? 'Shear line' : 'シアライン', { 'font-size': 18, 'text-anchor': 'start', fill: C.shear });
+        // The driver pins have jumped.
+        line(svg, 392, up(13), 392, up(18), { stroke: C.upperEdge, 'stroke-width': 3 });
+        el(svg, 'polygon', { points: '385,' + n(up(18)) + ' 399,' + n(up(18)) + ' 392,' + n(up(20)), fill: C.upperEdge });
+      }
+      const key = keyShape(svg, core.BUMP_KEY, shoulder, base, sx, sy, { small: true, profile: core.bumpProfile(), tip: core.BUMP_TIP, part: 'bump-learning-key' });
+      key.setAttribute('data-part', 'bump-learning-key');
+      // The thin rubber ring on the shoulder.
+      el(svg, 'rect', { x: shoulder, y: up(6.1), width: 24 * sx, height: up(-3.1) - up(6.1), rx: 7, fill: ringDark, 'fill-opacity': .45, stroke: ringDark, 'stroke-width': 2.4, 'data-part': 'bump-learning-ring' });
+      // The bump hammer at the back of the head.
+      const bowLeft = shoulder - 62 * sx, cy = up(1.4);
+      el(svg, 'path', { d: 'M ' + n(bowLeft - 14) + ' ' + n(cy + 4) + ' L ' + n(bowLeft - 46) + ' ' + n(cy + 16), fill: 'none', stroke: '#7a5a3a', 'stroke-width': 6, 'stroke-linecap': 'round' });
+      el(svg, 'rect', { x: n(bowLeft - 20), y: n(cy - 18), width: 18, height: 36, rx: 4, fill: '#798597', stroke: '#414f62', 'stroke-width': 1.6, 'data-part': 'bump-learning-hammer' });
+      // Names, each with a leader to its own part.
+      const name = function (x, y, content, anchor, color, toX, toY, fromY) {
+        label(x, y, content, { 'font-size': 18, 'text-anchor': anchor, fill: color });
+        line(svg, toX, fromY, toX, toY, { stroke: color, 'stroke-width': 1.5 });
+      };
+      const ringX = shoulder + 12 * sx, below = base + 2.5 * sy;
+      if (tools) {
+        const peakX = at(84), cutX = at(120);
+        name(ringX - 4, 40, en ? 'Rubber ring' : 'ゴムの輪', 'middle', ringDark, ringX, up(6.1) - 3, 46);
+        name(peakX, 40, en ? 'Peak' : 'ピーク', 'middle', C.keyEdge, peakX, up(core.BUMP_PEAK) - 3, 46);
+        name(cutX + 18, 40, en ? 'Cut' : '切り込み', 'middle', C.keyEdge, cutX, up(1) - 3, 46);
+        name(bowLeft - 20, 214, en ? 'Bump hammer' : 'バンプハンマー', 'start', '#414f62', bowLeft - 11, cy + 21, 196);
+        name(at(70), 214, en ? 'Bump key' : 'バンプキー', 'middle', C.keyEdge, at(70), below + 3, 196);
+      } else {
+        label(6, cy + 42, en ? 'Strike' : 'たたく', { 'font-size': 18, 'text-anchor': 'start', fill: C.blocked });
+        el(svg, 'polygon', { points: n(bowLeft - 34) + ',' + n(cy - 24) + ' ' + n(bowLeft - 34) + ',' + n(cy - 12) + ' ' + n(bowLeft - 24) + ',' + n(cy - 18), fill: C.blocked });
+        name(ringX, 246, en ? 'Rubber ring' : 'ゴムの輪', 'middle', ringDark, ringX, up(-3.1) + 3, 228);
+        name(at(96), 246, en ? 'Bump key' : 'バンプキー', 'middle', C.keyEdge, at(96), below + 3, 228);
+      }
+    } else if (example === 'bump-principle') {
+      // A close view of three pins over the bump key. Top: held one pin
+      // short, each key pin rests at the bottom of a cut, with a peak right
+      // in front of it. Bottom: the moment the struck key has moved in by
+      // half a pin; the ramps have pushed every key pin up onto a peak, and
+      // the driver pins jump.
+      const core = root.PinCore, sx = 4, sy = 7, pins = [24, 48, 72];
+      const screenX = function (lockX) { return 64 + (lockX - 24) * sx; };
+      [[170, 24, en ? 'Held one pin short' : '1段手前で止めた所'], [380, 12, en ? 'The moment of the strike' : 'たたいた瞬間']].forEach(function (row, r) {
+        const base = row[0], shift = row[1], up = function (y) { return base - y * sy; }, struck = r === 1;
+        label(8, base - 124, row[2], { 'font-size': 18, 'font-weight': 700, 'text-anchor': 'start' });
+        // The key edge under the pins, from the bump key profile, and a
+        // straight back.
+        const left = 0, right = 400, from = (left - 64) / sx + 24 + shift, to = (right - 64) / sx + 24 + shift;
+        const points = core.bumpProfile().filter(function (point) { return point.x > from && point.x < to; });
+        const heightOn = function (k) {
+          const all = core.bumpProfile();
+          for (let i = 1; i < all.length; i += 1) if (k <= all[i].x) return all[i - 1].y + (all[i].y - all[i - 1].y) * (k - all[i - 1].x) / (all[i].x - all[i - 1].x);
+          return 0;
+        };
+        const sx0 = function (k) { return n(64 + (k - shift - 24) * sx); };
+        let d = 'M ' + n(left) + ' ' + n(up(heightOn(from)));
+        points.forEach(function (point) { d += ' L ' + sx0(point.x) + ' ' + n(up(point.y)); });
+        d += ' L ' + n(right) + ' ' + n(up(heightOn(to))) + ' L ' + n(right) + ' ' + n(up(-2.5)) + ' L ' + n(left) + ' ' + n(up(-2.5)) + ' Z';
+        el(svg, 'path', { d: d, fill: C.key, stroke: C.keyEdge, 'stroke-width': 2, 'stroke-linejoin': 'round', 'data-part': 'bump-principle-key' });
+        line(svg, 4, up(9.5), 396, up(9.5), { stroke: C.shear, 'stroke-width': 2, 'stroke-dasharray': '7 4' });
+        pins.forEach(function (x) {
+          const px = screenX(x), lift = heightOn(x + shift), keyTop = up(lift + 4.5), upperBottom = struck ? up(12.5) : keyTop, upperTop = upperBottom - 4.5 * sy;
+          el(svg, 'rect', { x: px - 9, y: upperTop, width: 18, height: upperBottom - upperTop, rx: 2, fill: C.upper, stroke: C.upperEdge, 'stroke-width': 1.5 });
+          lowerPin(svg, px, keyTop, up(lift), 9);
+          if (struck) {
+            line(svg, px + 18, upperBottom - 4, px + 18, upperTop + 8, { stroke: C.upperEdge, 'stroke-width': 2.5 });
+            el(svg, 'polygon', { points: n(px + 12) + ',' + n(upperTop + 10) + ' ' + n(px + 24) + ',' + n(upperTop + 10) + ' ' + n(px + 18) + ',' + n(upperTop), fill: C.upperEdge });
+          }
+        });
+        if (!struck) {
+          // The peak right in front of pin 1, and the direction of the strike.
+          const peakX = screenX(24) - 12 * sx;
+          label(4, base + 40, en ? 'Peak' : 'ピーク', { 'font-size': 18, 'text-anchor': 'start', fill: C.keyEdge });
+          line(svg, peakX, base + 24, peakX, up(core.BUMP_PEAK) + 3, { stroke: C.keyEdge, 'stroke-width': 1.5 });
+          label(360, base + 40, en ? 'Strike →' : 'たたく →', { 'font-size': 18, fill: C.blocked, 'text-anchor': 'end' });
+        } else {
+          const rampX = screenX(48) - 6 * sx;
+          label(396, base + 40, en ? 'The ramp pushes the key pin up' : '斜面が下ピンを突き上げる', { 'font-size': 18, fill: C.keyEdge, 'text-anchor': 'end' });
+          line(svg, 396 - (en ? 284 : 212), base + 23, rampX + 2, up(2) + 3, { stroke: C.keyEdge, 'stroke-width': 1.5 });
+        }
       });
-      blade += ' L 384 ' + (base - 6) + ' L 380 ' + (base + 10) + ' L ' + shoulder + ' ' + (base + 10) + ' Z';
-      el(svg, 'path', { d: blade, fill: C.key, stroke: C.keyEdge, 'stroke-width': 2, 'stroke-linejoin': 'round', 'data-part': 'bump-learning-key' });
-      el(svg, 'rect', { x: 94, y: base - 58, width: 52, height: 70, rx: 12, fill: C.key, stroke: C.keyEdge, 'stroke-width': 2 });
-      el(svg, 'circle', { cx: 112, cy: base - 23, r: 8, fill: C.bg, stroke: C.keyEdge, 'stroke-width': 1.5 });
-      el(svg, 'rect', { x: 144, y: base - 42, width: 8, height: 56, fill: C.key, stroke: C.keyEdge, 'stroke-width': 2 });
-      // The rubber ring between the shoulder and the face of the lock.
-      el(svg, 'rect', { x: shoulder + 1, y: base - 48, width: face - shoulder - 1, height: 66, rx: 8, fill: dark, stroke: '#1d2025', 'stroke-width': 1.5, 'data-part': 'bump-learning-ring' });
-      // The hammer, about to strike the head.
-      el(svg, 'path', { d: 'M 66 ' + (base - 6) + ' L 40 ' + (base + 44), fill: 'none', stroke: '#7a5a3a', 'stroke-width': 8, 'stroke-linecap': 'round' });
-      el(svg, 'rect', { x: 62, y: base - 50, width: 24, height: 48, rx: 5, fill: '#798597', stroke: '#414f62', 'stroke-width': 2, 'data-part': 'bump-learning-hammer' });
-      // Pins: key pins resting in the valleys, driver pins jumped above the shear line.
-      valleys.forEach(function (x) {
-        el(svg, 'rect', { x: x - 12, y: 34, width: 24, height: base - unit - 34, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1 });
-        lowerPin(svg, x, 124, base - unit, 9);
-        spring(svg, x, 38, 52, 6);
-        el(svg, 'rect', { x: x - 8, y: 52, width: 16, height: 40, rx: 2, fill: C.upper, stroke: C.upperEdge, 'stroke-width': 1.6 });
-      });
-      line(svg, 360, 96, 360, 64, { stroke: C.upperEdge, 'stroke-width': 3 });
-      el(svg, 'polygon', { points: '353,66 367,66 360,52', fill: C.upperEdge });
-      // Labels.
-      label(30, base - 30, en ? 'Strike' : 'たたく', { 'font-size': 18, fill: C.blocked });
-      label(162, 230, en ? 'Rubber ring' : 'ゴムの輪', { 'font-size': 18, fill: dark });
-      line(svg, 162, 214, 162, base + 20, { stroke: dark, 'stroke-width': 1.5 });
-      label(292, 230, en ? 'Bump key' : 'バンプキー', { 'font-size': 18, fill: C.keyEdge });
     } else if (example === 'electric') {
       // The electric pick gun on its side, its needle under three key pins.
       // The first driver pin has stayed up, the second is pinched and on its

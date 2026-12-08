@@ -8,7 +8,7 @@ const withTension = () => core.updateTool(core.createToolState(), { type: 'confi
 
 test('the bump key has every cut at the lowest height, and all the way in no break reaches the shear line', function () {
   assert.deepEqual(core.BUMP_KEY, [1, 1, 1, 1, 1]);
-  const view = core.sample(core.BUMP_KEY, 1);
+  const view = core.bumpSample(1);
   assert.deepEqual(view.pins.map(pin => pin.boundary), [8, 6, 9, 7, 8]);
   assert.ok(view.pins.every(pin => pin.blocker === 'upper'));
   assert.equal(view.canTurn, false);
@@ -17,9 +17,39 @@ test('the bump key has every cut at the lowest height, and all the way in no bre
 test('the rubber ring holds the key one pin pitch short of all the way in', function () {
   assert.equal(core.BUMP_STEP, core.POSITIONS[1] - core.POSITIONS[0]);
   assert.equal(core.BUMP_STEP, 24);
-  assert.ok(Math.abs(core.BUMP_REST - (1 - 24 / core.TIP)) < 1e-12);
+  assert.ok(Math.abs(core.BUMP_REST - (1 - 24 / core.BUMP_TIP)) < 1e-12);
   // One pitch short, no key pin is pushed past the shear line either.
-  assert.ok(core.sample(core.BUMP_KEY, core.BUMP_REST).pins.every(pin => pin.boundary < core.H));
+  assert.ok(core.bumpSample(core.BUMP_REST).pins.every(pin => pin.boundary < core.H));
+});
+
+test('the bump key has five cuts and five peaks of one shape, and the blade runs one pitch past the last cut', function () {
+  const profile = core.bumpProfile();
+  const peaks = profile.filter((point, i) => i > 1 && point.y === core.BUMP_PEAK).map(point => point.x);
+  // One peak between each pair of neighbouring cuts, and one behind the last cut.
+  assert.deepEqual(peaks, core.POSITIONS.map(x => x + 12));
+  assert.equal(core.BUMP_TIP, core.POSITIONS[4] + core.BUMP_STEP + 8);
+  // Every cut and the flat behind the fifth peak are as wide and as low.
+  for (const x of core.POSITIONS.concat([core.POSITIONS[4] + 24])) {
+    assert.ok(profile.some(point => point.x === x - 4 && point.y === 1) && profile.some(point => point.x === x + 4 && point.y === 1), String(x));
+  }
+  // The profile cannot be changed from outside.
+  profile[0].y = 9;
+  assert.equal(core.bumpProfile()[0].y, core.BUMP_PEAK);
+});
+
+test('one pitch short, every key pin rests low with a peak right in front of it, and a strike lifts all five at the same moment', function () {
+  const rest = core.bumpSample(core.BUMP_REST).pins;
+  assert.deepEqual(rest.map(pin => pin.lift), [1, 1, 1, 1, 1]);
+  // Halfway through the strike every key pin is on the top of a peak at once.
+  const half = core.BUMP_REST + (1 - core.BUMP_REST) / 2;
+  assert.deepEqual(core.bumpSample(half).pins.map(pin => pin.lift), [3, 3, 3, 3, 3]);
+  // At every moment of the strike, all five key pins are at the same height.
+  for (let step = 0; step <= 24; step += 1) {
+    const lifts = core.bumpSample(core.BUMP_REST + (1 - core.BUMP_REST) * step / 24).pins.map(pin => pin.lift);
+    assert.ok(lifts.every(lift => Math.abs(lift - lifts[0]) < 1e-9), step + ': ' + lifts);
+  }
+  // Below the driver pins the peaks lift a key pin by 2 only: less than the weakest jump.
+  assert.ok(core.BUMP_PEAK - 1 <= 3);
 });
 
 test('a strike from one pin short gives the same results as the pick gun', function () {
