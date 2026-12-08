@@ -38,7 +38,7 @@ For local use, open [index.html](index.html) from this folder in your browser.
 | Tab | What you can do and learn |
 |---|---|
 | Open with a key | Insert keys A, B, and C and watch the pins rise and fall along the cuts. When all five pins are lined up, turn the plug with a button. Change the cut heights to make your own key |
-| Open with tools | Apply tension (a turning force) and push the pins up one at a time with a pick. A top view shows why just one pin gets pinched first. Choose Pick gun under Tool to strike all five pins at once and compare the strengths Weak, Normal, and Strong. Choose Electric to watch a shaking needle leave the driver pins up one at a time. Choose Bump key to strike the head of a bump key whose shoulder and tip are filed down a little, with a thin rubber ring on its shoulder, and open the lock by turning the key lightly (the minimal-movement method). Cards 12 to 14 in Learn explain the tools, the principle, and the method of the bump key, and card 15 the other method of pulling the key back one pin. With the pick, choose Spool or Mushroom under Lock, and driver pin 2 becomes an anti-picking pin, so you can see the false set and the counter-rotation. Card 16 in Learn explains how they work, and card 17 how they relate to the tools that strike the pins |
+| Open with tools | Apply tension (a turning force) and push the pins up one at a time with a pick. A top view shows why just one pin gets pinched first. Choose Pick gun under Tool to strike all five pins at once and compare the strengths Weak, Normal, and Strong. Choose Electric to watch a shaking needle leave the driver pins up one at a time. Choose Bump key to strike the head of a bump key whose shoulder and tip are filed down a little, with a thin rubber ring on its shoulder, and open the lock by turning the key lightly (the minimal-movement method). Cards 12 to 14 in Learn explain the tools, the principle, and the method of the bump key, and card 15 the other method of pulling the key back one pin. With the pick, choose Spool or Mushroom under Pin, and driver pin 2 becomes an anti-picking pin, so you can see the false set and the counter-rotation. Card 16 in Learn explains how they work, and card 17 how they relate to the tools that strike the pins |
 | Compare keys | Change just one cut and compare the key with the matching key side by side. Try the changed key in the "Open with a key" tab |
 | Learn | Twenty-two illustrated cards (five on how the lock opens, twelve on opening with tools, five on words for the shape of a key) and five questions with three choices each. A list of words to check comes before the cards on the shape of a key |
 
@@ -109,7 +109,7 @@ A slider moved with a finger or a mouse also rests at the height where the drive
 
 ### Push up an anti-picking pin with the pick
 
-1. In the "Open with tools" tab, choose Pick under Tool, then choose Spool or Mushroom under Lock, below Turn the plug. Driver pin 2 becomes an anti-picking pin with a narrow waist.
+1. In the "Open with tools" tab, choose Pick under Tool, then choose Spool or Mushroom under Pin, above the diagram. Driver pin 2 becomes an anti-picking pin with a narrow waist.
 2. Turn on the Apply tension switch, and push up the pins in the order they get pinched. With the initial settings, pin 2 is pinched after pins 3 and 5.
 3. Push pin 2 up. The waist reaches the shear line before the break does. The plug turns a tiny bit (a false set), and driver pin 2 stays caught across the shear line. Pin 1 is pinched next.
 4. Leave pins 1 and 4 up, and pin 2 is pinched again. Four driver pins are staying up, and the plug cannot turn. The front view shows the plug turned 6°.
@@ -119,9 +119,9 @@ A slider moved with a finger or a mouse also rests at the height where the drive
 With the spool, the part below the waist is a step, so the plug goes back all at once when the step reaches the shear line.
 With the mushroom, the part below the waist is a slope, so the plug goes back little by little as the pin is pushed up, and driver pins drop as it goes back.
 In the side view, the edge of the plug reaching into the waist (triangle marks) shows where the pin is caught. In the top view, driver pin 2, cut at the height of the shear line, is drawn narrower where its waist is.
-Lock can be chosen only with the pick. The pick gun, the electric pick gun, the bump key, and the "Open with a key" tab use a lock with standard pins.
-Changing Lock takes the pick out and drops every driver pin that stayed up. The tension switch stays as it was.
-Take the pick out and start over keeps the lock you chose.
+Pin can be chosen only with the pick. The pick gun, the electric pick gun, the bump key, and the "Open with a key" tab use a lock with standard pins.
+Changing Pin takes the pick out and drops every driver pin that stayed up. The tension switch stays as it was.
+Take the pick out and start over keeps the pin you chose.
 
 ### Open the lock with a pick gun and tension
 
@@ -200,7 +200,7 @@ Space toggles the tension switch, and arrow keys move a slider.
 | Key in the diagram | Left and Right move it 5% at a time; Home and End move it to either end |
 | Numbered circles in the "Open with a key" tab | Enter or Space shows that pin from the front |
 | Numbered circles in the "Open with tools" tab | Enter or Space puts the tip of the pick under that pin; Up and Down raise and lower the pick |
-| The Tool, Lock, Key, and Strength rows | Left and Right move to the next choice |
+| The Tool, Pin, Key, and Strength rows | Left and Right move to the next choice |
 | Electric pick gun in the diagram | Left and Right move it in and out; Up and Down change the needle height; Enter or Space works the switch |
 | Bump key in the diagram | Left and Right move it out and in; Enter or Space strikes it |
 | Help | Esc closes it |
@@ -279,7 +279,7 @@ Anti-picking pins are covered only as described in the next section.
 
 ### Anti-picking pins and the pick
 
-Choose Spool or Mushroom under Lock, and only driver pin 2 takes that shape.
+Choose Spool or Mushroom under Pin, and only driver pin 2 takes that shape.
 It is `6` long like the other driver pins, and measured from its bottom it has this shape.
 
 | Shape | Wide part below | Slope | Waist (half the width) | Wide part above |

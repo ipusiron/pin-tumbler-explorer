@@ -754,7 +754,7 @@ test('with the pick only, the lock can have an anti-picking pin: a false set, th
     const markup = page.markup();
     // The row of locks is shown with the pick only.
     assert.match(markup, /<div id="lock-type" class="gun-strength lock-type" role="radiogroup" aria-labelledby="lock-type-label" data-tool-mode="pick">/);
-    assert.match(markup, ja ? />錠前<\/span>.*>ふつう<.*>スプール<.*>マッシュルーム</ : />Lock<\/span>.*>Standard<.*>Spool<.*>Mushroom</);
+    assert.match(markup, ja ? />ピン<\/span>.*>ふつう<.*>スプール<.*>マッシュルーム</ : />Pin<\/span>.*>Standard<.*>Spool<.*>Mushroom</);
     assert.equal(panel.dataset.lock, 'normal');
     tension(true);
     click('lock-spool');

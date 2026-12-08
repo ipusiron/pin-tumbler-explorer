@@ -95,8 +95,8 @@
 @media(min-width:600px){.mode-switch button,.tool-head .tension-switch{font-size:.9375rem}.mode-label{font-size:.8125rem}}
 .gun-strength{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center;gap:.375rem}
 .gun-strength-label{font-size:.875rem;font-weight:700;padding-right:.2rem}
-.lock-type{grid-template-columns:auto minmax(min-content,.8fr) minmax(min-content,1fr) minmax(min-content,1.5fr)}.lock-type button{white-space:nowrap;padding-inline:.05rem}
-@media(max-width:379px){.lock-type{gap:.25rem}.lock-type .gun-strength-label{padding-right:0}.lock-type button{font-size:.8125rem}}
+.lock-type{display:flex;flex-wrap:nowrap;justify-content:flex-start}.gun-strength.lock-type button{flex:0 0 auto;white-space:nowrap;padding-inline:.85rem}
+@media(max-width:379px){.lock-type{gap:.25rem}.lock-type .gun-strength-label{padding-right:0}.gun-strength.lock-type button{font-size:.8125rem;padding-inline:.4rem}}
 .gun-strength button{padding:.2rem .1rem;line-height:1.25}.top-frame{width:100%;max-width:560px;justify-self:center;border:1px solid var(--border);border-radius:10px;background:#fff;overflow:hidden}
 .top-frame svg{width:100%;height:auto}
 .reading{display:grid;gap:.25rem;margin:0;padding-left:1.2rem;font-size:.875rem;color:var(--muted)}
