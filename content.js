@@ -27,7 +27,7 @@
         ['内筒と外筒の境目を「シアライン」と呼びます。内筒は、この境目に沿って回ります。',
           '鍵がないとき、上ピンはバネに押されて下がり、シアラインをまたいでいます。上ピンが内筒と外筒の両方に入っているので、内筒は回りません。扉が開かないように通す横棒、閂（かんぬき）と同じ働きです。',
           '合う鍵を奥まで入れると、5本とも、上ピンと下ピンの切れ目がシアラインにそろいます。シアラインをまたぐピンがなくなり、内筒を回せます。',
-          'ピンを押し上げるのは、鍵のギザギザです。ギザギザのうち、ピンが乗る所を「鍵山（かぎやま）」と呼びます（くわしくは{17}）。この模型では、鍵山の高さと下ピンの長さを足すと、5か所とも10になります。この10が、シアラインの高さです。鍵山が高い所ほど、下ピンは短くなっています。'],
+          'ピンを押し上げるのは、鍵のギザギザです。ギザギザのうち、ピンが乗る所を「鍵山（かぎやま）」と呼びます（くわしくは{19}）。この模型では、鍵山の高さと下ピンの長さを足すと、5か所とも10になります。この10が、シアラインの高さです。鍵山が高い所ほど、下ピンは短くなっています。'],
         '5本とも、上ピンと下ピンの切れ目がシアラインにそろった図。鍵山の高さと下ピンの長さの足し算を、ピンの下に示す'],
       ['合わない鍵で止まる理由', 'wrong',
         ['鍵山が低い所では、ピンを押し上げきれません。上ピンがシアラインをまたいだままになり、内筒を止めます。',
@@ -67,7 +67,7 @@
         '横に寝かせた電動ピックガンの針が下ピンの下で震え、挟まれた順に上ピンが1本ずつシアラインの上に残っていく図'],
       ['バンプキーの道具：鍵、ゴムの輪、バンプハンマー', 'bump-tools',
         ['バンプキーは、その錠前に合う形のブランクキー（まだ切り込みのない鍵）から作る鍵です。切り込みを全部いちばん深く、つまり鍵山を全部いちばん低くしてあります。切り込みの深さの番号をいちばん深い9にそろえることから、999キーとも呼ばれます。奥まで入れても、どの上ピンもシアラインに届きません。',
-          '切り込みと切り込みの間には、とがった部分が残ります。これを「ピーク」と呼びます（鍵の縁の「腹」とは別のものです。{16}）。ピークの両側は斜面です。5本ピンの錠前用なら、切り込みが5つ、ピークも5つあります。',
+          '切り込みと切り込みの間には、とがった部分が残ります。これを「ピーク」と呼びます（鍵の縁の「腹」とは別のものです。{18}）。ピークの両側は斜面です。5本ピンの錠前用なら、切り込みが5つ、ピークも5つあります。',
           'たたき方はプル型とプッシュ型の2つあり、鍵の形が少し違います（{15}）。この模型が再現しているのは、奥まで入れたままたたくプッシュ型です。この鍵は、さらに肩（刃とつまみの間の段）と先を少しだけ削ってあり、ふつうの鍵より少し奥まで入ります。肩だけを削っても、先が内筒の奥に当たって、鍵はそれ以上入りません。そのため、先も同じだけ削ります。',
           'ゴムの輪は、プッシュ型で肩に付ける薄い輪です。肩が錠前の面に当たって傷めるのを防ぎ、たたいたあと鍵を元の位置へ戻します。厚い輪では、輪がつっかえて鍵が奥まで入らないので、薄いものを使います。バンプハンマーは、鍵の頭（つまみ）の後ろをたたく小さな槌です。先が硬い樹脂で、柄がしなるものがあります。'],
         '「鍵で開ける」の鍵と同じ形の頭を持つバンプキー。刃には同じ形の切り込みとピークが5つずつ等しい間隔で並び、肩と先は少し削ってある。削った肩に薄いゴムの輪が付いている。左にバンプハンマーがある'],
@@ -87,6 +87,16 @@
           '1段引くと、どの下ピンも次の切り込みの底に乗り、そのすぐ手前にピークが1つずつ来ます。たたくと鍵は奥まで進み、5本の下ピンは同じ瞬間にピークを乗り越えて突き上げられます。上ピンが跳ねる仕組みは同じです。',
           'たたいたあと、鍵は奥まで入ったままです。もう一度たたくには、もう一度引きます。引かずに奥まで入れたままたたいても、斜面が下ピンの下を進む距離がないので、ピンは跳ねません。この模型は、このやり方は再現していません。'],
         '3本の下ピンの拡大図。1段引いた所では、どの下ピンも切り込みの底に乗り、すぐ手前にピークがある。たたいた瞬間は、どの下ピンもピークの上にあり、上ピンだけが跳ねる'],
+      ['アンチピッキングピン：くびれで引っかける', 'security-pins',
+        ['ピックで開けにくくするために、形を変えたピンがあります。アンチピッキングピンやセキュリティピンと呼びます。多くは上ピンに使います。スプールピンは、糸巻き（スプール）のように腰がくびれた形です。マッシュルームピンは、まわりを斜めに削った、きのこのような形です。ほかに、まわりに細い溝を刻んだセレイテッドピンもあります。',
+          '合う鍵では、上ピンと下ピンの切れ目がシアラインにそろうので、ふつうのピンと同じく開きます。ピックで1本ずつ押し上げると、切れ目より先に、くびれがシアラインに来ます。くびれは細いので、内筒が数度回ります。上に残ったときと同じように回るので、開けかけたように感じます。これを「フォールスセット」と呼びます。',
+          'さらに押し上げると、くびれの下の太い所がシアラインに来て、内筒を押し戻します。これを「カウンターローテーション」と呼びます。内筒が少し戻らないと、太い所はシアラインを越えられません。戻ったときに、上に残っていたほかのピンが落ちることもあります。どのピンが本当に上に残ったのかがわかりにくくなるので、ピックでは開けにくくなります。'],
+        '上は、ふつうの上ピン、腰がくびれたスプールピン、斜めに削ったマッシュルームピンの形。下は、スプールピンのくびれがシアラインに来て、内筒が少し回り、内筒のふちがくびれに入りこんだ図'],
+      ['アンチピッキングピンと、たたいて開ける道具', 'security-impact',
+        ['くびれが内筒のふちに挟まれるのは、内筒が少し回ったときです。ピックで1本ずつ押し上げる間、内筒には回す力がかかっていて、上ピンが1本残るたびに少しずつ回ります。そのため、くびれがシアラインに来たところで挟まれます（{16}）。',
+          'ピックガン（{09}）やバンプキー（{13}）では、たたかれた下ピンはほとんど動かず、上ピンだけが下ピンから離れて跳ね上がります。5本の上ピンが一度に跳ね、くびれも含めた上ピン全体がシアラインを越えた一瞬に、内筒が回ります（{10}）。そのため、くびれが挟まれる前に、上ピンはシアラインの上へ出ています。この説明は、資料にある「回す力を早くかけすぎなければ、アンチピッキングピンは上ピンの動きを妨げない」という記述をもとに、この模型の跳ね方から導いたものです。',
+          '資料の見方は分かれます。たたいて開ける方法では、ふつうのピンと同じように開くとする資料があります。一方、いくらか難しくなるが開けられなくはないとする資料や、ピックガンやバンプキーで引っかかるように作ってあるとする資料もあります。電動ピックガン（{11}）との関係を直接書いた資料は、見つかりませんでした。振動で開ける方法については、このピンで防げるとする資料と、弱いとする資料があります。'],
+        '左は、ピックで押し上げたスプールピンのくびれがシアラインにあり、内筒のふちに挟まれた図。右は、たたかれて跳ね上がったスプールピンが、くびれも含めて全体がシアラインの上にあり、下ピンとの間にすきまがある図'],
       ['腹と背中は鍵の縁の名前', 'key-edges',
         ['ブランクキー（まだ刻んでいない鍵）で見たとき、鍵山を刻む側のまっすぐな縁を「腹」、その反対側の縁を「背中（背）」と呼びます。2つの縁の間の幅が、鍵の幅（カギ幅）です。',
           '腹は縁の名前で、刻んだあとにできる形の名前ではありません。刻んだ鍵では、切り込みの間に、元の腹がたまたま残ることがあります。',
@@ -123,7 +133,7 @@
         ['The boundary between the plug and the housing is called the shear line. The plug turns along this boundary.',
           'With no key, the spring pushes each driver pin down so that it sits across the shear line. The driver pin is in both the plug and the housing, so the plug cannot turn. It works like a bolt, the bar that holds a door shut.',
           'When the right key is all the way in, the break between the driver pin and the key pin lines up with the shear line on all five. No pin is across the shear line any more, so the plug can turn.',
-          'The teeth of the key push the pins up. The part of a tooth where a pin rests is called a cut (see {17}). In this model, the cut height plus the key-pin length is 10 at all five positions. That 10 is the height of the shear line. Where the cut is higher, the key pin is shorter.'],
+          'The teeth of the key push the pins up. The part of a tooth where a pin rests is called a cut (see {19}). In this model, the cut height plus the key-pin length is 10 at all five positions. That 10 is the height of the shear line. Where the cut is higher, the key pin is shorter.'],
         'On all five, the break between the driver pin and the key pin lines up with the shear line. The sum of cut height and key-pin length is shown under each pin'],
       ['Why a wrong key gets stopped', 'wrong',
         ['Where a cut is too low, the pins are not pushed up far enough. The driver pin stays across the shear line and stops the plug.',
@@ -163,7 +173,7 @@
         'An electric pick gun lying on its side, its needle shaking under the key pins, with the driver pins staying above the shear line one at a time in the order they get pinched'],
       ['Bump key tools: the key, the rubber ring, the bump hammer', 'bump-tools',
         ['A bump key is made from a key blank (a key with no cuts yet) that fits the lock. Every cut is at the deepest depth, so every cut height is the lowest. Because the cut depth codes are all set to the deepest, 9, it is also called a 999 key. Even all the way in, no driver pin reaches the shear line.',
-          'Between neighbouring cuts, a pointed part of the blade is left. It is called a peak (it is not the cut edge of the key; see {16}). Each side of a peak is a slope, called a ramp. A bump key for a five-pin lock has five cuts and five peaks.',
+          'Between neighbouring cuts, a pointed part of the blade is left. It is called a peak (it is not the cut edge of the key; see {18}). Each side of a peak is a slope, called a ramp. A bump key for a five-pin lock has five cuts and five peaks.',
           'There are two ways to strike a bump key, and the keys differ a little ({15}). This model shows the minimal-movement method. For it, the shoulder (the step between the blade and the bow) and the tip are also filed down a little, so the key goes in a little further than a normal key. With only the shoulder filed, the tip would hit the back of the plug and the key could go no further, so the tip is filed by as much.',
           'The rubber ring is a thin ring fitted on the shoulder in the minimal-movement method. It keeps the shoulder from damaging the face of the lock, and after each strike it pushes the key back. A thick ring would get in the way and stop the key before it is in far enough, so a thin one is used. A bump hammer is a small hammer that strikes the back of the head (the bow) of the key. Some have a hard plastic tip and a flexible handle.'],
         'A bump key with the same head as the key in “Open with a key.” Its blade has five cuts and five peaks of the same shape at equal spacing, and its shoulder and tip are filed down a little. A thin rubber ring is on the filed shoulder. A bump hammer is on the left'],
@@ -183,6 +193,16 @@
           'Pulled back one pin, every key pin rests at the bottom of the next cut, with a peak right in front of it. Struck, the key moves all the way in, and at the same moment the five key pins ride over the peaks and are pushed up. The driver pins jump in the same way.',
           'After the strike, the key stays all the way in. To strike again, it has to be pulled back again. Struck while it is all the way in without pulling back, the ramps have no room to run under the key pins, so the pins do not jump. This model does not show this method.'],
         'A close view of three key pins. Pulled back one pin, every key pin rests at the bottom of a cut with a peak right in front of it. At the moment of the strike, every key pin is on a peak and only the driver pins jump'],
+      ['Anti-picking pins: caught by the waist', 'security-pins',
+        ['Some pins have a special shape to make picking harder. They are called anti-picking pins or security pins. Most of them are driver pins. A spool pin has a narrow waist, like a spool of thread. A mushroom pin has a beveled cut around it, like a mushroom. There are also serrated pins, with thin grooves cut around them.',
+          'With the matching key, the break between the pins lines up with the shear line, so the lock opens just as with standard pins. When a pick lifts the pins one at a time, the waist reaches the shear line before the break does. The waist is narrow, so the plug turns a few degrees. It turns just as when a pin stays up, so the lock feels as if it is almost open. This is called a false set.',
+          'Lifted further, the wide part below the waist reaches the shear line and pushes the plug back. This is called counter-rotation. Unless the plug goes back a little, the wide part cannot pass the shear line. When it goes back, other driver pins that had stayed up may drop. It becomes hard to tell which pins have really stayed up, so the lock is harder to open with a pick.'],
+        'Top: the shapes of a standard driver pin, a spool pin with a narrow waist, and a mushroom pin with a beveled cut. Bottom: the waist of a spool pin has reached the shear line, the plug has turned a little, and the edge of the plug has moved into the waist'],
+      ['Anti-picking pins and tools that strike the pins', 'security-impact',
+        ['The waist gets caught by the edge of the plug when the plug has turned a little. While a pick lifts the pins one at a time, the turning force is on, and the plug turns a little each time a driver pin stays up. So the waist is caught when it reaches the shear line ({16}).',
+          'With a pick gun ({09}) or a bump key ({13}), the struck key pins hardly move, and only the driver pins leave them and jump up. All five driver pins jump at once, and the plug turns in the instant when each whole driver pin, waist included, is above the shear line ({10}). So the driver pin is already above the shear line before its waist can be caught. This explanation is worked out from how the pins jump in this model, following a source that says security pins do not hinder the movement of the pins unless tension is applied too early.',
+          'The sources do not agree. Some say that with the methods that strike the pins, these pins open just as easily as standard pins. Others say they make bumping somewhat harder but not impossible, or that they are designed to catch when a pick gun or a bump key is used. No source was found that writes directly about the electric pick gun ({11}). About opening a lock by vibration, one source says these pins stop it, and another says locks with them seem open to it.'],
+        'Left: a spool pin lifted by a pick, with its waist at the shear line, caught by the edge of the plug. Right: a struck spool pin that has jumped, its whole body, waist included, above the shear line, with a gap above the key pin'],
       ['The cut edge and the back', 'key-edges',
         ['On a key blank (a key with no cuts yet), the straight edge where the cuts are made is the cut edge, and the edge on the other side is the back. The distance between the two edges is the width of the key.',
           'The cut edge is the name of an edge, not of a shape left by cutting. On a cut key, a piece of the original edge may happen to remain between the cuts.',
@@ -211,7 +231,7 @@
   const groups = {
     ja: [
       ['開く仕組み', '錠前の中の部品と、内筒が回る条件を、順に説明します。', 5],
-      ['道具で開ける', '鍵を使わずに、道具で内筒を回す仕組みです。テンションレンチとピックで上ピンを1本ずつ上に残す方法、ピックガンで5本を一度にたたく方法、電動ピックガンで震わせ続ける方法、バンプキーをたたく方法を説明します。', 10],
+      ['道具で開ける', '鍵を使わずに、道具で内筒を回す仕組みです。テンションレンチとピックで上ピンを1本ずつ上に残す方法、ピックガンで5本を一度にたたく方法、電動ピックガンで震わせ続ける方法、バンプキーをたたく方法と、ピックで開けにくくするアンチピッキングピンを説明します。', 12],
       ['鍵の形を読む言葉', '鍵の縁とギザギザの形を表す言葉です。鍵を作る人が使う言葉なので、ここまでのカードより少し難しくなります。読む前に、次の言葉を確かめてください。', 5,
         ['刻み：鍵を削ってできたへこみ',
           '鍵山：ピンが当たる刻み。まわりより低くへこんだ所も「鍵山」と呼ぶ',
@@ -225,7 +245,7 @@
     ],
     en: [
       ['How the lock opens', 'The parts inside the lock and when the plug can turn, explained in order.', 5],
-      ['Open with tools', 'How tools can turn the plug without a key: a tension wrench and a pick that leave the driver pins up one at a time, a pick gun that strikes all five at once, an electric pick gun that keeps shaking, and a bump key that is struck.', 10],
+      ['Open with tools', 'How tools can turn the plug without a key: a tension wrench and a pick that leave the driver pins up one at a time, a pick gun that strikes all five at once, an electric pick gun that keeps shaking, and a bump key that is struck. Also, anti-picking pins that make picking harder.', 12],
       ['Words for the shape of a key', 'Words that describe the edges of a key and the shape of its teeth. They are words used by people who make keys, so these cards are a little harder than the ones before. Check the words below before you read.', 5,
         ['Notch: a dip made by cutting the key',
           'Cut: a notch where a pin rests. The Japanese word for it means “key mountain,” even where the cut is a dip',
@@ -348,6 +368,15 @@
       '<a href="https://en.wikipedia.org/wiki/Lock_bumping" target="_blank" rel="noopener noreferrer">Wikipedia: Lock bumping</a>' +
       '<a href="https://www.lockwiki.com/index.php/Bumping" target="_blank" rel="noopener noreferrer">LockWiki: Key bumping</a>' +
       '<a href="https://toool.nl/images/7/75/Bumping.pdf" target="_blank" rel="noopener noreferrer">TOOOL: Bumping locks (PDF)</a>' +
+      '<a href="https://lockwiki.com/index.php/Security_pin" target="_blank" rel="noopener noreferrer">LockWiki: Security pin</a>' +
+      '<a href="https://lockwiki.com/index.php/Pick_gun" target="_blank" rel="noopener noreferrer">LockWiki: Pick gun</a>' +
+      '<a href="https://en.wikipedia.org/wiki/Pin_tumbler_lock" target="_blank" rel="noopener noreferrer">Wikipedia: Pin tumbler lock</a>' +
+      '<a href="https://en.wikipedia.org/wiki/Lock_picking" target="_blank" rel="noopener noreferrer">Wikipedia: Lock picking</a>' +
+      '<a href="https://www.mattblaze.org/papers/notes/picking/" target="_blank" rel="noopener noreferrer">Matt Blaze: Notes on Picking Pin Tumbler Locks</a>' +
+      '<a href="https://www.mattblaze.org/photos/misc/mul-t-lock/" target="_blank" rel="noopener noreferrer">Matt Blaze: Notes on Mul-T-Lock Locks</a>' +
+      '<a href="https://lysator.liu.se/mit-guide/chapter9.html" target="_blank" rel="noopener noreferrer">MIT Guide to Lock Picking, chapter 9</a>' +
+      '<a href="https://locklab.com/locklab-university/anti-picking-design/" target="_blank" rel="noopener noreferrer">LockLab: Anti-picking design</a>' +
+      '<a href="https://blackhat.com/presentations/bh-europe-08/Deviant_Ollam/Whitepaper/bh-eu-08-deviant_ollam-WP.pdf" target="_blank" rel="noopener noreferrer">Deviant Ollam: Ten Things Everyone Should Know About Lockpicking &amp; Physical Security (PDF)</a>' +
       '</div></section>';
   }
 
@@ -360,12 +389,13 @@
         ['Open with a key: put a key in and turn the plug',
           'Open with tools: lift the pins one at a time with a pick, strike all five at once with a pick gun, let an electric pick gun keep shaking, or strike a bump key',
           'Compare keys: change one cut and compare with the matching key',
-          'Learn: twenty cards and five questions']],
+          'Learn: twenty-two cards and five questions']],
       ['Moving the key and the pick',
         ['Key: drag the key in the diagram left or right. The “Insert key” button moves it too',
           'Plug: when the key is all the way in and all five pins are lined up, “Turn the plug” turns it. Press “Turn back” before pulling the key out',
           'Numbered circles in “Open with a key”: the diagram switches to that pin seen from the front',
           'Pick: select a numbered circle and the tip goes under that pin. Drag the pick up, down, left, or right. It drops when you let go',
+          'Lock (with the pick only): choose Spool or Mushroom, and driver pin 2 becomes an anti-picking pin with a narrow waist',
           'Pick gun: choose it under “Tool” above the diagram in “Open with tools.” Choose a strength and press “Pull the trigger,” or press the pick gun in the diagram, and the needle strikes all five key pins from below',
           'Electric pick gun: choose “Electric” under “Tool.” Drag it right to put the tip in the lock (or press “Put the needle in”), then press “Switch on” or the red knob. Drag it up and down to change the height of the needle',
           'Bump key: choose “Bump key” under “Tool.” Drag it right to put it in (or press “Insert key”). It goes all the way in, and the springs push it back a little. Turn the key lightly with the “Turn the key lightly” switch, choose a strength, and press “Strike” or the head of the key or the bump hammer in the diagram. Under “Key,” compare the filed key with a key with a thick ring and a key with an unfiled tip',
@@ -375,7 +405,7 @@
         'With a keyboard, the controls work as follows.',
         ['Key: press Tab until the key is selected, then press the left and right arrow keys to move it 5% at a time, or Home and End to go to either end',
           'Pick: select a numbered circle, then press the up and down arrow keys',
-          'Tool, key, and strength: in each row, the left and right arrow keys move to the next choice',
+          'Tool, lock, key, and strength: in each row, the left and right arrow keys move to the next choice',
           'Electric pick gun: select it in the diagram. Left and right move it in and out, up and down change the needle height, Enter works the switch',
           'Bump key: select the key in the diagram. Left and right move it out and in, Enter strikes it',
           'Moving around: Tab goes to the next control. In the row of tabs, use the left and right arrow keys',
@@ -393,19 +423,20 @@
           'Peak and ramp: on a bump key, the pointed part left between neighbouring cuts, and the slope on each side of it']],
       ['What this tool leaves out',
         'This is a fictional lock with five pairs of pins. Its dimensions do not come from any real product.',
-        'It does not reproduce how strong the force is, friction, or the specially shaped pins that make a lock harder to open. The three strengths of the pick gun only set how high the driver pins jump, the electric pick gun always shakes by the same amount, and the bump key uses the same jump heights as the pick gun. Of the two ways to strike a bump key, only the minimal-movement method is shown; the method of pulling the key back one pin is explained in Learn. It does not show how the door itself opens, and it does not teach techniques for opening a lock without a key.']
+        'It does not reproduce how strong the force is or friction. Anti-picking pins can be chosen only with the pick, only for driver pin 2, and only as a spool or a mushroom pin; how far they let the plug turn and go back is worked out from the shapes in this model. The three strengths of the pick gun only set how high the driver pins jump, the electric pick gun always shakes by the same amount, and the bump key uses the same jump heights as the pick gun. Of the two ways to strike a bump key, only the minimal-movement method is shown; the method of pulling the key back one pin is explained in Learn. It does not show how the door itself opens, and it does not teach techniques for opening a lock without a key.']
     ] : [
       ['このツールでわかること',
         'ピンタンブラー錠は、家のドアなどに広く使われている錠前です。合う鍵で開く理由と、鍵がなくても開く理由を、動く図で確かめられます。',
         ['鍵で開ける：鍵を入れて内筒を回す',
           '道具で開ける：ピックでピンを1本ずつ押し上げる。ピックガンで5本を一度にたたく。電動ピックガンで針を震わせ続ける。バンプキーをたたく',
           '鍵を比べる：鍵山を1か所だけ変えて、合う鍵と見比べる',
-          '座学：20枚のカードと5問の確認問題']],
+          '座学：22枚のカードと5問の確認問題']],
       ['鍵とピックの動かし方',
         ['鍵：図の鍵を左右にドラッグする。「鍵を入れる」のボタンでも動く',
           '内筒：鍵を奥まで入れてピンが5本そろうと、「内筒を回す」で回せる。鍵を抜く前に「元に戻す」を押す',
           '「鍵で開ける」の番号の丸：押した番号のピンを正面から見た図に替わる',
           'ピック：番号の丸を押すと、先がそのピンの下に入る。上下左右にドラッグでき、手を離すと下がる',
+          '錠前（ピックのときだけ）：スプールかマッシュルームを選ぶと、2番の上ピンが、腰のくびれたアンチピッキングピンになる',
           'ピックガン：「道具で開ける」の図の上の「道具」で選ぶ。強さを選んで「引き金を引く」を押すか、図のピックガンを押すと、針が5本の下ピンを下からたたく',
           '電動ピックガン：「道具」で「電動」を選ぶ。右へドラッグして先を鍵穴に入れ（「鍵穴に入れる」でもよい）、「スイッチを入れる」か赤いつまみを押す。上下にドラッグして針の高さを変える',
           'バンプキー：「道具」で「バンプキー」を選ぶ。右へドラッグして入れる（「鍵を入れる」でもよい）と、奥まで入り、バネに押されて少しだけ戻る。「鍵を軽く回す」のスイッチで回す力をかけ、強さを選んで「たたく」か、図の鍵の頭かバンプハンマーを押す。「鍵」で、削った鍵と、ゴムの輪が厚い鍵、先を削っていない鍵を比べられる',
@@ -415,7 +446,7 @@
         'キーボードでは、次のように動かします。',
         ['鍵：Tabキーで鍵を選び、左右の矢印キーで5%ずつ動かす。HomeとEndで端まで動く',
           'ピック：番号の丸を選び、上下の矢印キーで上げ下げする',
-          '道具・鍵・強さ：それぞれの列で、左右の矢印キーで隣の選択肢に移る',
+          '道具・錠前・鍵・強さ：それぞれの列で、左右の矢印キーで隣の選択肢に移る',
           '電動ピックガン：図の電動ピックガンを選び、左右の矢印キーで出し入れ、上下で針の高さ、Enterキーでスイッチ',
           'バンプキー：図の鍵を選び、左右の矢印キーで出し入れ、Enterキーでたたく',
           '画面の移動：Tabキーで次の部品へ移る。タブの列では左右の矢印キーを使う',
@@ -433,7 +464,7 @@
           'ピークと斜面：バンプキーの切り込みと切り込みの間に残ったとがった部分と、その両側の斜面']],
       ['扱わないこと',
         '5組のピンを持つ架空の錠前です。寸法は実在の製品のものではありません。',
-        '力の強さ、摩擦、開けにくくするための特別な形のピンは再現していません。ピックガンの強さは、上ピンが跳ねる高さを3通りに分けただけです。電動ピックガンの震えの幅は1通り、バンプキーの跳ね方はピックガンと同じです。バンプキーの2つのたたき方のうち、図で動かせるのはプッシュ型だけです。プル型は座学で説明します。扉が開くまでの動きと、鍵を使わずに開けるためのこつも扱いません。']
+        '力の強さと摩擦は再現していません。アンチピッキングピンは、ピックのときに2番の上ピンだけで、スプールとマッシュルームの2つを選べます。内筒が回る量と戻る量は、この模型の形から導いたものです。ピックガンの強さは、上ピンが跳ねる高さを3通りに分けただけです。電動ピックガンの震えの幅は1通り、バンプキーの跳ね方はピックガンと同じです。バンプキーの2つのたたき方のうち、図で動かせるのはプッシュ型だけです。プル型は座学で説明します。扉が開くまでの動きと、鍵を使わずに開けるためのこつも扱いません。']
     ];
     return '<div class="help-sections">' + sections.map(function (section) {
       return '<section><h3>' + escape(section[0]) + '</h3>' + section.slice(1).map(function (part) {
@@ -443,5 +474,6 @@
     }).join('') + '</div>';
   }
 
-  root.PinContent = Object.freeze({ learning: learning, help: help, quiz: quiz });
+  if (cards.ja.length !== cards.en.length) throw new Error('Both languages need the same cards.');
+  root.PinContent = Object.freeze({ learning: learning, help: help, quiz: quiz, cardCount: cards.ja.length });
 }(typeof globalThis === 'object' ? globalThis : this));

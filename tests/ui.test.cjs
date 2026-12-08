@@ -118,11 +118,11 @@ for (const lang of ['ja', 'en']) {
     // to drag (1).
     const totals = [count(key) + 2, count(only(tool, 'pick')) + 2, count(only(tool, 'gun')), count(only(tool, 'electric')) + 1, count(only(tool, 'bump')) + 1];
     for (const total of totals) assert.ok(total <= 10, totals.join(' '));
-    // Pick: tools, tension, view switch, turn, 2 folds, + 2 = 8.
+    // Pick: tools, tension, view switch, lock, turn, 2 folds, + 2 = 9.
     // Pick gun: tools, tension, view switch, strengths, trigger, turn, 1 fold = 7.
     // Electric: tools, tension, view switch, in/out, switch, turn, 1 fold, + 1 = 8.
     // Bump key: tools, tension, view switch, key to compare, strengths, in/out, strike, turn, 1 fold, + 1 (the key) = 10.
-    assert.deepEqual(totals.slice(1), [8, 7, 8, 10]);
+    assert.deepEqual(totals.slice(1), [9, 7, 8, 10]);
   });
 }
 
@@ -294,8 +294,8 @@ test('a link from one card to another leaves a way back to the first card', () =
   panel(link('#quiz-title', true));
   assert.equal(page.elements.get('theory-back-17').hidden, true);
   // The last card has a way back too.
-  panel(link('#theory-20', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-20').hidden, false);
+  panel(link('#theory-22', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-22').hidden, false);
 });
 
 test('the tool tab names the tension wrench and the speed has three steps', () => {
@@ -655,7 +655,7 @@ test('the strength and the tool are radio groups: one stop for the Tab key each'
   assert.match(markup, /<div class="mode-switch" role="radiogroup"/);
   assert.match(markup, /<div id="gun-strength" class="gun-strength" role="radiogroup"/);
   // Each choice starts out of the Tab order; renderTool() puts the chosen one in.
-  assert.equal((markup.match(/role="radio"[^>]*tabindex="-1"/g) || []).length, 10);
+  assert.equal((markup.match(/role="radio"[^>]*tabindex="-1"/g) || []).length, 13);
   assert.match(read('app.js'), /node\.setAttribute\('aria-checked',chosen\);node\.tabIndex=chosen\?0:-1;/);
   click('tool-mode-gun');
   const panel = page.elements.get('panel-tool');
@@ -741,5 +741,57 @@ test('the three keys to compare: only the filed key with a thin ring opens; the 
     // The arrow keys move along the three.
     page.listeners.get('bump-tipless:keydown')({ key: 'ArrowRight', preventDefault() {} });
     assert.equal(panel.dataset.variant, 'filed');
+  }
+});
+
+test('with the pick only, the lock can have an anti-picking pin: a false set, then counter-rotation, and the other tools use standard pins', () => {
+  for (const lang of ['ja', 'en']) {
+    const { page, click, text, tension, panel } = gunPage(lang);
+    const ja = lang === 'ja';
+    const pin = i => page.listeners.get('tool-side:click')({ target: { closest: selector => selector === '[data-tool-pin]' ? { dataset: { toolPin: String(i) } } : null } });
+    const lift = value => page.listeners.get('tool-lift:input')({ target: { value: String(value) } });
+    const lower = () => page.listeners.get('tool-release:click')();
+    const markup = page.markup();
+    // The row of locks is shown with the pick only.
+    assert.match(markup, /<div id="lock-type" class="gun-strength lock-type" role="radiogroup" aria-labelledby="lock-type-label" data-tool-mode="pick">/);
+    assert.match(markup, ja ? />錠前<\/span>.*>ふつう<.*>スプール<.*>マッシュルーム</ : />Lock<\/span>.*>Standard<.*>Spool<.*>Mushroom</);
+    assert.equal(panel.dataset.lock, 'normal');
+    tension(true);
+    click('lock-spool');
+    // Changing the lock takes the pick out; the tension stays on.
+    assert.deepEqual([panel.dataset.lock, panel.dataset.tension, panel.dataset.pick, panel.dataset.setCount], ['spool', true, '', 0]);
+    for (const i of [2, 4]) { pin(i); lift(10 - [7, 5, 8, 6, 7][i]); lower(); }
+    assert.equal(panel.dataset.binding, 2);
+    pin(1); lift(2);
+    assert.equal(panel.dataset.caught, 'waist');
+    assert.equal(panel.dataset.binding, 1);
+    assert.match(text('tool-body'), ja ? /^2番のくびれがシアラインに来て、内筒がわずかに回りました（フォールスセット）。/ : /^The waist of driver pin 2 reached the shear line, and the plug turned a tiny bit \(a false set\)\./);
+    lower();
+    for (const i of [0, 3]) { pin(i); lift(10 - [7, 5, 8, 6, 7][i]); lower(); }
+    assert.deepEqual([panel.dataset.setCount, panel.dataset.binding, panel.dataset.caught], [4, 2, 'waist']);
+    assert.match(text('tool-body'), ja ? /^2番はスプールピンで、くびれがシアラインに引っかかっています（フォールスセット）。/ : /^Pin 2 is a spool pin, and its waist is caught at the shear line \(a false set\)\./);
+    assert.equal(page.elements.get('tool-turn').dataset.locked, true);
+    pin(1); lift(4);
+    assert.equal(panel.dataset.caught, 'counter');
+    assert.equal(text('tool-title'), ja ? '内筒が押し戻されています' : 'The plug is being pushed back');
+    assert.match(text('tool-body'), ja ? /（カウンターローテーション）。1番と4番の上ピンが落ちました。/ : /\(counter-rotation\)\. Driver pins 1 and 4 dropped\./);
+    assert.equal(panel.dataset.setCount, 2);
+    lift(5);
+    assert.deepEqual([panel.dataset.caught, panel.dataset.setCount, panel.dataset.binding], ['', 3, 1]);
+    lower();
+    for (const i of [0, 3]) { pin(i); lift(10 - [7, 5, 8, 6, 7][i]); lower(); }
+    assert.equal(page.elements.get('tool-turn').dataset.locked, false);
+    // The other tools pick a lock with standard pins, and the pick gets its lock back.
+    click('tool-mode-gun'); tension(true); click('gun-strong'); click('gun-fire');
+    assert.deepEqual([panel.dataset.gunResult, panel.dataset.setCount], ['set', 5]);
+    click('tool-mode-pick');
+    assert.equal(panel.dataset.lock, 'spool');
+    pin(1); lift(2);
+    // Pin 3 is pinched first, so lifting pin 2 does not catch it.
+    assert.equal(panel.dataset.caught, '');
+    // The arrow keys move along the three locks; the choice is not saved.
+    page.listeners.get('lock-spool:keydown')({ key: 'ArrowRight', preventDefault() {} });
+    assert.equal(panel.dataset.lock, 'mushroom');
+    assert.doesNotMatch(read('app.js'), /save\('lockType'\)/);
   }
 });
