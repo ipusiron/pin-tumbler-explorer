@@ -82,6 +82,12 @@
 .tool-head-rule{align-self:stretch;border-left:1px solid var(--border)}
 .tool-head .tension-switch{flex:1 1 7.5em;min-width:0;gap:.45rem;font-size:.8125rem;line-height:1.25}
 .tension-label{word-break:keep-all;overflow-wrap:anywhere}
+/* The hint switch of the pick sits at the right end of the row. */
+.tool-head .tension-switch.hint-switch{flex:0 0 auto;margin-left:auto}
+/* The tension switch keeps room for its words; when the row is too short
+   for both switches, the hint switch goes to the next row. */
+[data-mode=pick] .tool-head .tension-switch:not(.hint-switch){min-width:min(100%,10.5em)}:lang(en) [data-mode=pick] .tool-head .tension-switch:not(.hint-switch){min-width:min(100%,8em)}
+@media(max-width:359px){:lang(ja) [data-mode=pick] .tool-head .tension-switch:not(.hint-switch){flex:1 1 calc(100% - 90px)}:lang(ja) .tool-head .tension-switch.hint-switch,:lang(en) .tool-head .tension-switch.hint-switch{flex:0 0 auto}}
 /* Narrower screens: smaller words and spacing keep the three tools and the
    switch on one row (Japanese below 360px uses two rows, see below). */
 @media(max-width:599px){.tool-head{column-gap:.25rem}.mode-switch button{padding:0 .25rem;font-size:.6875rem}.mode-label{padding:0 .25rem;font-size:.6875rem}.tool-head .tension-switch{gap:.3rem;font-size:.6875rem;line-height:1.12;flex-basis:4.5em}}

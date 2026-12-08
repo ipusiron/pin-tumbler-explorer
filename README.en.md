@@ -91,11 +91,12 @@ The status text in the "Open with a key" tab says which cut was changed and by h
 1. Go to the "Open with tools" tab. No tension (turning force) is applied at first.
 2. Select a numbered circle in the diagram. The tip of the pick goes under that pin.
 3. Drag the pick up to push the pin up, then let go. The pick and the pin drop.
-4. Turn on the Apply tension switch above the diagram to apply tension (a turning force). A purple tension wrench appears in the diagram. The pin marked with a red-brown arrow is the one pinched right now.
+4. Turn on the Apply tension switch above the diagram to apply tension (a turning force). A purple tension wrench appears in the diagram.
 5. Push the pinched pin up until the break between the driver pin and the key pin reaches the shear line, then let go. The driver pin turns green and stays up, and another pin gets pinched.
 6. When all five driver pins stay up, press Turn the plug.
 
 With the initial settings, the pins are pinched in the order 3, 5, 2, 1, 4.
+At first, the tool does not show which pin is pinched. Turn on the Hint switch at the right end of the row above the diagram, and the pin pinched right now gets a red-brown arrow and marks, and the status text names it. Turning it off does not change the pins or the plug.
 Once the break reaches the shear line, the pick rests at that height even if your finger moves a little farther.
 If you go well past that height, the key pin crosses the shear line and the status reads “Lifted too far.”
 Switch the tension off and every pin drops back.
@@ -192,7 +193,7 @@ Use EN (JA on the English screen) at the upper right to switch languages, and th
 Press ? to open the help.
 Press × or the dimmed page around the help to close it.
 Tab moves to the next control, and Enter or Space presses a button.
-Space toggles the tension switch, and arrow keys move a slider.
+Space toggles the tension switch and the Hint switch, and arrow keys move a slider.
 
 | Target | Keys |
 |---|---|
@@ -203,6 +204,7 @@ Space toggles the tension switch, and arrow keys move a slider.
 | The Tool, Pin, Key, and Strength rows | Left and Right move to the next choice |
 | Electric pick gun in the diagram | Left and Right move it in and out; Up and Down change the needle height; Enter or Space works the switch |
 | Bump key in the diagram | Left and Right move it out and in; Enter or Space strikes it |
+| Hint switch (with the pick only) | Space turns it on and off. It is off at first |
 | Help | Esc closes it |
 
 A pick raised with the arrow keys keeps its height until you move it again.

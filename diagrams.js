@@ -618,7 +618,8 @@
       // Pick tab: a driver pin that stayed up, the pin pinched right now, and
       // a key pin lifted across the shear line while the turning force is on.
       const held = isTool && Boolean(pin.set);
-      const pinched = isTool && Boolean(pin.binding) && !held;
+      // The hint switch of the pick can hide which pin is pinched.
+      const pinched = isTool && Boolean(pin.binding) && !held && state.hint !== false;
       const over = isTool && Boolean(state.tension) && Boolean(pin.overset);
       if (isTool) {
         group.setAttribute('data-set', String(held));
@@ -893,7 +894,7 @@
       const overset = Boolean(pin.overset);
       const held = Boolean(pin.set) && !overset;
       const above = !overset && pin.upperBottom >= root.PinCore.H;
-      const binding = Boolean(pin.binding);
+      const binding = Boolean(pin.binding) && state.hint !== false;
       const pinY = overset ? innerY : cy;
       const group = el(svg, 'g', { 'data-pin': i + 1, 'data-set': held, 'data-binding': binding, 'data-overset': overset, 'data-retained-overset': Boolean(pin.retainedOverset), 'data-offset': n(delta), 'data-selected': i === Number(state.selected || 0) });
       el(group, 'circle', { cx: x, cy: cy, r: outerRadius, fill: 'none', stroke: C.stroke, 'stroke-width': 2.5, 'data-part': 'outer-hole' });
