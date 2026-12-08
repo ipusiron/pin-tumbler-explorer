@@ -1274,7 +1274,7 @@
     // security pin is still named, because its mark is the result of a move.
     if(!hint&&!(lifted&&chosen===binding))return {tone:'',title:count,
       body:U('まだ上に残っていない上ピンの1本が、穴のふちに挟まれています。','One of the driver pins not yet up is pinched at the edge of its hole.')+
-        (under?U('ピンを押し上げてみてください。',' Push a pin up.'):U('番号の丸を押すと、ピックが入ります。',' Select a numbered circle to put the pick in.')),
+        (under?U('ピンを押し上げます。',' Push a pin up.'):U('番号の丸を押すと、ピックが入ります。',' Select a numbered circle to put the pick in.')),
       aha:model.caught?(dropped.length?U(`${pinNames(dropped)}の上ピンは、内筒が戻ったときに落ちました。`,`Driver ${pinNames(dropped)} dropped when the plug went back.`):
           U(`${name(sp)}は${model.security==='spool'?'スプールピン':'マッシュルームピン'}で、くびれがシアラインに引っかかっています（フォールスセット）。`,`Pin ${sp+1} is ${model.security==='spool'?'a spool pin':'a mushroom pin'}, and its waist is caught at the shear line (a false set).`)):
         first?U('5つの穴は、わずかにずれて並んでいます。だから回す力をかけると、5本同時ではなく、まず1本だけが挟まれます。','The five holes are not in a perfectly straight row. So a turning force pinches just one pin first, not all five at once.'):''};
