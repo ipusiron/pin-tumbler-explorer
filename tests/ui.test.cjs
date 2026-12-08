@@ -288,14 +288,14 @@ test('a link from one card to another leaves a way back to the first card', () =
     return { classList: { contains: name => name === (back ? 'quiz-back' : '') }, getAttribute() { return href; }, closest() { return card ? { id: card } : null; } };
   } }, preventDefault() {} });
   const panel = page.listeners.get('panel-learn:click');
-  panel(link('#theory-15', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-15').hidden, false);
-  assert.equal(page.elements.get('theory-back-15').textContent, 'カード03に戻る');
+  panel(link('#theory-16', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-16').hidden, false);
+  assert.equal(page.elements.get('theory-back-16').textContent, 'カード03に戻る');
   panel(link('#quiz-title', true));
-  assert.equal(page.elements.get('theory-back-15').hidden, true);
+  assert.equal(page.elements.get('theory-back-16').hidden, true);
   // The last card has a way back too.
-  panel(link('#theory-18', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-18').hidden, false);
+  panel(link('#theory-19', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-19').hidden, false);
 });
 
 test('the tool tab names the tension wrench and the speed has three steps', () => {
@@ -667,7 +667,7 @@ test('the strength and the tool are radio groups: one stop for the Tab key each'
   assert.equal(panel.dataset.mode, 'bump');
 });
 
-test('the bump key: the rubber ring holds it one pin short, a strike works from there, and the key turns the plug', () => {
+test('the bump key goes all the way in and rests there, a strike works from there, and the key turns the plug', () => {
   for (const lang of ['ja', 'en']) {
     const { page, click, text, tension, panel } = gunPage(lang);
     page.listeners.get('tool-mode-electric:keydown')({ key: 'ArrowRight', preventDefault() {} });
@@ -677,8 +677,9 @@ test('the bump key: the rubber ring holds it one pin short, a strike works from 
     click('bump-strike');
     assert.equal(text('tool-body'), lang === 'ja' ? 'バンプキーが鍵穴に入っていないので、たたいても何も起きません。先に「鍵を入れる」を押してください。' : 'The bump key is not in the lock, so striking does nothing. Press “Insert key” first.');
     click('bump-insert');
-    assert.equal(panel.dataset.bump, 'rest');
+    assert.equal(panel.dataset.bump, 'in');
     assert.equal(text('bump-insert'), lang === 'ja' ? '鍵を抜く' : 'Pull key out');
+    assert.match(text('tool-body'), lang === 'ja' ? /^鍵が奥まで入り、バネに押されて少しだけ戻っています。/ : /^The key has gone all the way in, and the springs have pushed it back a little\./);
     // No turning force: the driver pins jump and drop back.
     click('bump-strike');
     assert.deepEqual([panel.dataset.gunResult, panel.dataset.setCount], ['dropped', 0]);
@@ -689,7 +690,8 @@ test('the bump key: the rubber ring holds it one pin short, a strike works from 
     click('gun-normal'); click('bump-strike');
     assert.deepEqual([panel.dataset.gunResult, panel.dataset.short], ['blocked', '2']);
     click('gun-strong'); click('bump-strike');
-    assert.deepEqual([panel.dataset.gunResult, panel.dataset.setCount, panel.dataset.bump], ['set', 5, 'rest']);
+    // The ring pushes the key back: it is still resting in the lock and can be struck again.
+    assert.deepEqual([panel.dataset.gunResult, panel.dataset.setCount, panel.dataset.bump], ['set', 5, 'in']);
     click('tool-turn');
     assert.equal(panel.dataset.angle, 35);
     click('tool-turn');
@@ -697,27 +699,22 @@ test('the bump key: the rubber ring holds it one pin short, a strike works from 
   }
 });
 
-test('the bump key without the rubber ring goes all the way in, and a strike from there does nothing', () => {
-  const { page, click, text, tension, panel } = gunPage('ja');
+test('the bump key has no ring switch and no pull-back step; the keyboard moves it in and out, and pulling it out drops the pins', () => {
+  const { page, click, tension, panel } = gunPage('ja');
   click('tool-mode-bump');
-  page.listeners.get('bump-ring:change')({ target: { checked: false } });
-  assert.equal(panel.dataset.ring, false);
-  click('bump-insert');
-  assert.equal(panel.dataset.bump, 'in');
-  tension(true); click('gun-strong'); click('bump-strike');
-  assert.equal(text('tool-title'), '奥まで入っていて進めません');
-  assert.equal(panel.dataset.setCount, 0);
-  // One stop back with the keyboard, then the strike works, and the key stays in.
+  assert.equal(page.elements.has('bump-ring'), false);
+  assert.doesNotMatch(page.markup(), /id="bump-ring"|1段手前/);
   const key = k => page.listeners.get('tool-side:keydown')({ key: k, target: { closest: selector => selector === '[data-bump-body]' ? {} : null }, preventDefault() {} });
-  key('ArrowLeft');
-  assert.equal(panel.dataset.bump, 'rest');
+  key('ArrowRight');
+  assert.equal(panel.dataset.bump, 'in');
+  tension(true); click('gun-strong');
   key('Enter');
   assert.deepEqual([panel.dataset.gunResult, panel.dataset.setCount, panel.dataset.bump], ['set', 5, 'in']);
   // Pulling the key out takes the turning force away: every pin drops back.
-  click('bump-insert');
+  key('ArrowLeft');
   assert.deepEqual([panel.dataset.bump, panel.dataset.setCount, panel.dataset.tension], ['out', 0, false]);
-  // Putting the ring back holds a key that is all the way in one pin short.
-  click('bump-insert');
-  page.listeners.get('bump-ring:change')({ target: { checked: true } });
-  assert.equal(panel.dataset.bump, 'rest');
+  key('End');
+  assert.equal(panel.dataset.bump, 'in');
+  key('Home');
+  assert.equal(panel.dataset.bump, 'out');
 });

@@ -117,8 +117,7 @@
 @media(min-width:380px) and (max-width:599.98px){[data-mode=gun] .status-tool{--lines:7}:lang(ja) [data-mode=gun] .status-tool{--lines:6}}
 @media(min-width:480px) and (max-width:599.98px){[data-mode=gun] .status-tool{--lines:6}}
 @media(min-width:380px) and (max-width:479.98px){[data-mode=bump] .status-tool{--lines:7}}
-@media(min-width:380px) and (max-width:479.98px){:lang(ja) [data-mode=bump] .status-tool{--lines:5}}
-@media(min-width:380px) and (max-width:413.98px){:lang(ja) [data-mode=bump] .status-tool{--lines:6}}
+@media(min-width:380px) and (max-width:479.98px){:lang(ja) [data-mode=bump] .status-tool{--lines:6}}
 [hidden]{display:none!important}
 .status-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .custom-key{flex:0 0 auto;padding:0 .5em;border-radius:999px;background:var(--surface);color:var(--text);font-size:.75rem;font-weight:700;line-height:1.5;white-space:nowrap}
@@ -187,5 +186,3 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 .elec-switch-target{cursor:pointer}
 .bump-body:focus{outline:none}
 .bump-body:focus-visible [data-part=key-blade]{stroke:var(--focus);stroke-width:4px}
-.ring-switch{display:flex;align-items:center;gap:.5rem;min-height:44px;font-size:.875rem}
-.ring-switch input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
