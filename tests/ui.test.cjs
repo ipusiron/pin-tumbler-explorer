@@ -405,6 +405,22 @@ test('folded sections stay open across a language change', () => {
   for (const id of folds) assert.match(tag(id), /\sopen>/, id);
 });
 
+test('the note on the fictional lock is only in the help, not at the bottom of every tab', () => {
+  for (const lang of ['ja', 'en']) {
+    const markup = boot(lang).markup();
+    const ja = lang === 'ja';
+    // Between the last tab panel and the footer there is nothing but the end of main.
+    const tail = markup.slice(markup.indexOf('<section id="panel-learn"'));
+    assert.match(tail, /<\/section>\s*<\/main><footer>/);
+    const help = markup.slice(markup.indexOf('<dialog id="help"'));
+    const note = ja
+      ? '5組のピンを持つ架空の錠前です。寸法は実在の製品のものではありません。ピンの当たり方と内筒の回り方は、簡単にして描いています。'
+      : 'This is a fictional lock with five pairs of pins. Its dimensions do not come from any real product. How the pins touch and how the plug turns are drawn in a simplified way.';
+    assert.ok(help.includes('<p>' + note + '</p>'), lang);
+    assert.equal(markup.split(ja ? '簡単にして描いています' : 'drawn in a simplified way').length - 1, 1, lang);
+  }
+});
+
 test('the screenshot script only uses ids and attributes that the page still has', () => {
   const script = read('scripts/capture-screenshots.py');
   const markup = boot('ja').markup();

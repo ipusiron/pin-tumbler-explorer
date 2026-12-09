@@ -431,7 +431,7 @@
           'Cut: the part of a tooth on the key where a pin rests',
           'Peak and ramp: on a bump key, the pointed part left between neighbouring cuts, and the slope on each side of it']],
       ['What this tool leaves out',
-        'This is a fictional lock with five pairs of pins. Its dimensions do not come from any real product.',
+        'This is a fictional lock with five pairs of pins. Its dimensions do not come from any real product. How the pins touch and how the plug turns are drawn in a simplified way.',
         'It does not reproduce how strong the force is or friction. Anti-picking pins can be chosen only with the pick, only for driver pin 2, and only as a spool or a mushroom pin; how far they let the plug turn and go back is worked out from the shapes in this model. The three strengths of the pick gun only set how high the driver pins jump, the electric pick gun always shakes by the same amount, and the bump key uses the same jump heights as the pick gun. Of the two ways to strike a bump key, only the minimal-movement method is shown; the method of pulling the key back one pin is explained in Learn. It does not show how the door itself opens, and it does not teach techniques for opening a lock without a key.']
     ] : [
       ['このツールでわかること',
@@ -473,7 +473,7 @@
           '鍵山：鍵のギザギザのうち、ピンが乗る所',
           'ピークと斜面：バンプキーの切り込みと切り込みの間に残ったとがった部分と、その両側の斜面']],
       ['扱わないこと',
-        '5組のピンを持つ架空の錠前です。寸法は実在の製品のものではありません。',
+        '5組のピンを持つ架空の錠前です。寸法は実在の製品のものではありません。ピンの当たり方と内筒の回り方は、簡単にして描いています。',
         '力の強さと摩擦は再現していません。アンチピッキングピンは、ピックのときに2番の上ピンだけで、スプールとマッシュルームの2つを選べます。内筒が回る量と戻る量は、この模型の形から導いたものです。ピックガンの強さは、上ピンが跳ねる高さを3通りに分けただけです。電動ピックガンの震えの幅は1通り、バンプキーの跳ね方はピックガンと同じです。バンプキーの2つのたたき方のうち、図で動かせるのはプッシュ型だけです。プル型は座学で説明します。扉が開くまでの動きと、鍵を使わずに開けるためのこつも扱いません。']
     ];
     return '<div class="help-sections">' + sections.map(function (section) {
