@@ -3,6 +3,9 @@
   const C = globalThis.PinCore, D = globalThis.PinDiagrams;
   const $ = (id) => document.getElementById(id);
   const presets = { A: [3, 5, 1, 4, 3], B: [3, 5, 2, 4, 3], C: [3, 5, 3, 4, 3] };
+  // The tabs: id, name (Japanese, English), and the short name shown below
+  // 360px wide (Japanese, English). The full name is always read aloud.
+  const TABS = [['key','鍵で<wbr>開ける','Open with a&nbsp;key','鍵','Key'],['tool','道具で<wbr>開ける','Open with tools','道具','Tools'],['compare','鍵を<wbr>比べる','Compare keys','比べる','Compare'],['learn','座学','Learn','座学','Learn'],['quiz','確認問題','Quiz','問題','Quiz']];
   const read = (key, allowed, fallback) => {
     try { const value = localStorage.getItem('pin-tumbler-' + key); return allowed.includes(value) ? value : fallback; }
     catch (_) { return fallback; }
@@ -37,7 +40,7 @@
     // is pinched right now. Off at first; not saved.
     hint: false,
     view: 'side', frontSeen: false, tried: { A: false, B: false, C: false },
-    open: { edit: false, slow: false, top: false, toolSlow: false, gunSlow: false },
+    open: { edit: false, slow: false, top: false, toolSlow: false, gunSlow: false, notes: false, legend: false, keyLegend: false, compareLegend: false },
     // Comparison tab: the cut that was put back when another number was chosen.
     compareNote: null,
     // Where the key that is not A, B, or C came from, and what was changed
@@ -46,7 +49,7 @@
     // Questions: wrong choices so far, whether it is solved, and whether the
     // first choice was right. quizBack is the question or the card that a card
     // was opened from.
-    quiz: [0, 1, 2, 3, 4].map(() => ({ wrong: [], right: false, first: false })), quizBack: null
+    quiz: globalThis.PinContent.quiz('ja').map(() => ({ wrong: [], right: false, first: false })), quizBack: null
   };
   let raf = 0, last = null, toolDrag = null, keyDrag = null;
   // A drag has just ended: the click that may follow must not choose a pin.
@@ -111,10 +114,20 @@
     document.title = 'Pin Tumbler Explorer — ' + U('鍵とピンの動きでわかる錠前の仕組み', 'Explore how keys, pins, and a lock work together');
     document.querySelector('meta[name="description"]').content = U('合う鍵を入れると、なぜピンタンブラー錠は開くのでしょうか。図の中の鍵とピックを自分で動かし、ピンの動きを見て確かめる教材です。', 'Why does a pin tumbler lock open with the right key? Move the key and the pick in the diagrams yourself and watch the pins to find out.');
     document.documentElement.dataset.theme = state.theme;
+    // How to operate each tool. Shown in the fold of notes on the tool tab,
+    // and copied into a hidden block that the diagram names with
+    // aria-describedby: text inside a closed <details> is not read as a
+    // description, but text in a hidden element is.
+    const howTo={
+      pick:U('番号の丸を押すと、ピックの先がそのピンの下に入ります。ピックは上下左右にドラッグでき、手を離すと下がります。番号の丸を選んでから上下の矢印キーを押しても、ピックを上げ下げできます。', 'Select a numbered circle and the tip of the pick goes under that pin. Drag the pick up, down, left, or right. It drops when you let go. You can also select a numbered circle and press the up and down arrow keys to raise and lower the pick.'),
+      gun:U('強さを選んで「引き金を引く」を押すと、針が5本の下ピンを下から同時にたたきます。弱い・ふつう・強いで、上ピンが跳ねる高さが変わります。', 'Choose a strength and press “Pull the trigger.” The needle strikes all five key pins from below at the same time. Weak, Normal, and Strong change how high the driver pins jump.'),
+      bump:U('図のバンプキーを右へドラッグするか「鍵を入れる」を押すと、鍵は奥まで入り、バネに押されて少しだけ戻ります。「鍵」の3つで、削った鍵と、ゴムの輪が厚い鍵、先を削っていない鍵を比べられます。強さを選んで「たたく」を押すか、図の鍵の頭かバンプハンマーを押すと、鍵の頭をたたきます。図の鍵を選んで、左右の矢印キーで出し入れ、Enterキーでたたけます。削った量とゴムの輪の厚さは、見やすくするため実際より大きく描いています。', 'Drag the bump key in the diagram to the right, or press “Insert key.” The key goes all the way in, and the springs push it back a little. Under Key, compare the filed key with a key with a thick ring and a key with an unfiled tip. Choose a strength and press “Strike,” or press the head of the key or the bump hammer in the diagram, to strike the head of the key. You can also select the key in the diagram and use the left and right arrow keys to move it in and out, and Enter to strike. The filing and the thickness of the rubber ring are drawn larger than they really are, so that they can be seen.'),
+      electric:U('図の電動ピックガンを右へドラッグすると、先が鍵穴に入ります。入れたあとは上下にドラッグして、針の高さを変えます。赤いつまみか「スイッチを入れる」で、針が震え始めます。図の電動ピックガンを選んで、矢印キー（左右で出し入れ、上下で高さ）とEnterキー（スイッチ）でも動かせます。', 'Drag the electric pick gun in the diagram to the right to put its tip in the lock. Once it is in, drag up or down to change the height of the needle. The red knob or “Switch on” starts the needle shaking. You can also select the electric pick gun and use the arrow keys (left and right to move it in and out, up and down for the height) and Enter (the switch).')
+    };
     $('app').innerHTML = `
       <header><div class="header-inner"><div class="header-copy"><h1>Pin Tumbler Explorer</h1><p class="subtitle">${U('鍵とピンの動きで<wbr>わかる錠前の仕組み', 'Explore how keys, pins, and a lock work together')}</p></div><div class="header-actions">${button('language', state.lang === 'ja' ? 'EN' : 'JA', state.lang === 'ja' ? 'EN' : 'JA')}${button('theme', state.theme === 'dark' ? '☀' : '☾', state.theme === 'dark' ? '☀' : '☾', 'icon-button')}${button('help-open', '?', '?', 'icon-button')}</div></div></header>
       <main>
-      <nav class="tabs" role="tablist" aria-label="${U('学習内容', 'Explore')}">${[['key','鍵で<wbr>開ける','Open with a&nbsp;key'],['tool','道具で<wbr>開ける','Open with tools'],['compare','鍵を<wbr>比べる','Compare keys'],['learn','座学','Learn']].map(([id,ja,en])=>`<button role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${state.tab===id}" tabindex="${state.tab===id?0:-1}">${U(ja,en)}</button>`).join('')}</nav>
+      <nav class="tabs" role="tablist" aria-label="${U('学習内容', 'Explore')}">${TABS.map(([id,ja,en,shortJa,shortEn])=>`<button role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${state.tab===id}" tabindex="${state.tab===id?0:-1}" aria-label="${U(ja,en).replace(/<wbr>/g,'').replace(/&nbsp;/g,' ')}"><span class="tab-long" aria-hidden="true">${U(ja,en)}</span><span class="tab-short" aria-hidden="true">${U(shortJa,shortEn)}</span></button>`).join('')}</nav>
       <section id="panel-key" class="panel" role="tabpanel" aria-labelledby="tab-key">
         <div class="card flow">
           <p class="guide">${U('合う鍵を入れると、なぜ錠前は開くのでしょうか。図の鍵を右へ動かして、ピンの動きを見てください。', 'Why does a lock open with the right key? Move the key in the diagram to the right and watch the pins.')}</p>
@@ -126,6 +139,9 @@
           <div id="key-status" class="status status-fixed" role="status"><div class="status-head"><strong id="alignment"></strong><span id="key-custom" class="custom-key" hidden><span id="key-custom-name"></span><span id="key-custom-cuts" class="custom-key-cuts"></span></span></div><p id="reason"></p><p id="aha" class="aha"><b class="aha-label">${U('なるほど', 'Aha')}</b><span id="aha-text"></span></p></div>
           <div class="actions">${button('key-action','鍵を入れる','Insert key')}<button type="button" id="turn-action" aria-describedby="key-why">${U('内筒を回す','Turn the plug')}</button></div>
           <p id="key-why" class="why"></p>
+          <details id="key-legend"${state.open.keyLegend?' open':''}><summary>${U('凡例（色と印）', 'Legend (colors and marks)')}</summary><div class="fold">
+            <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="key">${U('金：鍵','Gold: key')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="aligned-mark">${U('緑の丸：そろったピン','Green circle: lined-up pin')}</span><span class="blocked-mark">${U('赤茶の×：内筒を止めているピン','Red-brown ×: pin stopping the plug')}</span></div>
+          </div></details>
           <details id="key-slow"${state.open.slow?' open':''}><summary>${U('鍵の位置と速さ', 'Key position and speed')}</summary><div class="fold">
             <div class="progress-control"><label class="progress-label" for="insertion"><span>${U('鍵の位置','Key position')}</span><output id="insertion-value">0%</output></label><input id="insertion" type="range" min="0" max="1000" step="1" value="0"></div>
             <div class="speed-row"><label for="speed">${U('動きの速さ','Speed')}</label><select id="speed"><option value="slow">${U('ゆっくり（奥まで4秒）','Slow (4 seconds)')}</option><option value="normal">${U('ふつう（奥まで1.5秒）','Normal (1.5 seconds)')}</option><option value="fast">${U('はやい（奥まで0.7秒）','Fast (0.7 seconds)')}</option></select>${button('reset','最初に戻す','Start over')}</div>
@@ -136,7 +152,6 @@
             <div class="edit-grid">${state.key.map((v,i)=>`<label>${U(`${i+1}番`,`Cut ${i+1}`)}<input id="cut-${i}" type="number" min="1" max="5" step="1" value="${v}" inputmode="numeric"></label>`).join('')}</div>
             <p class="small">${U('この模型の鍵は、5×5×5×5×5＝3125通りあります。この錠前に合うのは、そのうち1本だけです。', 'This model has 5×5×5×5×5 = 3,125 possible keys. Only one of them fits this lock.')}</p>
           </div></details>
-          <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="key">${U('金：鍵','Gold: key')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="aligned-mark">${U('緑の丸：そろったピン','Green circle: lined-up pin')}</span><span class="blocked-mark">${U('赤茶の×：内筒を止めているピン','Red-brown ×: pin stopping the plug')}</span></div>
           <p class="small">${U('図の中の番号の丸を押すと、そのピンを正面（鍵を入れる側）から見た図に替わります。「内筒を回す」を押したときは、最後に選んだ番号（最初は3番）のピンの図になります。ピンの長さは変わりません。上下に動くだけです。', 'Select a numbered circle in the diagram to switch to a view of that pin from the front (the side where the key goes in). When you press “Turn the plug,” the view shows the pin you chose last (pin 3 at first). The pins never change length. They only move up and down.')}</p>
         </div>
       </section>
@@ -161,6 +176,9 @@
           <div id="bump-row" class="actions" data-tool-mode="bump">${button('bump-insert','鍵を入れる','Insert key')}${button('bump-strike','たたく','Strike')}</div>
           <div id="tool-actions" class="actions actions-one"><button type="button" id="gun-fire" data-tool-mode="gun">${U('引き金を引く','Pull the trigger')}</button><button type="button" id="tool-turn" aria-describedby="tool-why">${U('内筒を回す','Turn the plug')}</button></div>
           <p id="tool-why" class="why"></p>
+          <details id="tool-legend"${state.open.legend?' open':''}><summary>${U('凡例（色と印）', 'Legend (colors and marks)')}</summary><div class="fold">
+            <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="pick" data-tool-mode="pick">${U('灰色の棒：ピック','Gray rod: pick')}</span><span class="pick" data-tool-mode="gun">${U('灰色：ピックガンと、その先の平たい棒（針）','Gray: pick gun and the flat rod at its tip (the needle)')}</span><span class="key" data-tool-mode="bump">${U('金：バンプキー（肩の黒っぽい輪はゴムの輪）。灰色：バンプハンマー','Gold: bump key (the dark ring on its shoulder is the rubber ring). Gray: bump hammer')}</span><span class="pick" data-tool-mode="electric">${U('濃い灰色：電動ピックガン（赤いつまみがスイッチ）と、その先の平たい棒（針）','Dark gray: electric pick gun (the red knob is its switch) and the flat rod at its tip (the needle)')}</span><span class="wrench" data-tool-mode="pick gun electric">${U('紫の棒：テンションレンチ','Purple bar: tension wrench')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="set-mark">${U('緑：上に残った上ピン（下にすきまができる）','Green: driver pin that stayed up (a gap opens below it)')}</span><span id="legend-binding" class="binding-mark" data-tool-mode="pick">${U('赤茶の矢印：いま挟まれているピン','Red-brown arrow: pin pinched right now')}</span><span class="blocked-mark" data-tool-mode="pick electric">${U('赤茶の×：上げすぎた下ピン','Red-brown ×: key pin lifted too far')}</span><span class="blocked-mark" data-tool-mode="gun bump">${U('赤茶の×：シアラインまで届かなかった上ピン','Red-brown ×: driver pin that fell short of the shear line')}</span></div>
+          </div></details>
           <details id="gun-slow" data-tool-mode="gun electric bump"${state.open.gunSlow?' open':''}><summary>${U('速さと最初に戻す', 'Speed and start over')}</summary><div class="fold">
             <p class="small">${U('「ゆっくり」にすると、上ピンが跳ねる様子を見やすくなります。','“Slow” makes it easier to watch the driver pins jump.')}</p>
             <div class="speed-row"><label for="gun-speed">${U('動きの速さ','Speed')}</label><select id="gun-speed"><option value="slow">${U('ゆっくり','Slow')}</option><option value="normal">${U('ふつう','Normal')}</option><option value="fast">${U('はやい','Fast')}</option></select>${button('gun-reset','最初に戻す','Start over')}</div>
@@ -181,16 +199,18 @@
             <label for="tool-layout">${U('穴のずれ方','Hole offsets')}<select id="tool-layout"><option value="a">${U('ずれ方A','Pattern A')}</option><option value="b">${U('ずれ方B','Pattern B')}</option></select></label></div>
             <p class="small">${U('回す向きや穴のずれ方を変えると、挟まれる順番が変わります。順番は錠前1個ごとに違い、外からは見えません。変えたときは、上に残った上ピンがすべて元に戻ります。', 'Changing the turning direction or the hole offsets changes the order in which the pins get pinched. Every lock has its own order, and it cannot be seen from outside. When you change either one, every driver pin that stayed up drops back.')}</p>
           </div></details>
-          <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="pick" data-tool-mode="pick">${U('灰色の棒：ピック','Gray rod: pick')}</span><span class="pick" data-tool-mode="gun">${U('灰色：ピックガンと、その先の平たい棒（針）','Gray: pick gun and the flat rod at its tip (the needle)')}</span><span class="key" data-tool-mode="bump">${U('金：バンプキー（肩の黒っぽい輪はゴムの輪）。灰色：バンプハンマー','Gold: bump key (the dark ring on its shoulder is the rubber ring). Gray: bump hammer')}</span><span class="pick" data-tool-mode="electric">${U('濃い灰色：電動ピックガン（赤いつまみがスイッチ）と、その先の平たい棒（針）','Dark gray: electric pick gun (the red knob is its switch) and the flat rod at its tip (the needle)')}</span><span class="wrench" data-tool-mode="pick gun electric">${U('紫の棒：テンションレンチ','Purple bar: tension wrench')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="set-mark">${U('緑：上に残った上ピン（下にすきまができる）','Green: driver pin that stayed up (a gap opens below it)')}</span><span id="legend-binding" class="binding-mark" data-tool-mode="pick electric">${U('赤茶の矢印：いま挟まれているピン','Red-brown arrow: pin pinched right now')}</span><span class="blocked-mark" data-tool-mode="pick electric">${U('赤茶の×：上げすぎた下ピン','Red-brown ×: key pin lifted too far')}</span><span class="blocked-mark" data-tool-mode="gun bump">${U('赤茶の×：シアラインまで届かなかった上ピン','Red-brown ×: driver pin that fell short of the shear line')}</span></div>
-          <p id="tool-drag-hint" class="small" data-tool-mode="pick">${U('番号の丸を押すと、ピックの先がそのピンの下に入ります。ピックは上下左右にドラッグでき、手を離すと下がります。番号の丸を選んでから上下の矢印キーを押しても、ピックを上げ下げできます。', 'Select a numbered circle and the tip of the pick goes under that pin. Drag the pick up, down, left, or right. It drops when you let go. You can also select a numbered circle and press the up and down arrow keys to raise and lower the pick.')}</p>
-          <p id="gun-hint" class="small" data-tool-mode="gun">${U('強さを選んで「引き金を引く」を押すと、針が5本の下ピンを下から同時にたたきます。弱い・ふつう・強いで、上ピンが跳ねる高さが変わります。', 'Choose a strength and press “Pull the trigger.” The needle strikes all five key pins from below at the same time. Weak, Normal, and Strong change how high the driver pins jump.')}</p>
-          <p id="bump-hint" class="small" data-tool-mode="bump">${U('図のバンプキーを右へドラッグするか「鍵を入れる」を押すと、鍵は奥まで入り、バネに押されて少しだけ戻ります。「鍵」の3つで、削った鍵と、ゴムの輪が厚い鍵、先を削っていない鍵を比べられます。強さを選んで「たたく」を押すか、図の鍵の頭かバンプハンマーを押すと、鍵の頭をたたきます。図の鍵を選んで、左右の矢印キーで出し入れ、Enterキーでたたけます。削った量とゴムの輪の厚さは、見やすくするため実際より大きく描いています。', 'Drag the bump key in the diagram to the right, or press “Insert key.” The key goes all the way in, and the springs push it back a little. Under Key, compare the filed key with a key with a thick ring and a key with an unfiled tip. Choose a strength and press “Strike,” or press the head of the key or the bump hammer in the diagram, to strike the head of the key. You can also select the key in the diagram and use the left and right arrow keys to move it in and out, and Enter to strike. The filing and the thickness of the rubber ring are drawn larger than they really are, so that they can be seen.')}</p>
-          <p class="small tool-warning" data-tool-mode="bump">${U('この模型では、ピックガンと同じく、5本の上ピンが同じ高さだけ跳ねます。実物では、ピンの寸法やたたく力で跳ね方が変わり、いつも同じようには動きません。厚い輪と先を削っていない鍵の動きは、資料にある説明（ゴムの輪は1mmに満たない分しかつぶれないものを選ぶこと、肩と先の両方を削ること）をもとに、この模型の形から導いたものです。', 'In this model, as with the pick gun, all five driver pins jump by the same height. In a real lock, how far the pins jump depends on their sizes and on how hard the key is struck, so they do not always move the same way. How the keys with a thick ring and with an unfiled tip move is worked out from the shape of this model, following what the sources say: choose a ring that squeezes by less than 1 mm, and file both the shoulder and the tip.')}</p>
-          <p id="elec-hint" class="small" data-tool-mode="electric">${U('図の電動ピックガンを右へドラッグすると、先が鍵穴に入ります。入れたあとは上下にドラッグして、針の高さを変えます。赤いつまみか「スイッチを入れる」で、針が震え始めます。図の電動ピックガンを選んで、矢印キー（左右で出し入れ、上下で高さ）とEnterキー（スイッチ）でも動かせます。', 'Drag the electric pick gun in the diagram to the right to put its tip in the lock. Once it is in, drag up or down to change the height of the needle. The red knob or “Switch on” starts the needle shaking. You can also select the electric pick gun and use the arrow keys (left and right to move it in and out, up and down for the height) and Enter (the switch).')}</p>
-          <p class="small tool-warning" data-tool-mode="electric">${U('この模型では、震えの幅は決まっていて、針の高さだけで上ピンが上に残るかどうかが決まります。実物では、ピンの寸法や震え方で変わり、いつも同じようには動きません。', 'In this model, the needle always shakes by the same amount, and only the height of the needle decides whether a driver pin stays up. In a real lock, this depends on the pin sizes and on how the needle shakes, so the pins do not always move the same way.')}</p>
-          <p id="lock-hint" class="small" data-tool-mode="pick">${U('「ピン」でスプールかマッシュルームを選ぶと、2番の上ピンが、腰のくびれたアンチピッキングピンになります。合う鍵では、ふつうのピンと同じく開きます。ピックで押し上げたときの違いを見てください。', 'Choose Spool or Mushroom under Pin, and driver pin 2 becomes an anti-picking pin with a narrow waist. With the matching key, the lock opens just as with standard pins. See what changes when you push it up with the pick.')}</p>
-          <p class="small tool-warning" data-tool-mode="pick">${U('この模型では、穴のずれ方と回す向きだけで、挟まれる順番が決まります。力の強さや摩擦は再現していません。スプールとマッシュルームで内筒が回る量と戻る量は、資料の説明をもとに、この模型の形から導いたものです。', 'In this model, only the hole offsets and the turning direction decide the order in which pins get pinched. It does not reproduce how strong the force is or friction. How far the plug turns and goes back with the spool and the mushroom pins is worked out from the shapes in this model, following what the sources say.')}</p>
-          <p class="small tool-warning" data-tool-mode="gun">${U('この模型では、5本の上ピンが同じ高さだけ跳ねます。実物では、ピンの寸法やたたく力で跳ね方が変わり、いつも同じようには動きません。', 'In this model, all five driver pins jump by the same height. In a real lock, how far the pins jump depends on their sizes and on how hard they are struck, so they do not always move the same way.')}</p>
+          <div id="tool-desc" hidden><p id="tool-drag-hint">${howTo.pick}</p><p id="gun-hint">${howTo.gun}</p><p id="bump-hint">${howTo.bump}</p><p id="elec-hint">${howTo.electric}</p></div>
+          <details id="tool-notes"${state.open.notes?' open':''}><summary>${U('操作と、この模型で簡単にした所', 'How to operate, and what this model simplifies')}</summary><div class="fold">
+            <p class="small" data-tool-mode="pick">${howTo.pick}</p>
+            <p class="small" data-tool-mode="gun">${howTo.gun}</p>
+            <p class="small" data-tool-mode="bump">${howTo.bump}</p>
+            <p class="small tool-warning" data-tool-mode="bump">${U('この模型では、ピックガンと同じく、5本の上ピンが同じ高さだけ跳ねます。実物では、ピンの寸法やたたく力で跳ね方が変わり、いつも同じようには動きません。厚い輪と先を削っていない鍵の動きは、資料にある説明（ゴムの輪は1mmに満たない分しかつぶれないものを選ぶこと、肩と先の両方を削ること）をもとに、この模型の形から導いたものです。', 'In this model, as with the pick gun, all five driver pins jump by the same height. In a real lock, how far the pins jump depends on their sizes and on how hard the key is struck, so they do not always move the same way. How the keys with a thick ring and with an unfiled tip move is worked out from the shape of this model, following what the sources say: choose a ring that squeezes by less than 1 mm, and file both the shoulder and the tip.')}</p>
+            <p class="small" data-tool-mode="electric">${howTo.electric}</p>
+            <p class="small tool-warning" data-tool-mode="electric">${U('この模型では、震えの幅は決まっていて、針の高さだけで上ピンが上に残るかどうかが決まります。実物では、ピンの寸法や震え方で変わり、いつも同じようには動きません。', 'In this model, the needle always shakes by the same amount, and only the height of the needle decides whether a driver pin stays up. In a real lock, this depends on the pin sizes and on how the needle shakes, so the pins do not always move the same way.')}</p>
+            <p id="lock-hint" class="small" data-tool-mode="pick">${U('「ピン」でスプールかマッシュルームを選ぶと、2番の上ピンが、腰のくびれたアンチピッキングピンになります。合う鍵では、ふつうのピンと同じく開きます。ピックで押し上げたときの違いを見てください。', 'Choose Spool or Mushroom under Pin, and driver pin 2 becomes an anti-picking pin with a narrow waist. With the matching key, the lock opens just as with standard pins. See what changes when you push it up with the pick.')}</p>
+            <p class="small tool-warning" data-tool-mode="pick">${U('この模型では、穴のずれ方と回す向きだけで、挟まれる順番が決まります。力の強さや摩擦は再現していません。スプールとマッシュルームで内筒が回る量と戻る量は、資料の説明をもとに、この模型の形から導いたものです。', 'In this model, only the hole offsets and the turning direction decide the order in which pins get pinched. It does not reproduce how strong the force is or friction. How far the plug turns and goes back with the spool and the mushroom pins is worked out from the shapes in this model, following what the sources say.')}</p>
+            <p class="small tool-warning" data-tool-mode="gun">${U('この模型では、5本の上ピンが同じ高さだけ跳ねます。実物では、ピンの寸法やたたく力で跳ね方が変わり、いつも同じようには動きません。', 'In this model, all five driver pins jump by the same height. In a real lock, how far the pins jump depends on their sizes and on how hard they are struck, so they do not always move the same way.')}</p>
+          </div></details>
         </div>
       </section>
       <section id="panel-compare" class="panel" role="tabpanel" aria-labelledby="tab-compare">
@@ -207,12 +227,14 @@
           <div id="compare-status" class="status status-fixed status-compare" role="status"><strong id="compare-title"></strong><p id="compare-body"></p><p id="compare-aha" class="aha"><b class="aha-label">${U('なるほど', 'Aha')}</b><span id="compare-aha-text"></span></p></div>
           <div class="actions">${button('transfer','この鍵を入れてみる','Try this key in the lock')}${button('cut-correct','合う鍵に戻す','Back to the matching key')}</div>
           <p class="why">${U('「この鍵を入れてみる」を押すと、「鍵で開ける」のタブに移ります。', '“Try this key in the lock” takes you to the “Open with a key” tab.')}</p>
-          <div class="legend"><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="aligned-line">${U('緑の線：シアラインにそろった切れ目','Green line: break lined up with the shear line')}</span><span class="blocked-mark">${U('赤茶の×：内筒を止めているピン','Red-brown ×: pin stopping the plug')}</span></div>
+          <details id="compare-legend"${state.open.compareLegend?' open':''}><summary>${U('凡例（色と印）', 'Legend (colors and marks)')}</summary><div class="fold">
+            <div class="legend"><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="aligned-line">${U('緑の線：シアラインにそろった切れ目','Green line: break lined up with the shear line')}</span><span class="blocked-mark">${U('赤茶の×：内筒を止めているピン','Red-brown ×: pin stopping the plug')}</span></div>
+          </div></details>
           <p class="small">${U('2つの図は、選んだ番号のピンを正面から見た図です。変えられる鍵山は1か所だけです。', 'Both diagrams show the pin with the chosen number, seen from the front. Only one cut can be changed at a time.')}</p>
         </div>
       </section>
       <section id="panel-learn" class="panel" role="tabpanel" aria-labelledby="tab-learn">${globalThis.PinContent.learning(state.lang)}</section>
-      <p class="small">${U('5組のピンを持つ架空の錠前です。寸法は実在の製品のものではありません。ピンの当たり方と内筒の回り方は、簡単にして描いています。','A fictional lock with five pairs of pins. Its dimensions do not come from any real product. How the pins touch and how the plug turns are drawn in a simplified way.')}</p>
+      <section id="panel-quiz" class="panel" role="tabpanel" aria-labelledby="tab-quiz">${globalThis.PinContent.quizPage(state.lang)}</section>
       </main><footer><p>© 2026 IPUSIRON</p><div class="footer-links"><a href="https://hackinglab.online/" target="_blank" rel="noopener noreferrer">${U('ハッキング・ラボ・オンライン','Hacking Lab Online')}</a><span class="footer-separator" aria-hidden="true"></span><a href="https://github.com/ipusiron/pin-tumbler-explorer" target="_blank" rel="noopener noreferrer">GitHub</a></div></footer>
       <dialog id="help" aria-labelledby="help-title"><div class="dialog-head"><h2 id="help-title">${U('使い方','Help')}</h2><button id="help-close" type="button" class="icon-button" aria-label="${U('ヘルプを閉じる','Close help')}">×</button></div>${globalThis.PinContent.help(state.lang)}</dialog>`;
     $('theme').setAttribute('aria-label', U(state.theme==='dark'?'ライトモードに切り替える':'ダークモードに切り替える',state.theme==='dark'?'Switch to light mode':'Switch to dark mode'));
@@ -415,7 +437,7 @@
     while(elecAcc>=each){
       elecAcc-=each;
       const shake=C.electricShake(state.toolMechanism);
-      if(shake.setIndex!==null){state.elecNote='';setToolMechanism(shake.state);}
+      if(shake.setIndexes.length){state.elecNote='';setToolMechanism(shake.state);}
     }
     if(state.tab==='tool')renderTool();
     elecRaf=requestAnimationFrame(elecLoop);
@@ -875,7 +897,7 @@
     on('help-close','click',()=>$('help').close());on('help','close',()=>$('help-open').focus());
     // A press on the dimmed page around the help closes it as well.
     on('help','click',e=>{const box=$('help').getBoundingClientRect();if(e.target===$('help')&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom))$('help').close();});
-    const tabs=['key','tool','compare','learn'];
+    const tabs=TABS.map(tab=>tab[0]);
     tabs.forEach((tab,i)=>{on('tab-'+tab,'click',()=>switchTab(tab));on('tab-'+tab,'keydown',e=>{let target;if(e.key==='ArrowRight')target=tabs[(i+1)%tabs.length];if(e.key==='ArrowLeft')target=tabs[(i+tabs.length-1)%tabs.length];if(e.key==='Home')target=tabs[0];if(e.key==='End')target=tabs[tabs.length-1];if(target){e.preventDefault();switchTab(target,true);}});});
     Object.keys(presets).forEach(name=>on('key-'+name,'click',()=>selectKey(name,presets[name])));
     for(let i=0;i<5;i++){
@@ -938,6 +960,10 @@
     on('gun-slow','toggle',e=>{state.open.gunSlow=e.target.open;});
     on('tool-top-fold','toggle',e=>{state.open.top=e.target.open;});
     on('tool-slow','toggle',e=>{state.open.toolSlow=e.target.open;});
+    on('tool-notes','toggle',e=>{state.open.notes=e.target.open;});
+    on('tool-legend','toggle',e=>{state.open.legend=e.target.open;});
+    on('key-legend','toggle',e=>{state.open.keyLegend=e.target.open;});
+    on('compare-legend','toggle',e=>{state.open.compareLegend=e.target.open;});
     bindKeyDiagram();bindToolDiagram();
     const editComparison=delta=>{const i=state.compareSelected,value=clamp(state.comparison[i]+delta,1,5);state.comparison=[...C.CORRECT];state.comparison[i]=value;state.compareNote=null;render();};
     on('cut-lower','click',()=>editComparison(-1));on('cut-higher','click',()=>editComparison(1));on('cut-correct','click',()=>{state.comparison=[...C.CORRECT];state.compareNote=null;render();});
@@ -970,7 +996,7 @@
         // The visible message is switched with CSS; this one is read aloud.
         $('quiz-feedback-'+q).textContent=$('quiz-q-'+q).querySelector(record.right?'.quiz-right':'.quiz-wrong span').textContent;
       });
-      on('quiz-review-'+q,'click',event=>{event.preventDefault();state.quizBack={card:answer.card,q};renderQuiz();showCard(answer.card);});
+      on('quiz-review-'+q,'click',event=>{event.preventDefault();state.quizBack={card:answer.card,q};switchTab('learn');renderQuiz();showCard(answer.card);});
     });
     on('quiz-reset','click',()=>{
       state.quiz.forEach(record=>{record.wrong=[];record.right=false;record.first=false;});state.quizBack=null;renderQuiz();
@@ -986,10 +1012,10 @@
         const back=state.quizBack||{q:0};
         state.quizBack=null;renderQuiz();
         if(back.from)showCard(back.from);
-        else{const item=$('quiz-q-'+back.q);item.scrollIntoView({block:'start'});item.focus({preventScroll:true});}
-      }else if(link.getAttribute('href')==='#quiz-title'){
+        else{switchTab('quiz');const item=$('quiz-q-'+back.q);item.scrollIntoView({block:'start'});item.focus({preventScroll:true});}
+      }else if(link.getAttribute('href')==='#panel-quiz'){
         event.preventDefault();
-        $('quiz-title').scrollIntoView({block:'start'});$('quiz-title').focus({preventScroll:true});
+        switchTab('quiz');$('quiz-title').focus({preventScroll:true});
       }else if(/^#theory-\d\d$/.test(link.getAttribute('href'))){
         event.preventDefault();
         const number=link.getAttribute('href').slice(8),from=link.closest('.theory-card');
@@ -1011,9 +1037,9 @@
         setText(`quiz-note-${q}-${j}`,right?U('（正解）',' (correct)'):wrong?U('（ちがう）',' (not this one)'):'');
       }
     });
-    const solved=state.quiz.filter(record=>record.right).length,first=state.quiz.filter(record=>record.first).length;
-    setText('quiz-score',solved<5?U(`正解した問題：${solved}/5問`,`Solved: ${solved} of 5`):
-      U(`1回目の答えで正解：5問中${first}問`,`Right on the first try: ${first} of 5`)+(first===5?U('。全問正解です。','. A perfect score.'):''));
+    const total=state.quiz.length,solved=state.quiz.filter(record=>record.right).length,first=state.quiz.filter(record=>record.first).length;
+    setText('quiz-score',solved<total?U(`正解した問題：${solved}/${total}問`,`Solved: ${solved} of ${total}`):
+      U(`1回目の答えで正解：${total}問中${first}問`,`Right on the first try: ${first} of ${total}`)+(first===total?U('。全問正解です。','. A perfect score.'):''));
     for(let n=1;n<=globalThis.PinContent.cardCount;n++){
       const number=String(n).padStart(2,'0'),show=state.quizBack!==null&&state.quizBack.card===number;
       $('theory-back-'+number).hidden=!show;
@@ -1099,7 +1125,7 @@
       crop:!wide.matches,tall:small.matches,tight:narrow.matches,large:true,markSelected:wide.matches||state.frontSeen,showBlockers:state.insertion===1,hint:state.insertion===0&&keyMovable&&!state.playing};
     const panel=$('panel-key');
     panel.dataset.insertion=state.insertion;panel.dataset.angle=state.angle;panel.dataset.phase=state.phase;panel.dataset.playing=state.playing;panel.dataset.aligned=model.alignedCount;
-    ['key','tool','compare','learn'].forEach(tab=>{$('panel-'+tab).hidden=tab!==state.tab;$('tab-'+tab).setAttribute('aria-selected',state.tab===tab);$('tab-'+tab).tabIndex=state.tab===tab?0:-1;});
+    TABS.forEach(([tab])=>{$('panel-'+tab).hidden=tab!==state.tab;$('tab-'+tab).setAttribute('aria-selected',state.tab===tab);$('tab-'+tab).tabIndex=state.tab===tab?0:-1;});
     for(const name of Object.keys(presets)){
       $('key-'+name).setAttribute('aria-pressed',state.preset===name);$('key-'+name).disabled=!keyMovable;
       setText('key-result-'+name,state.tried[name]?keyResult(presets[name]):U('まだ試して​いません','Not tried yet'));
@@ -1354,10 +1380,12 @@
   function elecPins(model) {
     const bouncing=state.elecOn&&state.toolInserted===1&&!reducedMotion.matches;
     const each=SHAKE_MS[state.speed],phase=(elecAcc%each)/each,jump=bouncing?Math.sin(Math.PI*phase)*C.ELECTRIC_SHAKE:0;
+    // Like the pick gun, the shake strikes all five pins at once, so no pin
+    // is marked as pinched.
     const pins=model.pins.map(pin=>{
-      if(!jump||pin.set||pin.overset)return pin;
+      if(!jump||pin.set||pin.overset)return {...pin,binding:false};
       const upperBottom=pin.boundary+jump,upperTop=upperBottom+C.TOP_LENGTH;
-      return {...pin,upperBottom,upperTop,springLength:C.CEILING-upperTop,gap:0};
+      return {...pin,binding:false,upperBottom,upperTop,springLength:C.CEILING-upperTop,gap:0};
     });
     // A small shake of the gun itself, in the units of the diagram.
     const shake=state.elecOn&&!reducedMotion.matches?Math.sin(elecTime/18)*1.6:0;
@@ -1391,7 +1419,7 @@
         (kept?U('回す力をいったん切ると、すべてのピンが戻ります。','Switch the turning force off and every pin drops back.'):U('本体を下げて、針を低くしてください。','Move the gun down to lower the needle.')),aha:''};
     if(model.canTurn)return {tone:'',title:count,
       body:U('5本とも、上ピンがシアラインの上に残りました。鍵がなくても内筒を回せます。','All five driver pins have stayed above the shear line. The plug can turn without a key.'),
-      aha:state.toolOrder.length===5?U(`上に残った順番は、${state.toolOrder.map(name).join('→')}でした。挟まれた順番と同じです。`,`They stayed up in the order ${state.toolOrder.map(i=>i+1).join(' → ')}, the same order in which they got pinched.`):''};
+      aha:''};
     if(state.toolInserted<1){
       if(state.elecOn)return {tone:'',title:count,
         body:U(state.toolInserted>0?'針が震えています。先は鍵穴に入りかけているので、震えたまま奥へ入れられます。':'針が震えています。外にある先は、震えたままでは鍵穴に入れられないので、先に「スイッチを切る」で止めてから入れます。',state.toolInserted>0?'The needle is shaking. Its tip is already partly in, so it can go further in while it shakes.':'The needle is shaking. A tip outside the lock will not go in while it shakes, so switch it off before putting it in.'),aha:''};
@@ -1404,18 +1432,21 @@
       return {tone:'',title:count,
         body:U('先が鍵穴に入りました。上のスイッチでテンション（回す力）をかけてから、電動ピックガンのスイッチを入れてください。','The tip is in the lock. Switch on the tension (a turning force) above, then switch on the electric pick gun.'),aha:''};
     }
-    const b=model.bindingIndex;
     if(!state.elecOn)return {tone:'',title:count,
       body:model.setCount?U(`針は止まっています。上に残った上ピンは、そのまま残っています。「スイッチを入れる」か赤いつまみで続けられます。`,`The needle is still. The driver pins that stayed up are still up. Press “Switch on” or the red knob to go on.`):
         U('先が鍵穴に入り、回す力もかかりました。「スイッチを入れる」か、図の赤いつまみを押すと、針が震え始めます。','The tip is in the lock and the turning force is on. Press “Switch on” or the red knob in the diagram, and the needle starts to shake.'),
-      aha:model.setCount?'':U('電動ピックガンは震え続けるので、挟まれた順に1本ずつ上ピンが上に残っていきます。','An electric pick gun keeps shaking, so the driver pins stay up one at a time, in the order they get pinched.')};
-    const low=b!==null&&C.LENGTHS[b]+state.toolLift+C.ELECTRIC_SHAKE<C.H;
-    if(low)return {tone:'',title:count,
-      body:U(`${name(b)}が挟まれていますが、針が低く、震えてもシアラインに届きません。本体を少し上げてください。`,`Driver pin ${b+1} is pinched, but the needle is too low for the shake to carry it to the shear line. Move the gun up a little to raise the needle.`),
-      aha:U(`${name(b)}が越えるのに要る高さは${C.H-C.LENGTHS[b]}、震えで跳ねる高さは${C.ELECTRIC_SHAKE}です。針の高さが${nw(`${C.H-C.LENGTHS[b]}－${C.ELECTRIC_SHAKE}＝${C.H-C.LENGTHS[b]-C.ELECTRIC_SHAKE}`)}以上あれば届きます。`,`Pin ${b+1} must rise ${C.H-C.LENGTHS[b]}. The shake adds ${C.ELECTRIC_SHAKE}, so a needle height of ${nw(`${C.H-C.LENGTHS[b]} − ${C.ELECTRIC_SHAKE} = ${C.H-C.LENGTHS[b]-C.ELECTRIC_SHAKE}`)} or more is enough.`)};
+      aha:model.setCount?'':U('電動ピックガンは、手動のピックガンのたたく動きを、震えで自動でくり返します。','An electric pick gun repeats the strike of a manual pick gun by itself, by shaking.')};
+    // Driver pins that the shake cannot carry past the shear line.
+    const short=model.pins.filter(pin=>!pin.set&&C.LENGTHS[pin.index-1]+state.toolLift+C.ELECTRIC_SHAKE<C.H-1e-9).map(pin=>pin.index-1);
+    if(short.length){
+      const b=short[short.length-1],need=C.H-C.LENGTHS[b];
+      return {tone:'',title:count,
+        body:U(`針が低く、${pinNames(short)}の上ピンが届かないので、5本がそろいません。本体を少し上げてください。`,`The needle is too low for driver ${pinNames(short)} to pass the shear line, so the five never pass together and none stays up. Move the gun up a little.`),
+        aha:U(`${name(b)}が越えるのに要る高さは${need}、震えで跳ねる高さは${C.ELECTRIC_SHAKE}です。針の高さが${nw(`${need}－${C.ELECTRIC_SHAKE}＝${need-C.ELECTRIC_SHAKE}`)}以上あれば届きます。`,`Pin ${b+1} must rise ${need}. The shake adds ${C.ELECTRIC_SHAKE}, so a needle height of ${nw(`${need} − ${C.ELECTRIC_SHAKE} = ${need-C.ELECTRIC_SHAKE}`)} or more is enough.`)};
+    }
     return {tone:'',title:count,
-      body:U(`針が震えています。挟まれた上ピンから1本ずつ、シアラインの上に残っていきます。いま挟まれているのは${name(b)}です。`,`The needle is shaking. The pinched driver pins stay above the shear line one at a time. The pinched one right now is ${name(b)}.`),
-      aha:state.toolOrder.length?U(`ここまでに上に残った順番：${state.toolOrder.map(name).join('→')}`,`Stayed up so far, in order: ${state.toolOrder.map(i=>i+1).join(' → ')}`):''};
+      body:U('針が震えています。震えるたびに上ピンがはじかれ、5本がそろってシアラインを越えた一瞬に、内筒がわずかに回って上に残ります。','The needle is shaking. Each shake throws the driver pins up, and when all five pass the shear line at once, the plug turns a tiny bit and they stay up.'),
+      aha:U('仕組みは手動のピックガンと同じです。引き金を何度も引くのと同じことが、続けて起こります。','It works the same way as a manual pick gun. It is as if the trigger were pulled again and again.')};
   }
   // The pins to draw with the pick gun: no pin is marked as pinched, and
   // while a shot is moving, the driver pins are where the jump has taken them.
@@ -1449,8 +1480,10 @@
     D.renderSide($('tool-side'),draw);D.renderFront($('tool-front'),draw);D.renderTop($('tool-top'),draw);
     // Parts that belong to only one of the two tools.
     document.querySelectorAll('#panel-tool [data-tool-mode]').forEach(node=>{node.hidden=!node.dataset.toolMode.split(' ').includes(state.toolMode);});
-    // With the hint off, the legend does not name the mark for the pinched pin.
-    $('legend-binding').hidden=!['pick','electric'].includes(state.toolMode)||!showsPinched();
+    // The legend explains the colors, so the line for the pinched pin stays
+    // with the pick, whatever the hint or the tension. The other tools strike
+    // all five pins at once and mark no pin as pinched.
+    $('legend-binding').hidden=state.toolMode!=='pick';
     $('tool-actions').classList.toggle('actions-one',!gun);
     $('tool-side').setAttribute('aria-describedby',gun?'gun-hint':electric?'elec-hint':bump?'bump-hint':'tool-drag-hint');
     setText('tool-guide',gun?U('テンション（回す力）をかけて引き金を引くと、ピックガンの針が5本のピンを一度にたたきます。','Apply tension (a turning force) and pull the trigger. The needle of the pick gun strikes all five pins at once.'):

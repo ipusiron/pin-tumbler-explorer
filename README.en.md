@@ -12,9 +12,9 @@ English · [日本語](README.md)
 
 Pin Tumbler Explorer is a teaching tool with moving diagrams that shows how a pin tumbler lock works. This kind of lock is widely used on house doors and elsewhere.
 Move the key and the pick (a thin rod that pushes the pins up) in the diagrams yourself to see why the lock opens with the right key and why it can open with no key.
-Switch to a pick gun (a tool whose needle strikes the pins when you pull the trigger) to strike all five pins at once, to an electric pick gun (a tool whose needle keeps shaking while it is switched on) to leave the driver pins up one at a time, or to a bump key (a key with every cut at the lowest height) to strike.
+Switch to a pick gun (a tool whose needle strikes the pins when you pull the trigger) to strike all five pins at once, to an electric pick gun (a tool whose needle keeps shaking while it is switched on and repeats the strike by itself) to make the driver pins jump, or to a bump key (a key with every cut at the lowest height) to strike.
 With the pick, one driver pin can be replaced by an anti-picking pin with a narrow waist (a spool pin or a mushroom pin), to see the false set, where the plug turns a tiny bit, and the counter-rotation, where the plug is pushed back.
-You can also compare a key that differs at just one cut, read twenty-three illustrated cards, and answer five questions.
+You can also compare a key that differs at just one cut, read twenty-seven illustrated cards, and answer twenty-two questions.
 
 ## 🌐 Demo
 
@@ -38,14 +38,16 @@ For local use, open [index.html](index.html) from this folder in your browser.
 | Tab | What you can do and learn |
 |---|---|
 | Open with a key | Insert keys A, B, and C and watch the pins rise and fall along the cuts. When all five pins are lined up, turn the plug with a button. Change the cut heights to make your own key |
-| Open with tools | Apply tension (a turning force) and push the pins up one at a time with a pick. A top view shows why just one pin gets pinched first. Choose Pick gun under Tool to strike all five pins at once and compare the strengths Weak, Normal, and Strong. Choose Electric to watch a shaking needle leave the driver pins up one at a time. Choose Bump key to strike the head of a bump key whose shoulder and tip are filed down a little, with a thin rubber ring on its shoulder, and open the lock by turning the key lightly (the minimal-movement method). Cards 13 to 15 in Learn explain the tools, the principle, and the method of the bump key, and card 16 the other method of pulling the key back one pin. With the pick, choose Spool or Mushroom under Pin, and driver pin 2 becomes an anti-picking pin, so you can see the false set and the counter-rotation. Card 17 in Learn explains how they work, and card 18 how they relate to the tools that strike the pins |
+| Open with tools | Apply tension (a turning force) and push the pins up one at a time with a pick. A top view shows why just one pin gets pinched first. Choose Pick gun under Tool to strike all five pins at once and compare the strengths Weak, Normal, and Strong. Choose Electric to watch a shaking needle strike the key pins again and again, throwing the driver pins up, until all five pass the shear line together and stay up. Choose Bump key to strike the head of a bump key whose shoulder and tip are filed down a little, with a thin rubber ring on its shoulder, and open the lock by turning the key lightly (the minimal-movement method). Card 13 in Learn explains the tools of the bump key, card 14 the two ways to strike, cards 15 and 16 the principle and the method, and card 17 the other method of pulling the key back one pin. With the pick, choose Spool or Mushroom under Pin, and driver pin 2 becomes an anti-picking pin, so you can see the false set and the counter-rotation. Cards 18 to 21 in Learn explain the shapes of the pins, the false set, the counter-rotation, and how a spool pin and a mushroom pin differ, and card 22 how they relate to the tools that strike the pins |
 | Compare keys | Change just one cut and compare the key with the matching key side by side. Try the changed key in the "Open with a key" tab |
-| Learn | Twenty-three illustrated cards (five on how the lock opens, thirteen on opening with tools, five on words for the shape of a key) and five questions with three choices each. A list of words to check comes before the cards on the shape of a key |
+| Learn | Twenty-seven illustrated cards (five on how the lock opens, seventeen on opening with tools, five on words for the shape of a key). A list of words to check comes before the cards on the shape of a key |
+| Quiz | Twenty-two questions with three choices each (four on the names of the parts, four on how the lock opens, eleven on opening with tools, three on words for the shape of a key). A wrong answer does not show the answer; it links to the card to read |
 
 - Controls inside the diagrams: drag the key left and right, drag the pick in any direction, select the numbered circles 1 to 5, press the pick gun (its trigger), drag the electric pick gun in any direction and press its red knob (the switch), and drag the bump key left and right and press the head of the key or the bump hammer (strike)
 - Few buttons: the "Open with a key" tab has two, Insert key / Pull key out and Turn the plug / Turn back. While something is moving, the button you pressed becomes Stop
 - Status text: right under the diagram, it says what just happened and what to do next, with the reason added in an “Aha” note of one or two sentences
-- Folded sections: a key position slider, speed (slow, normal, fast), cut editing, pick height, turning direction and hole offsets, and the speed of the pick gun, the electric pick gun, and the bump key
+- Folded sections: a key position slider, speed (slow, normal, fast), cut editing, pick height, turning direction and hole offsets, and the speed of the pick gun, the electric pick gun, and the bump key, the colors and marks in the diagrams of "Open with a key," "Open with tools," and "Compare keys" (“Legend (colors and marks)”), and how to operate each tool and what this model simplifies (“How to operate, and what this model simplifies”)
+- Tabs on a narrow screen: below 360px wide, the tabs show short names, Key, Tools, Compare, Learn, and Quiz. Screen readers still read the full names
 - Japanese and English, light and dark modes
 - Keyboard operation, with support for the operating system's reduced-motion setting
 
@@ -107,6 +109,9 @@ Change the turning direction or the hole offsets below that diagram, and the pin
 Open “Move it with a slider” for a pick height slider, Lower the pick, and Take the pick out and start over.
 A pick raised with the slider stays up when you let go.
 A slider moved with a finger or a mouse also rests at the height where the driver pin stays up.
+Open “Legend (colors and marks)” below Turn the plug to see what the colors and marks in the diagram mean.
+Open “How to operate, and what this model simplifies” at the bottom to read how to operate the tool you have chosen and what this model simplifies.
+Both are closed at first.
 
 ### Push up an anti-picking pin with the pick
 
@@ -145,11 +150,11 @@ Slow makes it easier to see the driver pins pause for a moment at the top of the
 1. In the "Open with tools" tab, choose Electric (Electric pick gun on a wide screen) under Tool above the diagram. The pick in the diagram is replaced by an electric pick gun lying on its side and its needle.
 2. Drag the electric pick gun in the diagram to the right, or press Put the needle in, to put its tip in the lock.
 3. Turn on the Apply tension switch to its right.
-4. Press Switch on, or the red knob in the diagram. The needle keeps shaking, and the driver pins stay up one at a time, starting with the pinched one.
+4. Press Switch on, or the red knob in the diagram. Each shake of the needle throws the driver pins up, and when all five pass the shear line together, they stay up.
 5. Drag the electric pick gun up and down to change the height of the needle. When all five driver pins stay up, press Turn the plug.
 
 Press Switch off to stop the needle, and Take the needle out to take its tip out of the lock.
-With the initial settings, driver pins 3 and 5 stay up even at needle height 0, and pin 2 needs a needle height of 1 or more.
+With the initial settings, at needle height 0 driver pin 2 falls short of the shear line, so the five never pass together and none stays up. At a needle height of 0.5 or more, all five stay up together.
 Above a needle height of 2, key pin 3 crosses the shear line and the status reads “Lifted too far.”
 While its tip is outside the lock, a shaking needle will not go in.
 Once the tip is in even a little, it can move in, out, up, and down while it shakes.
@@ -173,7 +178,7 @@ Striking without turning the key makes the driver pins jump, but the springs pus
 Striking a key that is not in the lock does nothing.
 Pulling the key out also takes away the turning force, so the driver pins that stayed up drop back.
 Changing the strength, switching off Turn the key lightly, switching to another tool, or Start over drops them too.
-A bump key can also be used another way: with an unfiled shoulder, pushed all the way in, pulled back one pin, and then struck. This model lets you move only the minimal-movement method; card 16 in Learn explains the method of pulling back one pin.
+A bump key can also be used another way: with an unfiled shoulder, pushed all the way in, pulled back one pin, and then struck. This model lets you move only the minimal-movement method; card 17 in Learn explains the method of pulling back one pin.
 
 #### Compare the filing and the ring
 
@@ -219,7 +224,7 @@ This tool lets you see, on a fictional lock in your browser, how a pick, a pick 
 
 - Show a system that needs every condition: a teacher compares keys A and B, using 4/5 versus 5/5 to explain that one pin out of line stops the whole thing. This can illustrate an AND condition in authentication, but it does not rate a lock's resistance to attack.
 - Practice changing one thing at a time: a student of experiments or test design raises and lowers only cut 3 in Compare keys, then observes whether the driver pin or the key pin stops the plug. The example makes the purpose of leaving the other four cuts unchanged visible.
-- Distinguish measurement references: a student of making or technical drawing compares cards 21 and 22 to separate the cut height measured from the back from the cut depth measured from the original top edge. Values 1–5 are teaching values, not machining dimensions.
+- Distinguish measurement references: a student of making or technical drawing compares cards 25 and 26 to separate the cut height measured from the back from the cut depth measured from the original top edge. Values 1–5 are teaching values, not machining dimensions.
 - Separate a supported pin from one that stayed up: an author preparing a mechanism explanation lowers the pick with tension off and on, comparing both pins dropping back against only the driver pin staying up. This does not calculate real friction or force.
 - Predict an order under changed conditions: a puzzle or lesson designer predicts the next pinched pin for the four combinations of hole offset patterns A and B and turning direction, then checks the diagram. The order comes from the hole offsets defined for this model; it does not predict the order in a real lock.
 
@@ -310,7 +315,7 @@ With the mushroom, the plug goes back little by little while the slope passes th
 That the waist lets the plug turn, that pushing further turns the plug back, that the pin passes only if the plug goes back a little, and that other pins can drop when it does, come from the sources.
 The `0.8` and the 6°, the place and width of the waist, and the different ways the spool and the mushroom turn the plug back are rules worked out from the shapes in this model, following the sources.
 Real anti-picking pins come in many shapes, are used as driver pins or key pins, and are combined in many ways. Other shapes, such as serrated pins with many grooves, are not covered.
-Card 18 in Learn explains how these pins relate to the pick gun, the electric pick gun, and the bump key, with the position of each source kept apart.
+Card 22 in Learn explains how these pins relate to the pick gun, the electric pick gun, and the bump key, with the position of each source kept apart.
 
 ### Driver pins that jump with a pick gun
 
@@ -330,22 +335,22 @@ Once all five have stayed up, pulling the trigger again changes nothing, because
 The jump heights, the short pause shown at the top, and the rule for whether a pin gets there are rules of this teaching model.
 In a real lock, how far the pins jump depends on their sizes and on how hard they are struck, so they do not always move the same way.
 
-### Driver pins that stay up one at a time with an electric pick gun
+### Driver pins that jump with an electric pick gun
 
 The needle of the electric pick gun goes under all five key pins and lifts them together by the needle height `h` (0 to 5).
-While it is switched on, each shake throws the driver pins `4` higher than the key pins (the shake always has the same size and cannot be changed).
-With tension applied, the driver pin of the pin pinched right now stays up with one shake when `n − 4 ≤ h ≤ n`, where `n` is the height it must rise.
-Only one driver pin stays up per shake, so they stay up one at a time in the order they get pinched.
+While it is switched on, each shake works like one pull of the trigger of the pick gun. Each shake throws the driver pins that have not stayed up `4.5` higher than the key pins (the shake always has the same size and cannot be changed).
+A driver pin passes the shear line when `n − 4.5 ≤ h`, where `n` is the height it must rise. As with the pick gun, when the driver pins that have not stayed up all pass in one shake with tension applied, the plug turns a tiny bit and they all stay up. If even one falls short, it stays across the shear line and stops the plug, so none stays up. With no tension, they drop back. The order in which pins get pinched does not matter.
+In a real lock, the pins may also line up one or a few at a time, but this is thought to be rare, so this model does not show it.
 If `h` is more than `n` for any key pin, that key pin is across the shear line, the plug stops, and no driver pin stays up.
 When that key pin belongs to a pinched pin or a pin that already stayed up, it stays caught until tension is switched off (the same rule as lifting too far with the pick).
 
 | Needle height | Driver pins that stay up with the initial settings |
 |---|---|
-| From 0 to under 1 | 3 and 5 (pin 2 falls short) |
-| From 1 to 2 | All five, in the order 3, 5, 2, 1, 4 |
+| From 0 to under 0.5 | None (pin 2 falls short, so the five never pass together) |
+| From 0.5 to 2 | All five, in one shake |
 | Over 2 | Key pin 3 crosses the shear line and everything stops |
 
-The size of the shake, one pin per shake, and the rule for whether a pin gets there are rules of this teaching model.
+The size of the shake, the driver pins staying up only when all five pass together, and the rule for whether a pin gets there are rules of this teaching model.
 In a real lock, this depends on the pin sizes and on how the needle shakes, so the pins do not always move the same way.
 
 ### Driver pins that jump with a bump key
@@ -395,7 +400,7 @@ The status text names the pins that are not lined up and says which pin is acros
 
 On the same blade, the relationship is the reverse.
 The smaller the cut depth, the higher the cut that remains.
-Card 21 shows the height from the back to the bottom of the cut; card 22 shows the depth from the original top edge to the bottom of the cut.
+Card 25 shows the height from the back to the bottom of the cut; card 26 shows the depth from the original top edge to the bottom of the cut.
 References measure depth from different places, so the word alone is not sufficient.
 
 ### Why does a pin remain up after the pick is lowered?
@@ -419,7 +424,7 @@ Use Node.js 22 or later. No dependency installation is required.
 npm test
 ```
 
-Tests cover how the key and pins touch and the baseline examples, the pinched pin and driver pins that stay up under tension, lifting too far, the false set and counter-rotation of anti-picking pins, each strength of the pick gun with and without tension, driver pins staying up one at a time with the electric pick gun, striking a bump key and its results, the controls and text on the screen, bilingual README examples, and publication files.
+Tests cover how the key and pins touch and the baseline examples, the pinched pin and driver pins that stay up under tension, lifting too far, the false set and counter-rotation of anti-picking pins, each strength of the pick gun with and without tension, driver pins that jump and stay up with the shake of the electric pick gun, striking a bump key and its results, the controls and text on the screen, bilingual README examples, and publication files.
 GitHub Actions runs the same tests.
 Unit tests do not establish real-world physical accuracy or guarantee rendering in every browser.
 
@@ -481,7 +486,7 @@ pin-tumbler-explorer/            # Project root
 │   ├── core.test.cjs            # Contact and baseline cases
 │   ├── tension.test.cjs         # Pinched pins and driver pins that stay up
 │   ├── pickgun.test.cjs         # Driver pins that jump with a pick gun
-│   ├── electric.test.cjs        # Driver pins that stay up one at a time with an electric pick gun
+│   ├── electric.test.cjs        # Driver pins that stay up with the shake of an electric pick gun
 │   ├── bump.test.cjs            # The shape of the bump key (cuts, peaks, the filed shoulder and tip) and the results of striking it
 │   ├── security.test.cjs        # The shapes of anti-picking pins and pushing them up with the pick
 │   ├── ui.test.cjs              # Controls, interactions, and text on the screen

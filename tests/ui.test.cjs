@@ -72,7 +72,7 @@ function boot(lang, options = {}) {
   const drawn = [];
   context.PinDiagrams = { renderSide(svg, state) { drawn.push(state); }, renderFront() {}, renderTop() {}, renderKey() {}, renderLearning() {} };
   vm.runInContext(read('app.js'), context, { filename: 'app.js' });
-  return { requested, listeners, elements, markup: () => markup, drawn };
+  return { requested, listeners, elements, markup: () => markup, drawn, content: context.PinContent };
 }
 
 const idsIn = markup => [...markup.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
@@ -106,10 +106,15 @@ for (const lang of ['ja', 'en']) {
       .replace(/<details\b[^>]*data-tool-mode="([^"]+)"[\s\S]*?<\/details>/g, (match, modes) => modes.split(' ').includes(mode) ? match : '')
       .replace(/<(div|button|p|span|label)\b[^>]*data-tool-mode="([^"]+)"[^>]*>[\s\S]*?<\/\1>/g, (match, tag, modes) => modes.split(' ').includes(mode) ? match : '');
     // Controls inside <details> are folded away; count what is always shown.
+    // A fold counts once for its summary when it holds controls. A fold that
+    // holds only text (the legend, and the notes on how to operate and what
+    // the model simplifies) replaces text that was always shown, and is not
+    // counted.
     // A radio group is one stop for the Tab key, like the row of numbered
     // circles, so it counts once.
+    const controls = /<(button|input|select)\b/;
     const count = panel => {
-      const shown = panel.replace(/<details[\s\S]*?<\/details>/g, match => match.slice(match.indexOf('<summary'), match.indexOf('</summary>')))
+      const shown = panel.replace(/<details[\s\S]*?<\/details>/g, match => controls.test(match.slice(match.indexOf('</summary>'))) ? match.slice(match.indexOf('<summary'), match.indexOf('</summary>')) : '')
         .replace(/<div\b[^>]*role="radiogroup"[^>]*>[\s\S]*?<\/div>/g, '<button>');
       return (shown.match(/<(button|input|select|summary)\b/g) || []).length;
     };
@@ -125,6 +130,12 @@ for (const lang of ['ja', 'en']) {
     // Electric: tools, tension, view switch, in/out, switch, turn, 1 fold, + 1 = 8.
     // Bump key: tools, tension, view switch, key to compare, strengths, in/out, strike, turn, 1 fold, + 1 (the key) = 10.
     assert.deepEqual(totals.slice(1), [10, 7, 8, 10]);
+    // The fold of notes is shown with every tool and holds no controls.
+    const notes = (tool.match(/<details id="tool-notes"[\s\S]*?<\/details>/) || [''])[0];
+    assert.ok(notes, 'no fold of notes');
+    assert.doesNotMatch(notes, /data-tool-mode="[^"]*"[^>]*><summary/);
+    assert.doesNotMatch(notes.slice(notes.indexOf('</summary>')), controls);
+    for (const mode of ['pick', 'gun', 'electric', 'bump']) assert.match(only(tool, mode), /<details id="tool-notes"/, mode);
   });
 }
 
@@ -257,31 +268,77 @@ test('under a finger the pick slider rests where the driver pin stays up; arrow 
   assert.equal(page.elements.get('tool-title').textContent, '上げすぎです');
 });
 
-test('a wrong answer points to a card, can be tried again, and only first tries count', () => {
+test('a wrong answer points to a card in the Learn tab, the card leads back to the question, and only first tries count', () => {
   const page = boot('ja');
   const click = id => page.listeners.get(id + ':click')({ target: { closest() { return null; } }, preventDefault() {} });
   const item = q => page.elements.get('quiz-q-' + q).dataset.result;
+  const shown = tab => page.elements.get('panel-' + tab).hidden === false;
+  const link = (href, back) => ({ target: { closest() {
+    return { classList: { contains: name => name === (back ? 'quiz-back' : '') }, getAttribute() { return href; }, closest() { return null; } };
+  } }, preventDefault() {} });
+  click('tab-quiz');
+  assert.ok(shown('quiz') && !shown('learn'));
   assert.equal(item(0), 'none');
-  assert.equal(page.elements.get('quiz-score').textContent, '正解した問題：0/5問');
+  assert.equal(page.elements.get('quiz-score').textContent, '正解した問題：0/22問');
   click('quiz-opt-0-1');
   assert.equal(item(0), 'wrong');
   assert.equal(page.elements.get('quiz-mark-0-1').textContent, '×');
   assert.equal(page.elements.get('quiz-mark-0-0').textContent, '');
+  // The card to read is in the Learn tab, with a way back to the question.
   click('quiz-review-0');
-  assert.equal(page.elements.get('theory-back-03').hidden, false);
-  assert.equal(page.elements.get('theory-back-03').textContent, '問1に戻る');
+  assert.ok(shown('learn') && !shown('quiz'));
+  assert.equal(page.elements.get('theory-back-01').hidden, false);
+  assert.equal(page.elements.get('theory-back-01').textContent, '問1に戻る');
   assert.equal(page.elements.get('theory-back-04').hidden, true);
+  page.listeners.get('panel-learn:click')(link('#panel-quiz', true));
+  assert.ok(shown('quiz') && !shown('learn'));
+  assert.equal(page.elements.get('theory-back-01').hidden, true);
   click('quiz-opt-0-0');
   assert.equal(item(0), 'right');
   assert.equal(page.elements.get('quiz-mark-0-0').textContent, '○');
   // A solved question ignores further choices.
   click('quiz-opt-0-2');
   assert.equal(page.elements.get('quiz-mark-0-2').textContent, '');
-  for (const id of ['quiz-opt-1-1', 'quiz-opt-2-2', 'quiz-opt-3-1', 'quiz-opt-4-2']) click(id);
-  assert.equal(page.elements.get('quiz-score').textContent, '1回目の答えで正解：5問中4問');
+  const answers = page.content.quiz('ja');
+  answers.slice(1).forEach((answer, i) => click('quiz-opt-' + (i + 1) + '-' + answer.correct));
+  assert.equal(page.elements.get('quiz-score').textContent, '1回目の答えで正解：22問中21問');
   click('quiz-reset');
   assert.equal(item(0), 'none');
-  assert.equal(page.elements.get('quiz-score').textContent, '正解した問題：0/5問');
+  assert.equal(page.elements.get('quiz-score').textContent, '正解した問題：0/22問');
+  // The guide of the Learn tab leads to the quiz tab.
+  click('tab-learn');
+  page.listeners.get('panel-learn:click')(link('#panel-quiz', false));
+  assert.ok(shown('quiz'));
+});
+
+test('five tabs: the quiz is right of Learn, the arrow keys, Home and End move along them, and a language change keeps the tab', () => {
+  for (const lang of ['ja', 'en']) {
+    const page = boot(lang);
+    const ja = lang === 'ja';
+    const markup = page.markup();
+    const nav = markup.slice(markup.indexOf('<nav class="tabs"'), markup.indexOf('</nav>'));
+    assert.deepEqual([...nav.matchAll(/id="tab-([a-z]+)"/g)].map(m => m[1]), ['key', 'tool', 'compare', 'learn', 'quiz']);
+    // The accessible name is the full name; the short name is only shown below 360px.
+    assert.deepEqual([...nav.matchAll(/aria-label="([^"]+)"><span class="tab-long" aria-hidden="true">/g)].map(m => m[1]),
+      ja ? ['鍵で開ける', '道具で開ける', '鍵を比べる', '座学', '確認問題'] : ['Open with a key', 'Open with tools', 'Compare keys', 'Learn', 'Quiz']);
+    assert.deepEqual([...nav.matchAll(/<span class="tab-short" aria-hidden="true">([^<]+)<\/span>/g)].map(m => m[1]),
+      ja ? ['鍵', '道具', '比べる', '座学', '問題'] : ['Key', 'Tools', 'Compare', 'Learn', 'Quiz']);
+    assert.match(markup, /<section id="panel-quiz" class="panel" role="tabpanel" aria-labelledby="tab-quiz">/);
+    const shown = () => ['key', 'tool', 'compare', 'learn', 'quiz'].filter(tab => page.elements.get('panel-' + tab).hidden === false);
+    const key = (tab, name) => page.listeners.get('tab-' + tab + ':keydown')({ key: name, preventDefault() {} });
+    key('learn', 'ArrowRight'); assert.deepEqual(shown(), ['quiz']);
+    key('quiz', 'ArrowRight'); assert.deepEqual(shown(), ['key']);
+    key('key', 'ArrowLeft'); assert.deepEqual(shown(), ['quiz']);
+    key('quiz', 'Home'); assert.deepEqual(shown(), ['key']);
+    key('key', 'End'); assert.deepEqual(shown(), ['quiz']);
+    page.listeners.get('language:click')();
+    assert.deepEqual(shown(), ['quiz']);
+  }
+  const css = read('style.css');
+  assert.match(css, /\.tab-short\{display:none\}/);
+  assert.match(css, /@media\(max-width:359px\)\{\.tab-long\{display:none\}\.tab-short\{display:inline\}\}/);
+  // The switch is CSS only: the template writes both names for every width.
+  assert.ok(read('app.js').includes('<span class="tab-long" aria-hidden="true">${U(ja,en)}</span><span class="tab-short" aria-hidden="true">${U(shortJa,shortEn)}</span>'));
 });
 
 test('a link from one card to another leaves a way back to the first card', () => {
@@ -290,14 +347,14 @@ test('a link from one card to another leaves a way back to the first card', () =
     return { classList: { contains: name => name === (back ? 'quiz-back' : '') }, getAttribute() { return href; }, closest() { return card ? { id: card } : null; } };
   } }, preventDefault() {} });
   const panel = page.listeners.get('panel-learn:click');
-  panel(link('#theory-18', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-18').hidden, false);
-  assert.equal(page.elements.get('theory-back-18').textContent, 'カード03に戻る');
-  panel(link('#quiz-title', true));
-  assert.equal(page.elements.get('theory-back-18').hidden, true);
+  panel(link('#theory-22', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-22').hidden, false);
+  assert.equal(page.elements.get('theory-back-22').textContent, 'カード03に戻る');
+  panel(link('#panel-quiz', true));
+  assert.equal(page.elements.get('theory-back-22').hidden, true);
   // The last card has a way back too.
-  panel(link('#theory-23', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-23').hidden, false);
+  panel(link('#theory-27', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-27').hidden, false);
 });
 
 test('the tool tab names the tension wrench and the speed has three steps', () => {
@@ -319,7 +376,7 @@ test('the comparison tab and the cards on how the lock opens use the plain words
   const markup = page.markup();
   const compare = markup.slice(markup.indexOf('<section id="panel-compare"'), markup.indexOf('<section id="panel-learn"'));
   const opening = markup.slice(markup.indexOf('id="theory-01"'), markup.indexOf('aria-labelledby="theory-group-3"'));
-  const quiz = markup.slice(markup.indexOf('id="quiz-title"'), markup.indexOf('id="sources-title"'));
+  const quiz = markup.slice(markup.indexOf('<section id="panel-quiz"'), markup.indexOf('</main>'));
   const help = markup.slice(markup.indexOf('<dialog id="help"'));
   for (const part of [compare, opening, quiz, help]) {
     assert.ok(part.length > 200);
@@ -395,7 +452,7 @@ test('the style sheet covers forced colors and print, and has no rules for parts
 
 test('folded sections stay open across a language change', () => {
   const page = boot('ja');
-  const folds = ['key-edit', 'key-slow', 'tool-slow', 'tool-top-fold', 'gun-slow'];
+  const folds = ['key-edit', 'key-slow', 'tool-slow', 'tool-top-fold', 'gun-slow', 'tool-notes', 'tool-legend'];
   const tag = id => (page.markup().match(new RegExp('<details id="' + id + '"[^>]*>')) || [''])[0];
   for (const id of folds) {
     assert.doesNotMatch(tag(id), /\sopen>/, id);
@@ -403,6 +460,117 @@ test('folded sections stay open across a language change', () => {
   }
   page.listeners.get('language:click')();
   for (const id of folds) assert.match(tag(id), /\sopen>/, id);
+});
+
+test('the tool tab folds the notes on how to operate each tool and what the model simplifies, closed at first and not saved', () => {
+  for (const lang of ['ja', 'en']) {
+    const page = boot(lang);
+    const ja = lang === 'ja';
+    const markup = page.markup();
+    const legend = markup.indexOf('<div class="legend">', markup.indexOf('<section id="panel-tool"'));
+    const fold = (markup.match(/<details id="tool-notes">[\s\S]*?<\/details>/) || [''])[0];
+    // Closed at first, right after the legend, made like the other folds.
+    assert.ok(fold, lang);
+    assert.ok(markup.indexOf(fold) > legend && markup.indexOf(fold) < markup.indexOf('<section id="panel-compare"'));
+    assert.ok(fold.startsWith('<details id="tool-notes"><summary>' + (ja ? '操作と、この模型で簡単にした所' : 'How to operate, and what this model simplifies') + '</summary><div class="fold">'), fold.slice(0, 120));
+    // Every paragraph of notes is inside, with its tool kept.
+    const paragraphs = [...fold.matchAll(/<p\b([^>]*)>/g)].map(match => match[1]);
+    assert.deepEqual(paragraphs.map(attrs => (attrs.match(/data-tool-mode="([^"]+)"/) || [])[1]), ['pick', 'gun', 'bump', 'bump', 'electric', 'electric', 'pick', 'pick', 'gun']);
+    assert.equal(paragraphs.filter(attrs => attrs.includes('tool-warning')).length, 4);
+    // The tool tab has no paragraph of notes outside the fold.
+    const panel = markup.slice(markup.indexOf('<section id="panel-tool"'), markup.indexOf('<section id="panel-compare"'));
+    assert.doesNotMatch(panel.replace(fold, ''), /tool-warning|-hint" class="small"/);
+    // The diagram still names each tool's paragraph with aria-describedby.
+    // Text inside a closed <details> is not read as a description, so the
+    // ids sit on hidden copies outside the fold, with the same text.
+    const app = read('app.js');
+    const copies = (panel.match(/<div id="tool-desc" hidden>[\s\S]*?<\/div>/) || [''])[0];
+    assert.ok(copies && panel.indexOf(copies) < panel.indexOf(fold), 'no hidden copies before the fold');
+    for (const [id, mode] of [['tool-drag-hint', 'pick'], ['gun-hint', 'gun'], ['elec-hint', 'electric'], ['bump-hint', 'bump']]) {
+      assert.ok(app.includes("'" + id + "'"), id);
+      const copy = (copies.match(new RegExp('<p id="' + id + '">([\\s\\S]*?)</p>')) || [])[1];
+      assert.ok(copy, id);
+      assert.ok(fold.includes('<p class="small" data-tool-mode="' + mode + '">' + copy + '</p>'), id);
+      assert.doesNotMatch(fold, new RegExp('id="' + id + '"'), id);
+    }
+    assert.match(app, /svg\.setAttribute\('aria-describedby','tool-drag-hint'\)/);
+    // The other tabs keep their notes as they were.
+    const key = markup.slice(markup.indexOf('<section id="panel-key"'), markup.indexOf('<section id="panel-tool"'));
+    const compare = markup.slice(markup.indexOf('<section id="panel-compare"'), markup.indexOf('<section id="panel-learn"'));
+    assert.doesNotMatch(key + compare, /tool-notes/);
+    assert.match(compare, ja ? /<p class="small">2つの図は、選んだ番号のピンを正面から見た図です。/ : /<p class="small">Both diagrams show the pin with the chosen number/);
+  }
+  // The open state is kept in state.open like the other folds, and not saved.
+  assert.doesNotMatch(read('app.js'), /save\('(open|notes)'/);
+});
+
+test('the tool tab folds its legend right below the turn button and its reason, above the other folds, closed at first and not saved', () => {
+  for (const lang of ['ja', 'en']) {
+    const markup = boot(lang).markup();
+    const ja = lang === 'ja';
+    const panel = markup.slice(markup.indexOf('<section id="panel-tool"'), markup.indexOf('<section id="panel-compare"'));
+    const fold = (panel.match(/<details id="tool-legend">[\s\S]*?<\/details>/) || [''])[0];
+    assert.ok(fold, lang);
+    assert.ok(fold.startsWith('<details id="tool-legend"><summary>' + (ja ? '凡例（色と印）' : 'Legend (colors and marks)') + '</summary><div class="fold">'), fold.slice(0, 120));
+    // Right after the line that says why the plug cannot turn, and before the other folds.
+    assert.match(panel, /<p id="tool-why" class="why"><\/p>\s*<details id="tool-legend">/);
+    for (const id of ['gun-slow', 'tool-slow', 'tool-top-fold', 'tool-notes']) {
+      assert.ok(panel.indexOf(fold) < panel.indexOf('<details id="' + id + '"'), id);
+    }
+    // The whole legend is inside, with each tool's lines kept; no legend outside.
+    assert.equal((panel.match(/<div class="legend">/g) || []).length, 1);
+    assert.match(fold, /<div class="legend">/);
+    assert.match(fold, /<span id="legend-binding" class="binding-mark" data-tool-mode="pick">/);
+    assert.equal((fold.match(/data-tool-mode="/g) || []).length, 8);
+    assert.doesNotMatch(fold.slice(fold.indexOf('</summary>')), /<(button|input|select)\b/);
+  }
+  assert.doesNotMatch(read('app.js'), /save\('legend'/);
+});
+
+test('the key tab and the compare tab fold their legends too, below their buttons and reason lines, closed at first and not saved', () => {
+  for (const lang of ['ja', 'en']) {
+    const markup = boot(lang).markup();
+    const ja = lang === 'ja';
+    const summary = '<summary>' + (ja ? '凡例（色と印）' : 'Legend (colors and marks)') + '</summary><div class="fold">';
+    const key = markup.slice(markup.indexOf('<section id="panel-key"'), markup.indexOf('<section id="panel-tool"'));
+    const compare = markup.slice(markup.indexOf('<section id="panel-compare"'), markup.indexOf('<section id="panel-learn"'));
+    // Key tab: right below the reason line, above the other folds.
+    assert.match(key, new RegExp('<p id="key-why" class="why"></p>\\s*<details id="key-legend">' + summary.replace(/[()]/g, '\\$&') + '\\s*<div class="legend"><span class="upper">'));
+    for (const id of ['key-slow', 'key-edit']) assert.ok(key.indexOf('id="key-legend"') < key.indexOf('id="' + id + '"'), id);
+    // Compare tab: below its buttons and the line under them.
+    assert.match(compare, new RegExp('<p class="why">[^<]+</p>\\s*<details id="compare-legend">' + summary.replace(/[()]/g, '\\$&') + '\\s*<div class="legend"><span class="shear">'));
+    for (const part of [key, compare]) {
+      assert.equal((part.match(/<div class="legend">/g) || []).length, 1);
+      const fold = part.match(/<details id="(key|compare)-legend">[\s\S]*?<\/details>/)[0];
+      assert.match(fold, /<div class="legend">/);
+      assert.doesNotMatch(fold.slice(fold.indexOf('</summary>')), /<(button|input|select)\b/);
+    }
+  }
+  // The open state is kept like the other folds across a language change.
+  const page = boot('ja');
+  const tag = id => (page.markup().match(new RegExp('<details id="' + id + '"[^>]*>')) || [''])[0];
+  for (const id of ['key-legend', 'compare-legend']) {
+    page.listeners.get(id + ':toggle')({ target: { open: true } });
+  }
+  page.listeners.get('language:click')();
+  for (const id of ['key-legend', 'compare-legend']) assert.match(tag(id), /\sopen>/, id);
+  assert.doesNotMatch(read('app.js'), /save\('(keyLegend|compareLegend)'/);
+});
+
+test('the note on the fictional lock is only in the help, not at the bottom of every tab', () => {
+  for (const lang of ['ja', 'en']) {
+    const markup = boot(lang).markup();
+    const ja = lang === 'ja';
+    // Between the last tab panel and the footer there is nothing but the end of main.
+    const tail = markup.slice(markup.indexOf('<section id="panel-learn"'));
+    assert.match(tail, /<\/section>\s*<\/main><footer>/);
+    const help = markup.slice(markup.indexOf('<dialog id="help"'));
+    const note = ja
+      ? '5組のピンを持つ架空の錠前です。寸法は実在の製品のものではありません。ピンの当たり方と内筒の回り方は、簡単にして描いています。'
+      : 'This is a fictional lock with five pairs of pins. Its dimensions do not come from any real product. How the pins touch and how the plug turns are drawn in a simplified way.';
+    assert.ok(help.includes('<p>' + note + '</p>'), lang);
+    assert.equal(markup.split(ja ? '簡単にして描いています' : 'drawn in a simplified way').length - 1, 1, lang);
+  }
 });
 
 test('the screenshot script only uses ids and attributes that the page still has', () => {
@@ -651,6 +819,29 @@ test('the electric pick gun goes in first, then switches on; a shaking needle ca
   }
 });
 
+test('the electric pick gun is told as a pick gun that strikes by itself: the five pass together, and no pin is said to be pinched', () => {
+  for (const lang of ['ja', 'en']) {
+    const ja = lang === 'ja';
+    const { page, click, text, tension } = gunPage(lang);
+    const aha = () => page.elements.get('tool-aha-text').textContent;
+    const key = k => page.listeners.get('tool-side:keydown')({ key: k, target: { closest: selector => selector === '[data-elec-body]' ? {} : null }, preventDefault() {} });
+    click('tool-mode-electric');
+    click('elec-insert');
+    tension(true);
+    assert.match(aha(), ja ? /手動のピックガンのたたく動きを、震えで自動でくり返します。/ : /repeats the strike of a manual pick gun by itself/);
+    // At height 0, pin 2 falls short, so the five never pass together.
+    click('elec-switch');
+    assert.match(text('tool-body'), ja ? /2番の上ピンが届かないので、5本がそろいません。/ : /driver pin 2 to pass the shear line, so the five never pass together/);
+    // Raised a little, the shake throws all five past the shear line together.
+    key('ArrowUp'); key('ArrowUp');
+    assert.match(text('tool-body'), ja ? /5本がそろってシアラインを越えた一瞬に、内筒がわずかに回って上に残ります。/ : /when all five pass the shear line at once, the plug turns a tiny bit and they stay up/);
+    assert.match(aha(), ja ? /仕組みは手動のピックガンと同じです。/ : /It works the same way as a manual pick gun\./);
+    for (const said of [text('tool-body'), aha()]) assert.doesNotMatch(said, /挟まれ|1本ずつ|pinched|one at a time/);
+  }
+  assert.doesNotMatch(read('app.js'), /挟まれた順に1本ずつ|one at a time, in the order they get pinched/);
+  assert.doesNotMatch(read('content.js'), /挟まれた上ピンから順に1本ずつ|starting with the pinched one/);
+});
+
 test('the strength and the tool are radio groups: one stop for the Tab key each', () => {
   const { page, click } = gunPage('ja');
   const markup = page.markup();
@@ -812,7 +1003,7 @@ test('with the pick, the hint switch shows or hides which pin is pinched; it is 
     // A switch at the right end of the row above the diagram, for the pick only. Off at first, and not saved.
     assert.match(page.markup(), new RegExp('<label class="tension-switch hint-switch" for="tool-hint" data-tool-mode="pick"><input type="checkbox" role="switch" id="tool-hint"><span class="switch-track" aria-hidden="true"></span><span class="tension-label">' + (ja ? 'ヒント' : 'Hint') + '</span></label>\\s*</div>'));
     assert.doesNotMatch(read('app.js'), /save\('hint'\)/);
-    assert.deepEqual([panel.dataset.hint, lastDraw().hint, page.elements.get('legend-binding').hidden], [false, false, true]);
+    assert.deepEqual([panel.dataset.hint, lastDraw().hint, page.elements.get('legend-binding').hidden], [false, false, false]);
     assert.ok(read('app.js').includes("$('tool-hint').checked=state.hint;"));
     // Off: no sentence names the pinched pin.
     const named = ja ? /いま挟まれている|が挟まれました|[1-5]番の上ピンが、穴のふちに|[1-5]番を押し上げます|図の[①-⑤]/ : /pinched right now is|is pinched next|Driver pin \d is pinched|Push pin \d up|Select circle \d/;
@@ -841,9 +1032,10 @@ test('with the pick, the hint switch shows or hides which pin is pinched; it is 
     assert.match(text('tool-body'), ja ? /^2番のくびれがシアラインに来て、内筒がわずかに回りました（フォールスセット）。上ピンは、まだシアラインをまたいだままです。$/ : /\(a false set\)\. The driver pin is still across the shear line\.$/);
     lower(); step(); pin(4); step();
     assert.match(aha(), ja ? /2番はスプールピンで、くびれがシアラインに引っかかっています（フォールスセット）。/ : /Pin 2 is a spool pin, and its waist is caught/);
-    // The other tools have no hint switch and show what they always showed.
+    // The other tools have no hint switch, and strike all five pins at once,
+    // so the legend has no line for a pinched pin.
     page.listeners.get('tool-mode-electric:click')({ target: { closest() { return null; } } });
-    assert.deepEqual([lastDraw().hint, page.elements.get('legend-binding').hidden], [true, false]);
+    assert.deepEqual([lastDraw().hint, page.elements.get('legend-binding').hidden], [true, true]);
     page.listeners.get('tool-mode-gun:click')({ target: { closest() { return null; } } });
     assert.deepEqual([lastDraw().hint, page.elements.get('legend-binding').hidden], [true, true]);
   }
@@ -884,6 +1076,39 @@ test('with the pick, no tension and the hint on, the status says no pin is pinch
     for (const mode of ['gun', 'electric', 'bump']) {
       page.listeners.get('tool-mode-' + mode + ':click')({ target: { closest() { return null; } } });
       assert.equal(said(), false, mode);
+    }
+  }
+});
+
+test('the legend line for the pinched pin is a color key: always shown with the pick, whatever the hint or the tension, and never with the tools that strike all five pins', () => {
+  for (const lang of ['ja', 'en']) {
+    const { page, click, tension } = gunPage(lang);
+    const hint = on => page.listeners.get('tool-hint:change')({ target: { checked: on } });
+    const hidden = () => page.elements.get('legend-binding').hidden;
+    const lastDraw = () => page.drawn[page.drawn.length - 1];
+    click('tool-mode-pick');
+    for (const on of [false, true]) {
+      tension(on);
+      for (const shown of [false, true]) {
+        hint(shown);
+        assert.equal(hidden(), false, [on, shown].join(' '));
+      }
+    }
+    tension(false);
+    // The marks in the diagram still follow the hint and the tension.
+    hint(false); tension(true);
+    assert.equal(lastDraw().hint, false);
+    // The electric pick gun strikes all five pins at once like the pick gun,
+    // so no pin is marked as pinched, with or without tension.
+    click('tool-mode-electric');
+    for (const on of [false, true]) {
+      tension(on);
+      assert.ok(lastDraw().pins.every(pin => !pin.binding), String(on));
+      assert.equal(hidden(), true);
+    }
+    for (const mode of ['gun', 'bump']) {
+      click('tool-mode-' + mode);
+      assert.equal(hidden(), true, mode);
     }
   }
 });

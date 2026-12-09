@@ -398,12 +398,14 @@
   // Electric pick gun: a simplified, deterministic teaching model. Its flat
   // needle lies under all five key pins and lifts them together to the
   // needle height (0 to 5). While switched on, the needle keeps shaking:
-  // each shake throws the driver pins ELECTRIC_SHAKE higher than the key
-  // pins below them. The shake is fixed; the tool has no strength setting.
+  // each shake strikes the key pins like one pull of the trigger of a pick
+  // gun, and throws the driver pins ELECTRIC_SHAKE higher than the key pins
+  // below them. The shake is fixed; the tool has no strength setting.
   // With the heights each driver pin must rise (3, 5, 2, 4, 3), a needle at
-  // height 0 lets pins 3 and 5 stay up, a needle from 1 to 2 lets all five
-  // stay up in turn, and above 2 the key pin of pin 3 crosses the shear line.
-  const ELECTRIC_SHAKE = 4;
+  // height 0 carries every driver pin but pin 2 past the shear line (so none
+  // stays up), a needle from 0.5 to 2 carries all five at once (they all stay
+  // up), and above 2 the key pin of pin 3 crosses the shear line.
+  const ELECTRIC_SHAKE = 4.5;
 
   function hasLoweredAcross(next, lift) {
     // A key pin that is pushed across the shear line stops the plug, so no
@@ -455,26 +457,33 @@
     return Object.freeze({ inserted: blocked ? 0 : target, blocked: blocked });
   }
 
-  // One shake of the switched-on needle. With tension, the driver pin that is
-  // pinched right now stays up if the shake carries its bottom to the shear
-  // line while its key pin stays below it: need - ELECTRIC_SHAKE <= lift <=
-  // need. At most one pin stays up per shake, so the pins stay up one at a
-  // time in the order they get pinched. Without tension nothing stays up.
+  // One shake of the switched-on needle, the same as one pull of the
+  // trigger of a pick gun. The needle shakes finely but strongly, so every
+  // driver pin that has not stayed up is thrown high. A driver pin passes the
+  // shear line when need - ELECTRIC_SHAKE <= lift. As with the pick gun, the
+  // plug turns only when the driver pins that have not stayed up all pass the
+  // shear line in the same shake while tension is applied: then they all
+  // stay up on the edge of the plug. If any falls short, it stays across the
+  // shear line and stops the plug, so none stays up. Without tension they all
+  // drop back. Pins lining up a few at a time is not modeled.
+  // jumped: the driver pins that passed the shear line in this shake.
+  // setIndexes: the ones that stayed up in this shake.
   function electricShake(state) {
     const next = copyToolState(state);
-    let setIndex = null;
+    const jumped = [], setIndexes = [];
     const lift = next.contact.lift;
-    if (next.tension && next.contact.inserted === 1 && !hasLoweredAcross(next, lift)) {
-      const b = toolBinding(next).index;
-      if (b !== null) {
-        const boundary = LENGTHS[b] + lift;
-        if (boundary + ELECTRIC_SHAKE >= H - ALIGNMENT_EPSILON) {
-          next.set[b] = true;
-          setIndex = b;
-        }
+    if (next.contact.inserted === 1 && !hasLoweredAcross(next, lift)) {
+      const waiting = [];
+      for (let i = 0; i < POSITIONS.length; i += 1) {
+        if (next.set[i]) continue;
+        waiting.push(i);
+        if (LENGTHS[i] + lift + ELECTRIC_SHAKE >= H - ALIGNMENT_EPSILON) jumped.push(i);
+      }
+      if (next.tension && waiting.length && jumped.length === waiting.length) {
+        for (const i of waiting) { next.set[i] = true; setIndexes.push(i); }
       }
     }
-    return Object.freeze({ state: freezeToolState(next), setIndex: setIndex });
+    return Object.freeze({ state: freezeToolState(next), jumped: jumped, setIndexes: setIndexes });
   }
 
   // all: the contact supports every pin (the electric needle), not only the

@@ -943,18 +943,22 @@
       tools: en ? 'A tension wrench turns the plug; a pick lifts the pins' : 'テンションレンチは内筒を回し、ピックはピンを押し上げる',
       set: en ? 'Pushed up to the shear line, then the driver pin stays up with a gap below it' : 'シアラインまで押し上げると、上ピンが上に残り、下にすきまができる',
       'no-tension': en ? 'With no tension, a driver pin pushed up to the shear line drops back when the pick is lowered' : 'テンションがないと、シアラインまで押し上げた上ピンも、ピックを下げると元に戻る',
-      electric: en ? 'The needle keeps shaking, and the driver pins stay up one at a time' : '針が震え続け、上ピンが1本ずつ上に残っていく',
+      electric: en ? 'Each shake of the needle strikes the key pins, and the driver pins are thrown up together past the shear line' : '針が震えるたびに下ピンをたたき、上ピンがそろってシアラインの上へはじかれる',
       'key-edges': en ? 'A key blank has a straight cut edge and a back; on the cut bump key, the peaks sit below where the cut edge was' : 'ブランクキーの腹と背中。刻んだバンプキーのピークは、元の腹より低い',
       'bump-tools': en ? 'A bump key with five cuts and five peaks, a thin rubber ring on its shoulder, and a bump hammer' : '切り込みとピークが5つずつのバンプキー、肩の薄いゴムの輪、バンプハンマー',
+      'bump-ways': en ? 'A bump key for the minimal-movement method, with its shoulder and tip filed down, and a key with neither filed; both have the same cuts' : 'プッシュ型のバンプキーは肩と先を削り、削らない鍵と切り込みは同じ',
       'bump-principle': en ? 'Each key pin rests on a ramp; struck, the key moves in a little, the ramps push the key pins up at once and only the driver pins jump' : '下ピンは斜面に乗っていて、たたくと鍵が少しだけ進み、斜面が下ピンを同時に突き上げ、上ピンだけが跳ねる',
       'bump-pullout': en ? 'Pulled back one pin, then struck: every key pin rides over the peak in front of it' : '1段引いてからたたくと、どの下ピンも手前のピークを乗り越える',
       bump: en ? 'The struck bump key moves in a little, squeezing the thin rubber ring, and only the driver pins jump' : 'たたかれたバンプキーが薄いゴムの輪をつぶして少しだけ進み、上ピンだけが跳ねる',
       'gun-set': en ?'At the moment of the strike, all five driver pins are above the shear line' : 'たたいた一瞬に、5本の上ピンがすべてシアラインを越えている',
-      'security-pins': en ? 'A standard, a spool, and a mushroom driver pin; the waist of a spool pin caught at the shear line' : 'ふつうの上ピン、スプールピン、マッシュルームピンの形と、シアラインでくびれが引っかかったスプールピン',
+      'security-pins': en ? 'A standard, a spool, and a mushroom driver pin' : 'ふつうの上ピン、スプールピン、マッシュルームピンの形',
+      'false-set': en ? 'The waist of a spool pin caught at the shear line, and the plug turned a little' : 'シアラインでくびれが引っかかり、内筒が少し回ったスプールピン',
+      'counter-rotation': en ? 'The wide part below the waist pushes the plug back, and another driver pin that had stayed up drops' : 'くびれの下の太い所が内筒を押し戻し、上に残っていたほかの上ピンが落ちる',
+      mushroom: en ? 'Below the waist, a spool pin has a step and a mushroom pin has a bevel, shown enlarged below: the step pushes the plug back at once, the bevel little by little' : 'くびれの下は、スプールピンは段、マッシュルームピンは斜めの面（下に拡大）。段は内筒を一度に、斜めの面は少しずつ押し戻す',
       'security-impact': en ? 'Lifted by a pick, the waist is caught at the shear line; struck, the whole driver pin jumps above it' : 'ピックで押し上げるとくびれがシアラインで挟まれ、たたくと上ピン全体がシアラインの上へ跳ねる'
     };
     if (!Object.prototype.hasOwnProperty.call(titles, example)) throw new RangeError('Unknown learning diagram.');
-    const heights = { 'key-edges': 300, 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'no-tension': 262, 'gun-set': 262, electric: 240, 'bump-tools': 240, 'bump-principle': 470, 'bump-pullout': 430, bump: 256, 'security-pins': 440, 'security-impact': 340 };
+    const heights = { 'key-edges': 300, 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'no-tension': 262, 'gun-set': 262, electric: 240, 'bump-tools': 240, 'bump-ways': 326, 'bump-principle': 470, 'bump-pullout': 430, bump: 256, 'security-pins': 222, 'false-set': 216, 'counter-rotation': 344, mushroom: 516, 'security-impact': 340 };
     reset(svg, 400, heights[example] || 250, titles[example], '');
     svg.setAttribute('data-learning-example', example);
     const label = function (x, y, content, extra) {
@@ -1341,6 +1345,36 @@
         name(ringX, 246, en ? 'Rubber ring' : 'ゴムの輪', 'middle', ringDark, ringX, up(-3.1) + 3, 228);
         name(at(96), 246, en ? 'Bump key' : 'バンプキー', 'middle', C.keyEdge, at(96), below + 3, 228);
       }
+    } else if (example === 'bump-ways') {
+      // Two keys with the same cuts and peaks, drawn like the bump key on
+      // card 13. Top: filed for the minimal-movement method (shoulder and
+      // tip). Bottom: neither filed. Dotted lines show where the shoulder and
+      // the tip were before filing; the filed key goes in further by as much.
+      const core = root.PinCore, sx = 1.5, sy = 5, shoulder = 140;
+      const at = function (x) { return shoulder + x * sx; };
+      const unfiled = core.bumpProfile('tipless').map(function (p, i) { return i ? p : { x: 0, y: p.y }; });
+      const rows = [[124, true, en ? 'Minimal movement: filed' : 'プッシュ型：肩と先を削る'], [258, false, en ? 'Not filed' : '削らない鍵']];
+      rows.forEach(function (row) {
+        const base = row[0], filed = row[1], up = function (y) { return base - y * sy; };
+        label(4, base - 76, row[2], { 'font-size': 18, 'font-weight': 700, 'text-anchor': 'start' });
+        keyShape(svg, core.BUMP_KEY, shoulder, base, sx, sy, filed ?
+          { small: true, profile: core.bumpProfile(), tip: core.BUMP_TIP, shave: core.BUMP_SHAVE, part: 'ways-filed-key' } :
+          { small: true, profile: unfiled, tip: core.BUMP_BLANK_TIP, part: 'ways-unfiled-key' });
+        if (filed) {
+          // Names with leaders: the filed shoulder above, the filed tip below.
+          const sh = at(-core.BUMP_SHAVE) + 1, y = up(5) - 22;
+          label(sh + 12, y + 6, en ? 'Filed shoulder' : '削った肩', { 'font-size': 17, 'text-anchor': 'start', fill: C.keyEdge });
+          line(svg, sh, up(5) - 2, sh, y, { stroke: C.keyEdge, 'stroke-width': 1.5 });
+          line(svg, sh, y, sh + 8, y, { stroke: C.keyEdge, 'stroke-width': 1.5 });
+          label(at(core.BUMP_BLANK_TIP) - 6, up(-2.5) + 26, en ? 'Filed tip' : '削った先', { 'font-size': 17, 'text-anchor': 'end', fill: C.keyEdge });
+          line(svg, at(core.BUMP_TIP - 3), up(-2.5) + 10, at(core.BUMP_TIP - 3), up(-1) + 2, { stroke: C.keyEdge, 'stroke-width': 1.5 });
+        }
+      });
+      // Where the shoulder and the tip were before filing, across both keys.
+      [0, core.BUMP_BLANK_TIP].forEach(function (x, i) {
+        line(svg, at(x), rows[0][0] - 5 * sy - 4, at(x), rows[1][0] + 2.5 * sy + 4, { stroke: C.keyEdge, 'stroke-width': 1.5, 'stroke-dasharray': '5 4', 'data-part': i ? 'ways-old-tip' : 'ways-old-shoulder' });
+      });
+      label(200, 312, en ? 'Dotted: the shoulder and the tip before filing' : '点線：削る前の肩と先', { 'font-size': 16, fill: C.keyEdge });
     } else if (example === 'bump-principle' || example === 'bump-pullout') {
       // A close view of three pins over the bump key, before and at the
       // moment of the strike. bump-principle: the minimal-movement method of
@@ -1402,21 +1436,21 @@
       });
     } else if (example === 'electric') {
       // The electric pick gun on its side, its needle under three key pins.
-      // The first driver pin has stayed up, the second is pinched and on its
-      // way, the third is still waiting.
+      // In the instant of a shake, the key pins hardly move and the three
+      // driver pins are thrown up together past the shear line, as with the
+      // pick gun.
       const shearY = 110, needleY = 170, dark = '#2f3640', edge = '#151a20';
       line(svg, 8, shearY, 396, shearY, { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
       label(8, 102, en ? 'Shear line' : 'シアライン', { 'font-size': 18, 'text-anchor': 'start', fill: C.shear });
-      [[210, 'set'], [280, 'pinched'], [350, 'waiting']].forEach(function (column) {
-        const x = column[0], kind = column[1];
-        const upperBottom = kind === 'set' ? shearY : kind === 'pinched' ? 122 : 130, keyTop = kind === 'set' ? 128 : upperBottom;
+      [[210, 120], [280, 128], [350, 124]].forEach(function (column) {
+        const x = column[0], keyTop = column[1], upperBottom = shearY - 8;
         el(svg, 'rect', { x: x - 14, y: 22, width: 28, height: 150, rx: 5, fill: C.plug, stroke: '#9aaeb7', 'stroke-width': 1 });
         spring(svg, x, 26, upperBottom - 40, 7);
-        el(svg, 'rect', { x: x - 10, y: upperBottom - 40, width: 20, height: 40, rx: 2, fill: kind === 'set' ? C.good : C.upper, stroke: kind === 'set' ? C.goodEdge : kind === 'pinched' ? C.blocked : C.upperEdge, 'stroke-width': kind === 'pinched' ? 3 : 2, 'data-part': 'electric-upper' });
+        el(svg, 'rect', { x: x - 10, y: upperBottom - 40, width: 20, height: 40, rx: 2, fill: C.upper, stroke: C.upperEdge, 'stroke-width': 2, 'data-part': 'electric-upper' });
         lowerPin(svg, x, keyTop, needleY - 1, 10);
-        if (kind === 'pinched') [-1, 1].forEach(function (side) {
-          el(svg, 'polygon', { points: n(x + side * 24) + ',' + n(shearY - 6) + ' ' + n(x + side * 24) + ',' + n(shearY + 6) + ' ' + n(x + side * 12) + ',' + n(shearY), fill: C.blocked });
-        });
+        // The driver pin has been thrown up.
+        line(svg, x + 22, upperBottom - 6, x + 22, upperBottom - 30, { stroke: C.upperEdge, 'stroke-width': 2.5, 'data-part': 'electric-jump' });
+        el(svg, 'polygon', { points: n(x + 16) + ',' + n(upperBottom - 28) + ' ' + n(x + 28) + ',' + n(upperBottom - 28) + ' ' + n(x + 22) + ',' + n(upperBottom - 40), fill: C.upperEdge, 'data-part': 'electric-jump' });
       });
       // The gun: bottom cap, tube, head, two red knobs, the clamp, the needle.
       const cy = needleY + 2;
@@ -1430,7 +1464,7 @@
       [0, 1, 2].forEach(function (i) { line(svg, 162 + i * 9, needleY - 7, 168 + i * 9, needleY - 14, { stroke: C.selected, 'stroke-width': 2 }); });
       label(80, 214, en ? 'Electric pick gun' : '電動ピックガン', { 'font-size': 18, 'font-weight': 700 });
       label(398, 194, en ? 'Needle' : '針', { 'font-size': 18, 'text-anchor': 'end' });
-      label(280, 230, en ? 'Stay up one at a time' : '1本ずつ上に残る', { 'font-size': 18, fill: C.muted });
+      label(280, 230, en ? 'Thrown up together' : 'そろってはじかれる', { 'font-size': 18, fill: C.muted });
     } else if (example === 'gun-set') {
       // The moment of the strike: every driver pin has jumped the same
       // height, and all five are above the shear line. The key pins stay.
@@ -1449,7 +1483,7 @@
       line(svg, 388, 104, 388, 140, { stroke: C.shear, 'stroke-width': 4, 'data-part': 'gun-set-arrow' });
       el(svg, 'polygon', { points: '379,140 397,140 388,156', fill: C.shear });
       label(200, 252, en ? 'Purple arrow: the force that turns the plug' : '紫の矢印：内筒を回す力', { 'font-size': 18, fill: C.muted });
-    } else if (example === 'security-pins' || example === 'security-impact') {
+    } else if (example === 'security-pins' || example === 'false-set' || example === 'counter-rotation' || example === 'mushroom' || example === 'security-impact') {
       // The edge of the plug reaching into the waist at the shear line, as
       // in the "Open with tools" tab.
       const wedges = function (x, y, reach, outer) {
@@ -1459,7 +1493,7 @@
       };
       const waist = root.PinCore.SECURITY_SHAPES.spool;
       if (example === 'security-pins') {
-        // Top: the three shapes. Bottom: a spool pin caught at its waist.
+        // The three shapes.
         [[75, null, en ? 'Standard' : 'ふつう'], [200, 'spool', en ? 'Spool' : 'スプール'], [325, 'mushroom', en ? 'Mushroom' : 'マッシュルーム']].forEach(function (pin) {
           driverPin(svg, pin[0], 170, 50, 20, pin[1], { fill: C.upper, stroke: C.upperEdge, 'stroke-width': 2, 'data-part': 'learning-pin-shape' });
           label(pin[0], 206, pin[2], { 'font-size': 19, 'font-weight': 700 });
@@ -1467,20 +1501,101 @@
         const waistY = 170 - (waist.lip + waist.neck) / 2 * 20;
         label(258, waistY + 7, en ? 'Waist' : 'くびれ', { 'font-size': 18, 'text-anchor': 'middle', fill: C.upperEdge });
         line(svg, 233, waistY, 213, waistY, { stroke: C.upperEdge, 'stroke-width': 1.5 });
-        line(svg, 10, 226, 390, 226, { stroke: C.stroke, 'stroke-width': 1, 'stroke-dasharray': '2 5' });
+      } else if (example === 'false-set') {
         // A spool pin lifted by the pick until its waist is at the shear line.
-        const x = 110, shearY = 336, unit = 14, bottom = shearY + waist.neck * unit, top = bottom - 6 * unit;
-        el(svg, 'rect', { x: x - 17, y: 244, width: 34, height: 186, rx: 5, fill: C.plug, stroke: '#9aaeb7', 'stroke-width': 1 });
-        spring(svg, x, 248, top, 8);
+        const x = 110, shearY = 116, unit = 14, bottom = shearY + waist.neck * unit, top = bottom - 6 * unit;
+        el(svg, 'rect', { x: x - 17, y: 24, width: 34, height: 186, rx: 5, fill: C.plug, stroke: '#9aaeb7', 'stroke-width': 1 });
+        spring(svg, x, 28, top, 8);
         driverPin(svg, x, bottom, top, 13, 'spool', { fill: C.upper, stroke: C.blocked, 'stroke-width': 2.5, 'data-part': 'learning-false-set-pin' });
-        lowerPin(svg, x, bottom, 424, 13);
+        lowerPin(svg, x, bottom, 204, 13);
         line(svg, 20, shearY, 380, shearY, { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
         wedges(x, shearY, 13 * waist.waist + 1.5, 32);
         label(200, shearY - 10, en ? 'Shear line' : 'シアライン', { 'font-size': 17, 'text-anchor': 'start', fill: C.shear });
-        label(200, 280, en ? 'False set' : 'フォールスセット', { 'font-size': 20, 'font-weight': 700, 'text-anchor': 'start' });
+        label(200, 60, en ? 'False set' : 'フォールスセット', { 'font-size': 20, 'font-weight': 700, 'text-anchor': 'start' });
         (en ? ['The waist is caught,', 'and the plug turns', 'a few degrees'] : ['くびれが引っかかり、', '内筒が数度回る']).forEach(function (content, i) {
-          label(200, 374 + i * 24, content, { 'font-size': 18, 'text-anchor': 'start', fill: C.muted });
+          label(200, 154 + i * 24, content, { 'font-size': 18, 'text-anchor': 'start', fill: C.muted });
         });
+      } else if (example === 'mushroom') {
+        // A spool pin and a mushroom pin, each pushed up until the part below
+        // the waist is at the shear line. The spool has a step there, so the
+        // edge of the plug is pushed all the way back at once (long arrows);
+        // the mushroom has a bevel, so the edge meets a slope and is pushed
+        // back only part of the way so far (short arrows).
+        const shearY = 170, unit = 15, core = root.PinCore;
+        const s0 = function (kind) { return core.SECURITY_SHAPES[kind].waist; };
+        [[110, 'spool', 1.3], [290, 'mushroom', 1.0]].forEach(function (column) {
+          const x = column[0], kind = column[1], r = column[2];
+          const bottom = shearY + r * unit, top = bottom - 6 * unit, width = core.securityWidth(kind, r);
+          el(svg, 'rect', { x: x - 17, y: 44, width: 34, height: 232, rx: 5, fill: C.plug, stroke: '#9aaeb7', 'stroke-width': 1 });
+          spring(svg, x, 48, top, 8);
+          driverPin(svg, x, bottom, top, 13, kind, { fill: C.upper, stroke: C.blocked, 'stroke-width': 2.5, 'data-part': 'learning-' + kind + '-pin' });
+          lowerPin(svg, x, bottom, 274, 13);
+          label(x, 20, kind === 'spool' ? (en ? 'Spool' : 'スプール') : (en ? 'Mushroom' : 'マッシュルーム'), { 'font-size': 18, 'font-weight': 700 });
+          label(x, 39, kind === 'spool' ? (en ? 'a step below the waist' : 'くびれの下が段') : (en ? 'a bevel below the waist' : 'くびれの下が斜めの面'), { 'font-size': 15, fill: C.muted });
+          // The edge of the plug at the part below the waist.
+          wedges(x, shearY, 13 * width + 1.5, 32);
+          const push = kind === 'spool' ? 30 : 12;
+          [-1, 1].forEach(function (side) {
+            const from = x + side * 36, to = x + side * (36 + push);
+            line(svg, from, shearY + 18, to - side * 8, shearY + 18, { stroke: C.shear, 'stroke-width': 3, 'data-part': 'learning-push-arrow' });
+            el(svg, 'polygon', { points: n(to - side * 10) + ',' + n(shearY + 11) + ' ' + n(to - side * 10) + ',' + n(shearY + 25) + ' ' + n(to) + ',' + n(shearY + 18), fill: C.shear, 'data-part': 'learning-push-arrow' });
+          });
+          (kind === 'spool' ? (en ? ['Pushes the plug', 'back at once'] : ['内筒を', '一度に押し戻す']) : (en ? ['Pushes the plug back', 'little by little'] : ['内筒を', '少しずつ押し戻す'])).forEach(function (content, i) {
+            label(x, 316 + i * 22, content, { 'font-size': 17, fill: C.muted });
+          });
+          // Below: the part from the bottom of the driver pin to the waist,
+          // enlarged. A dashed frame on the pin above marks the same part.
+          const zoomTop = 2.6, z = 40, frameTop = 372, frameBottom = 504, zb = 492, zx = x, zw = 13 * 2.6;
+          el(svg, 'rect', { x: x - 20, y: n(bottom - zoomTop * unit), width: 40, height: n(zoomTop * unit + 4), rx: 3, fill: 'none', stroke: C.muted, 'stroke-width': 1.5, 'stroke-dasharray': '4 3', 'data-part': 'learning-zoom-mark' });
+          el(svg, 'rect', { x: x - 78, y: frameTop, width: 156, height: frameBottom - frameTop, rx: 6, fill: C.plug, stroke: C.muted, 'stroke-width': 1.5, 'stroke-dasharray': '4 3', 'data-part': 'learning-zoom' });
+          const outline = core.securityOutline(kind).filter(function (p) { return p.y <= zoomTop; }).concat([{ y: zoomTop, w: s0(kind) }]);
+          const left = outline.map(function (p) { return n(zx - zw * p.w) + ' ' + n(zb - p.y * z); });
+          const right = outline.slice().reverse().map(function (p) { return n(zx + zw * p.w) + ' ' + n(zb - p.y * z); });
+          el(svg, 'path', { d: 'M ' + left.concat(right).join(' L ') + ' Z', fill: C.upper, stroke: C.upperEdge, 'stroke-width': 2, 'stroke-linejoin': 'round', 'data-part': 'learning-zoom-' + kind });
+          // The shear line and the edge of the plug at the same height as above.
+          const zy = zb - r * z, reach = zw * width + 2;
+          line(svg, x - 74, zy, x + 74, zy, { stroke: C.shear, 'stroke-width': 2, 'stroke-dasharray': '6 4' });
+          [-1, 1].forEach(function (side) {
+            el(svg, 'polygon', { points: n(x + side * 74) + ',' + n(zy - 8) + ' ' + n(x + side * 74) + ',' + n(zy + 8) + ' ' + n(x + side * reach) + ',' + n(zy), fill: C.blocked, 'data-part': 'learning-zoom-edge' });
+          });
+          label(x, frameTop - 6, kind === 'spool' ? (en ? 'Enlarged: a step' : '拡大：段') : (en ? 'Enlarged: a bevel' : '拡大：斜めの面'), { 'font-size': 15, 'font-weight': 700 });
+        });
+        line(svg, 8, shearY, 392, shearY, { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
+        label(200, shearY - 10, en ? 'Shear line' : 'シアライン', { 'font-size': 16, fill: C.shear });
+      } else if (example === 'counter-rotation') {
+        // Left: lifted further, the wide part below the waist reaches the
+        // shear line and pushes the edge of the plug back (purple arrows).
+        // Right: the plug went back, so a driver pin that had stayed up drops
+        // across the shear line.
+        const shearY = 170, unit = 15;
+        [[110, true], [290, false]].forEach(function (column) {
+          const x = column[0], spool = column[1];
+          const bottom = spool ? shearY + waist.lip * unit / 2 : shearY + 2.5 * unit, top = bottom - 6 * unit;
+          el(svg, 'rect', { x: x - 17, y: 44, width: 34, height: 232, rx: 5, fill: C.plug, stroke: '#9aaeb7', 'stroke-width': 1 });
+          spring(svg, x, 48, top, 8);
+          driverPin(svg, x, bottom, top, 13, spool ? 'spool' : null, { fill: C.upper, stroke: spool ? C.blocked : C.upperEdge, 'stroke-width': spool ? 2.5 : 2, 'data-part': spool ? 'learning-counter-pin' : 'learning-dropped-pin' });
+          lowerPin(svg, x, bottom, 274, 13);
+          label(x, 28, spool ? (en ? 'Pushed up further' : 'さらに押し上げる') : (en ? 'Another driver pin' : 'ほかの上ピン'), { 'font-size': 19, 'font-weight': 700 });
+          if (spool) {
+            // The edge of the plug sits against the wide part, and is pushed back.
+            wedges(x, shearY, 13 + 1.5, 32);
+            [-1, 1].forEach(function (side) {
+              const from = x + side * 36, to = x + side * 62;
+              line(svg, from, shearY + 18, to - side * 8, shearY + 18, { stroke: C.shear, 'stroke-width': 3, 'data-part': 'learning-counter-arrow' });
+              el(svg, 'polygon', { points: n(to - side * 10) + ',' + n(shearY + 11) + ' ' + n(to - side * 10) + ',' + n(shearY + 25) + ' ' + n(to) + ',' + n(shearY + 18), fill: C.shear, 'data-part': 'learning-counter-arrow' });
+            });
+            el(svg, 'path', { d: 'M ' + (x - 70) + ' 300 H ' + (x - 12) + ' Q ' + (x - 2) + ' 300 ' + (x - 1) + ' 290 L ' + x + ' 278', fill: 'none', stroke: C.tool, 'stroke-width': 5, 'stroke-linejoin': 'round', 'data-part': 'learning-pick' });
+          } else {
+            // The driver pin drops back across the shear line.
+            line(svg, x + 30, top + 10, x + 30, bottom - 16, { stroke: C.upperEdge, 'stroke-width': 2.5 });
+            el(svg, 'polygon', { points: n(x + 23) + ',' + n(bottom - 18) + ' ' + n(x + 37) + ',' + n(bottom - 18) + ' ' + n(x + 30) + ',' + n(bottom - 4), fill: C.upperEdge, 'data-part': 'learning-drop-arrow' });
+          }
+          (spool ? (en ? ['The wide part', 'pushes the plug back'] : ['太い所が', '内筒を押し戻す']) : (en ? ['It had stayed up,', 'and now drops'] : ['上に残っていたのが', '落ちる'])).forEach(function (content, i) {
+            label(x, 316 + i * 22, content, { 'font-size': 17, fill: C.muted });
+          });
+        });
+        line(svg, 8, shearY, 392, shearY, { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
+        label(200, shearY - 10, en ? 'Shear line' : 'シアライン', { 'font-size': 16, fill: C.shear });
       } else {
         // Left: lifted by a pick, the waist is caught at the shear line.
         // Right: struck, the whole driver pin jumps above the shear line.
