@@ -520,7 +520,7 @@ test('the tool tab folds its legend right below the turn button and its reason, 
     // The whole legend is inside, with each tool's lines kept; no legend outside.
     assert.equal((panel.match(/<div class="legend">/g) || []).length, 1);
     assert.match(fold, /<div class="legend">/);
-    assert.match(fold, /<span id="legend-binding" class="binding-mark" data-tool-mode="pick electric">/);
+    assert.match(fold, /<span id="legend-binding" class="binding-mark" data-tool-mode="pick">/);
     assert.equal((fold.match(/data-tool-mode="/g) || []).length, 8);
     assert.doesNotMatch(fold.slice(fold.indexOf('</summary>')), /<(button|input|select)\b/);
   }
@@ -819,6 +819,29 @@ test('the electric pick gun goes in first, then switches on; a shaking needle ca
   }
 });
 
+test('the electric pick gun is told as a pick gun that strikes by itself: the five pass together, and no pin is said to be pinched', () => {
+  for (const lang of ['ja', 'en']) {
+    const ja = lang === 'ja';
+    const { page, click, text, tension } = gunPage(lang);
+    const aha = () => page.elements.get('tool-aha-text').textContent;
+    const key = k => page.listeners.get('tool-side:keydown')({ key: k, target: { closest: selector => selector === '[data-elec-body]' ? {} : null }, preventDefault() {} });
+    click('tool-mode-electric');
+    click('elec-insert');
+    tension(true);
+    assert.match(aha(), ja ? /手動のピックガンのたたく動きを、震えで自動でくり返します。/ : /repeats the strike of a manual pick gun by itself/);
+    // At height 0, pin 2 falls short, so the five never pass together.
+    click('elec-switch');
+    assert.match(text('tool-body'), ja ? /2番の上ピンが届かないので、5本がそろいません。/ : /driver pin 2 to pass the shear line, so the five never pass together/);
+    // Raised a little, the shake throws all five past the shear line together.
+    key('ArrowUp'); key('ArrowUp');
+    assert.match(text('tool-body'), ja ? /5本がそろってシアラインを越えた一瞬に、内筒がわずかに回って上に残ります。/ : /when all five pass the shear line at once, the plug turns a tiny bit and they stay up/);
+    assert.match(aha(), ja ? /仕組みは手動のピックガンと同じです。/ : /It works the same way as a manual pick gun\./);
+    for (const said of [text('tool-body'), aha()]) assert.doesNotMatch(said, /挟まれ|1本ずつ|pinched|one at a time/);
+  }
+  assert.doesNotMatch(read('app.js'), /挟まれた順に1本ずつ|one at a time, in the order they get pinched/);
+  assert.doesNotMatch(read('content.js'), /挟まれた上ピンから順に1本ずつ|starting with the pinched one/);
+});
+
 test('the strength and the tool are radio groups: one stop for the Tab key each', () => {
   const { page, click } = gunPage('ja');
   const markup = page.markup();
@@ -1009,9 +1032,10 @@ test('with the pick, the hint switch shows or hides which pin is pinched; it is 
     assert.match(text('tool-body'), ja ? /^2番のくびれがシアラインに来て、内筒がわずかに回りました（フォールスセット）。上ピンは、まだシアラインをまたいだままです。$/ : /\(a false set\)\. The driver pin is still across the shear line\.$/);
     lower(); step(); pin(4); step();
     assert.match(aha(), ja ? /2番はスプールピンで、くびれがシアラインに引っかかっています（フォールスセット）。/ : /Pin 2 is a spool pin, and its waist is caught/);
-    // The other tools have no hint switch and show what they always showed.
+    // The other tools have no hint switch, and strike all five pins at once,
+    // so the legend has no line for a pinched pin.
     page.listeners.get('tool-mode-electric:click')({ target: { closest() { return null; } } });
-    assert.deepEqual([lastDraw().hint, page.elements.get('legend-binding').hidden], [true, false]);
+    assert.deepEqual([lastDraw().hint, page.elements.get('legend-binding').hidden], [true, true]);
     page.listeners.get('tool-mode-gun:click')({ target: { closest() { return null; } } });
     assert.deepEqual([lastDraw().hint, page.elements.get('legend-binding').hidden], [true, true]);
   }
@@ -1056,30 +1080,32 @@ test('with the pick, no tension and the hint on, the status says no pin is pinch
   }
 });
 
-test('the legend line for the pinched pin is a color key: always shown with the pick and the electric pick gun, whatever the hint or the tension, and never with the others', () => {
+test('the legend line for the pinched pin is a color key: always shown with the pick, whatever the hint or the tension, and never with the tools that strike all five pins', () => {
   for (const lang of ['ja', 'en']) {
     const { page, click, tension } = gunPage(lang);
     const hint = on => page.listeners.get('tool-hint:change')({ target: { checked: on } });
     const hidden = () => page.elements.get('legend-binding').hidden;
     const lastDraw = () => page.drawn[page.drawn.length - 1];
-    for (const mode of ['pick', 'electric']) {
-      click('tool-mode-' + mode);
-      for (const on of [false, true]) {
-        tension(on);
-        for (const shown of [false, true]) {
-          if (mode === 'pick') hint(shown);
-          assert.equal(hidden(), false, [mode, on, shown].join(' '));
-        }
+    click('tool-mode-pick');
+    for (const on of [false, true]) {
+      tension(on);
+      for (const shown of [false, true]) {
+        hint(shown);
+        assert.equal(hidden(), false, [on, shown].join(' '));
       }
-      tension(false);
     }
+    tension(false);
     // The marks in the diagram still follow the hint and the tension.
-    click('tool-mode-pick'); hint(false); tension(true);
+    hint(false); tension(true);
     assert.equal(lastDraw().hint, false);
-    click('tool-mode-electric'); tension(false);
-    assert.ok(lastDraw().pins.every(pin => !pin.binding));
-    tension(true);
-    assert.ok(lastDraw().pins.some(pin => pin.binding));
+    // The electric pick gun strikes all five pins at once like the pick gun,
+    // so no pin is marked as pinched, with or without tension.
+    click('tool-mode-electric');
+    for (const on of [false, true]) {
+      tension(on);
+      assert.ok(lastDraw().pins.every(pin => !pin.binding), String(on));
+      assert.equal(hidden(), true);
+    }
     for (const mode of ['gun', 'bump']) {
       click('tool-mode-' + mode);
       assert.equal(hidden(), true, mode);

@@ -8,68 +8,66 @@ const withTension = () => core.updateTool(core.createToolState(), { type: 'confi
 const at = (state, lift, inserted = 1) => core.electricContact(state, { inserted, lift });
 const sample = state => core.sampleTool(state, undefined, { all: true });
 
-// Shake n times and return the state and the pins that stayed up, in order.
+// Shake n times and return the state and, for each shake, the pins that
+// stayed up in it (numbered from 1).
 function shake(state, n) {
   const order = [];
   for (let i = 0; i < n; i += 1) {
     const result = core.electricShake(state);
     state = result.state;
-    if (result.setIndex !== null) order.push(result.setIndex + 1);
+    if (result.setIndexes.length) order.push(result.setIndexes.map(i => i + 1));
   }
   return { state, order };
 }
 
 test('the shake is fixed, and the needle lifts all five key pins together', function () {
-  assert.equal(core.ELECTRIC_SHAKE, 4);
+  assert.equal(core.ELECTRIC_SHAKE, 4.5);
   const view = sample(at(withTension(), 1.5));
   assert.deepEqual(view.pins.map(pin => pin.lift), [1.5, 1.5, 1.5, 1.5, 1.5]);
   // Sampled as the pick, the same position holds only the selected pin.
   assert.deepEqual(core.sampleTool(at(withTension(), 1.5)).pins.map(pin => pin.lift), [0, 0, 1.5, 0, 0]);
 });
 
-test('raising the needle little by little leaves the driver pins up one at a time, in the order they get pinched', function () {
-  let state = at(withTension(), 0);
-  let result = shake(state, 6);
-  // At height 0, pins 3 and 5 stay up; pin 2 (needs 5) falls short of 0 + 4.
-  assert.deepEqual(result.order, [3, 5]);
-  assert.equal(sample(result.state).bindingIndex, 1);
-  result = shake(at(result.state, 0.5), 3);
-  assert.deepEqual(result.order, []);
-  result = shake(at(result.state, 1), 6);
-  assert.deepEqual(result.order, [2, 1, 4]);
-  const view = sample(result.state);
+test('each shake strikes like one pull of the trigger: when all five driver pins pass the shear line at once, they all stay up', function () {
+  const first = core.electricShake(at(withTension(), 1.5));
+  assert.deepEqual(first.jumped, [0, 1, 2, 3, 4]);
+  assert.deepEqual(first.setIndexes, [0, 1, 2, 3, 4]);
+  const view = sample(first.state);
   assert.equal(view.setCount, 5);
   assert.equal(view.canTurn, true);
+  // A later shake has nothing left to leave up.
+  assert.deepEqual(core.electricShake(first.state).setIndexes, []);
   // Lowered to 0 for turning, the five stay up.
-  assert.equal(sample(at(result.state, 0)).canTurn, true);
+  assert.equal(sample(at(first.state, 0)).canTurn, true);
 });
 
-test('one shake leaves at most one driver pin up', function () {
-  let state = at(withTension(), 1.5);
-  for (let i = 1; i <= 5; i += 1) {
-    const result = core.electricShake(state);
-    state = result.state;
-    assert.equal(sample(state).setCount, i);
-  }
-  assert.equal(core.electricShake(state).setIndex, null);
+test('with the needle at 0, pin 2 falls short, so the four that pass drop back too; raised a little, all five stay up at once', function () {
+  const low = core.electricShake(at(withTension(), 0));
+  assert.deepEqual(low.jumped, [0, 2, 3, 4]);
+  assert.deepEqual(low.setIndexes, []);
+  let result = shake(at(withTension(), 0), 4);
+  assert.deepEqual(result.order, []);
+  assert.equal(sample(result.state).setCount, 0);
+  result = shake(at(result.state, 0.5), 3);
+  assert.deepEqual(result.order, [[1, 2, 3, 4, 5]]);
+  assert.equal(sample(result.state).canTurn, true);
 });
 
-test('the window for each pin is need - 4 to need', function () {
-  for (const [lift, expected] of [[0, 2], [0.75, 2], [1, 5], [2, 5]]) {
+test('the driver pins stay up only when the needle height is at least need - 4.5 for every pin, and never a few at a time', function () {
+  for (const [lift, expected] of [[0, 0], [0.25, 0], [0.5, 5], [1, 5], [2, 5]]) {
     const view = sample(shake(at(withTension(), lift), 10).state);
     assert.equal(view.setCount, expected, 'height ' + lift);
   }
 });
 
-test('above height 2 the key pin of pin 3 crosses the shear line and stays caught until tension goes off', function () {
-  let state = shake(at(withTension(), 1), 2).state;
-  assert.equal(sample(state).setCount, 2);
-  state = at(state, 2.5);
+test('above height 2 the key pin of pin 3 crosses the shear line, nothing stays up, and it stays caught until tension goes off', function () {
+  let state = at(withTension(), 2.5);
   let view = sample(state);
   assert.ok(view.pins[2].retainedOverset);
   assert.equal(view.canTurn, false);
   // Nothing stays up while a key pin is across the shear line.
   assert.deepEqual(shake(state, 5).order, []);
+  assert.deepEqual(core.electricShake(state).jumped, []);
   // Lowering the needle does not free it.
   view = sample(at(state, 0));
   assert.ok(view.pins[2].retainedOverset);
@@ -79,9 +77,13 @@ test('above height 2 the key pin of pin 3 crosses the shear line and stays caugh
   assert.ok(view.pins.every(pin => !pin.retainedOverset));
 });
 
-test('without tension or with the needle not all the way in, nothing stays up', function () {
-  assert.deepEqual(shake(at(core.createToolState(), 1.5), 10).order, []);
+test('without tension the driver pins jump past the shear line but drop back; with the needle not all the way in, nothing happens', function () {
+  const loose = core.electricShake(at(core.createToolState(), 1.5));
+  assert.deepEqual(loose.jumped, [0, 1, 2, 3, 4]);
+  assert.deepEqual(loose.setIndexes, []);
+  assert.equal(sample(loose.state).setCount, 0);
   assert.deepEqual(shake(at(withTension(), 0, 0.5), 10).order, []);
+  assert.deepEqual(core.electricShake(at(withTension(), 0, 0.5)).jumped, []);
   // A needle that is not all the way in does not lift the key pins.
   assert.deepEqual(sample(at(withTension(), 3, 0.5)).pins.map(pin => pin.lift), [0, 0, 0, 0, 0]);
 });
@@ -94,12 +96,12 @@ test('taking the needle out or lowering it keeps the driver pins that stayed up;
 });
 
 test('the electric model is deterministic and does not change its input', function () {
-  const start = at(withTension(), 1.5);
+  const start = at(withTension(), 0);
   const a = shake(start, 5), b = shake(start, 5);
   assert.deepEqual(a.order, b.order);
-  assert.deepEqual(a.order, [3, 5, 2, 1, 4]);
   assert.deepEqual(start.set, [false, false, false, false, false]);
   assert.ok(Object.isFrozen(core.electricShake(start).state));
+  assert.ok(Object.isFrozen(core.electricShake(start)));
   assert.throws(() => core.electricContact(start, { inserted: 1, lift: 6 }));
   assert.throws(() => core.electricContact(start, { inserted: 2, lift: 1 }));
   assert.throws(() => core.electricContact(start, null));

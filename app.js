@@ -177,7 +177,7 @@
           <div id="tool-actions" class="actions actions-one"><button type="button" id="gun-fire" data-tool-mode="gun">${U('引き金を引く','Pull the trigger')}</button><button type="button" id="tool-turn" aria-describedby="tool-why">${U('内筒を回す','Turn the plug')}</button></div>
           <p id="tool-why" class="why"></p>
           <details id="tool-legend"${state.open.legend?' open':''}><summary>${U('凡例（色と印）', 'Legend (colors and marks)')}</summary><div class="fold">
-            <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="pick" data-tool-mode="pick">${U('灰色の棒：ピック','Gray rod: pick')}</span><span class="pick" data-tool-mode="gun">${U('灰色：ピックガンと、その先の平たい棒（針）','Gray: pick gun and the flat rod at its tip (the needle)')}</span><span class="key" data-tool-mode="bump">${U('金：バンプキー（肩の黒っぽい輪はゴムの輪）。灰色：バンプハンマー','Gold: bump key (the dark ring on its shoulder is the rubber ring). Gray: bump hammer')}</span><span class="pick" data-tool-mode="electric">${U('濃い灰色：電動ピックガン（赤いつまみがスイッチ）と、その先の平たい棒（針）','Dark gray: electric pick gun (the red knob is its switch) and the flat rod at its tip (the needle)')}</span><span class="wrench" data-tool-mode="pick gun electric">${U('紫の棒：テンションレンチ','Purple bar: tension wrench')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="set-mark">${U('緑：上に残った上ピン（下にすきまができる）','Green: driver pin that stayed up (a gap opens below it)')}</span><span id="legend-binding" class="binding-mark" data-tool-mode="pick electric">${U('赤茶の矢印：いま挟まれているピン','Red-brown arrow: pin pinched right now')}</span><span class="blocked-mark" data-tool-mode="pick electric">${U('赤茶の×：上げすぎた下ピン','Red-brown ×: key pin lifted too far')}</span><span class="blocked-mark" data-tool-mode="gun bump">${U('赤茶の×：シアラインまで届かなかった上ピン','Red-brown ×: driver pin that fell short of the shear line')}</span></div>
+            <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="pick" data-tool-mode="pick">${U('灰色の棒：ピック','Gray rod: pick')}</span><span class="pick" data-tool-mode="gun">${U('灰色：ピックガンと、その先の平たい棒（針）','Gray: pick gun and the flat rod at its tip (the needle)')}</span><span class="key" data-tool-mode="bump">${U('金：バンプキー（肩の黒っぽい輪はゴムの輪）。灰色：バンプハンマー','Gold: bump key (the dark ring on its shoulder is the rubber ring). Gray: bump hammer')}</span><span class="pick" data-tool-mode="electric">${U('濃い灰色：電動ピックガン（赤いつまみがスイッチ）と、その先の平たい棒（針）','Dark gray: electric pick gun (the red knob is its switch) and the flat rod at its tip (the needle)')}</span><span class="wrench" data-tool-mode="pick gun electric">${U('紫の棒：テンションレンチ','Purple bar: tension wrench')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="set-mark">${U('緑：上に残った上ピン（下にすきまができる）','Green: driver pin that stayed up (a gap opens below it)')}</span><span id="legend-binding" class="binding-mark" data-tool-mode="pick">${U('赤茶の矢印：いま挟まれているピン','Red-brown arrow: pin pinched right now')}</span><span class="blocked-mark" data-tool-mode="pick electric">${U('赤茶の×：上げすぎた下ピン','Red-brown ×: key pin lifted too far')}</span><span class="blocked-mark" data-tool-mode="gun bump">${U('赤茶の×：シアラインまで届かなかった上ピン','Red-brown ×: driver pin that fell short of the shear line')}</span></div>
           </div></details>
           <details id="gun-slow" data-tool-mode="gun electric bump"${state.open.gunSlow?' open':''}><summary>${U('速さと最初に戻す', 'Speed and start over')}</summary><div class="fold">
             <p class="small">${U('「ゆっくり」にすると、上ピンが跳ねる様子を見やすくなります。','“Slow” makes it easier to watch the driver pins jump.')}</p>
@@ -437,7 +437,7 @@
     while(elecAcc>=each){
       elecAcc-=each;
       const shake=C.electricShake(state.toolMechanism);
-      if(shake.setIndex!==null){state.elecNote='';setToolMechanism(shake.state);}
+      if(shake.setIndexes.length){state.elecNote='';setToolMechanism(shake.state);}
     }
     if(state.tab==='tool')renderTool();
     elecRaf=requestAnimationFrame(elecLoop);
@@ -1380,10 +1380,12 @@
   function elecPins(model) {
     const bouncing=state.elecOn&&state.toolInserted===1&&!reducedMotion.matches;
     const each=SHAKE_MS[state.speed],phase=(elecAcc%each)/each,jump=bouncing?Math.sin(Math.PI*phase)*C.ELECTRIC_SHAKE:0;
+    // Like the pick gun, the shake strikes all five pins at once, so no pin
+    // is marked as pinched.
     const pins=model.pins.map(pin=>{
-      if(!jump||pin.set||pin.overset)return pin;
+      if(!jump||pin.set||pin.overset)return {...pin,binding:false};
       const upperBottom=pin.boundary+jump,upperTop=upperBottom+C.TOP_LENGTH;
-      return {...pin,upperBottom,upperTop,springLength:C.CEILING-upperTop,gap:0};
+      return {...pin,binding:false,upperBottom,upperTop,springLength:C.CEILING-upperTop,gap:0};
     });
     // A small shake of the gun itself, in the units of the diagram.
     const shake=state.elecOn&&!reducedMotion.matches?Math.sin(elecTime/18)*1.6:0;
@@ -1417,7 +1419,7 @@
         (kept?U('回す力をいったん切ると、すべてのピンが戻ります。','Switch the turning force off and every pin drops back.'):U('本体を下げて、針を低くしてください。','Move the gun down to lower the needle.')),aha:''};
     if(model.canTurn)return {tone:'',title:count,
       body:U('5本とも、上ピンがシアラインの上に残りました。鍵がなくても内筒を回せます。','All five driver pins have stayed above the shear line. The plug can turn without a key.'),
-      aha:state.toolOrder.length===5?U(`上に残った順番は、${state.toolOrder.map(name).join('→')}でした。挟まれた順番と同じです。`,`They stayed up in the order ${state.toolOrder.map(i=>i+1).join(' → ')}, the same order in which they got pinched.`):''};
+      aha:''};
     if(state.toolInserted<1){
       if(state.elecOn)return {tone:'',title:count,
         body:U(state.toolInserted>0?'針が震えています。先は鍵穴に入りかけているので、震えたまま奥へ入れられます。':'針が震えています。外にある先は、震えたままでは鍵穴に入れられないので、先に「スイッチを切る」で止めてから入れます。',state.toolInserted>0?'The needle is shaking. Its tip is already partly in, so it can go further in while it shakes.':'The needle is shaking. A tip outside the lock will not go in while it shakes, so switch it off before putting it in.'),aha:''};
@@ -1430,18 +1432,21 @@
       return {tone:'',title:count,
         body:U('先が鍵穴に入りました。上のスイッチでテンション（回す力）をかけてから、電動ピックガンのスイッチを入れてください。','The tip is in the lock. Switch on the tension (a turning force) above, then switch on the electric pick gun.'),aha:''};
     }
-    const b=model.bindingIndex;
     if(!state.elecOn)return {tone:'',title:count,
       body:model.setCount?U(`針は止まっています。上に残った上ピンは、そのまま残っています。「スイッチを入れる」か赤いつまみで続けられます。`,`The needle is still. The driver pins that stayed up are still up. Press “Switch on” or the red knob to go on.`):
         U('先が鍵穴に入り、回す力もかかりました。「スイッチを入れる」か、図の赤いつまみを押すと、針が震え始めます。','The tip is in the lock and the turning force is on. Press “Switch on” or the red knob in the diagram, and the needle starts to shake.'),
-      aha:model.setCount?'':U('電動ピックガンは震え続けるので、挟まれた順に1本ずつ上ピンが上に残っていきます。','An electric pick gun keeps shaking, so the driver pins stay up one at a time, in the order they get pinched.')};
-    const low=b!==null&&C.LENGTHS[b]+state.toolLift+C.ELECTRIC_SHAKE<C.H;
-    if(low)return {tone:'',title:count,
-      body:U(`${name(b)}が挟まれていますが、針が低く、震えてもシアラインに届きません。本体を少し上げてください。`,`Driver pin ${b+1} is pinched, but the needle is too low for the shake to carry it to the shear line. Move the gun up a little to raise the needle.`),
-      aha:U(`${name(b)}が越えるのに要る高さは${C.H-C.LENGTHS[b]}、震えで跳ねる高さは${C.ELECTRIC_SHAKE}です。針の高さが${nw(`${C.H-C.LENGTHS[b]}－${C.ELECTRIC_SHAKE}＝${C.H-C.LENGTHS[b]-C.ELECTRIC_SHAKE}`)}以上あれば届きます。`,`Pin ${b+1} must rise ${C.H-C.LENGTHS[b]}. The shake adds ${C.ELECTRIC_SHAKE}, so a needle height of ${nw(`${C.H-C.LENGTHS[b]} − ${C.ELECTRIC_SHAKE} = ${C.H-C.LENGTHS[b]-C.ELECTRIC_SHAKE}`)} or more is enough.`)};
+      aha:model.setCount?'':U('電動ピックガンは、手動のピックガンのたたく動きを、震えで自動でくり返します。','An electric pick gun repeats the strike of a manual pick gun by itself, by shaking.')};
+    // Driver pins that the shake cannot carry past the shear line.
+    const short=model.pins.filter(pin=>!pin.set&&C.LENGTHS[pin.index-1]+state.toolLift+C.ELECTRIC_SHAKE<C.H-1e-9).map(pin=>pin.index-1);
+    if(short.length){
+      const b=short[short.length-1],need=C.H-C.LENGTHS[b];
+      return {tone:'',title:count,
+        body:U(`針が低く、${pinNames(short)}の上ピンが届かないので、5本がそろいません。本体を少し上げてください。`,`The needle is too low for driver ${pinNames(short)} to pass the shear line, so the five never pass together and none stays up. Move the gun up a little.`),
+        aha:U(`${name(b)}が越えるのに要る高さは${need}、震えで跳ねる高さは${C.ELECTRIC_SHAKE}です。針の高さが${nw(`${need}－${C.ELECTRIC_SHAKE}＝${need-C.ELECTRIC_SHAKE}`)}以上あれば届きます。`,`Pin ${b+1} must rise ${need}. The shake adds ${C.ELECTRIC_SHAKE}, so a needle height of ${nw(`${need} − ${C.ELECTRIC_SHAKE} = ${need-C.ELECTRIC_SHAKE}`)} or more is enough.`)};
+    }
     return {tone:'',title:count,
-      body:U(`針が震えています。挟まれた上ピンから1本ずつ、シアラインの上に残っていきます。いま挟まれているのは${name(b)}です。`,`The needle is shaking. The pinched driver pins stay above the shear line one at a time. The pinched one right now is ${name(b)}.`),
-      aha:state.toolOrder.length?U(`ここまでに上に残った順番：${state.toolOrder.map(name).join('→')}`,`Stayed up so far, in order: ${state.toolOrder.map(i=>i+1).join(' → ')}`):''};
+      body:U('針が震えています。震えるたびに上ピンがはじかれ、5本がそろってシアラインを越えた一瞬に、内筒がわずかに回って上に残ります。','The needle is shaking. Each shake throws the driver pins up, and when all five pass the shear line at once, the plug turns a tiny bit and they stay up.'),
+      aha:U('仕組みは手動のピックガンと同じです。引き金を何度も引くのと同じことが、続けて起こります。','It works the same way as a manual pick gun. It is as if the trigger were pulled again and again.')};
   }
   // The pins to draw with the pick gun: no pin is marked as pinched, and
   // while a shot is moving, the driver pins are where the jump has taken them.
@@ -1476,8 +1481,9 @@
     // Parts that belong to only one of the two tools.
     document.querySelectorAll('#panel-tool [data-tool-mode]').forEach(node=>{node.hidden=!node.dataset.toolMode.split(' ').includes(state.toolMode);});
     // The legend explains the colors, so the line for the pinched pin stays
-    // with the pick and the electric pick gun, whatever the hint or the tension.
-    $('legend-binding').hidden=!['pick','electric'].includes(state.toolMode);
+    // with the pick, whatever the hint or the tension. The other tools strike
+    // all five pins at once and mark no pin as pinched.
+    $('legend-binding').hidden=state.toolMode!=='pick';
     $('tool-actions').classList.toggle('actions-one',!gun);
     $('tool-side').setAttribute('aria-describedby',gun?'gun-hint':electric?'elec-hint':bump?'bump-hint':'tool-drag-hint');
     setText('tool-guide',gun?U('テンション（回す力）をかけて引き金を引くと、ピックガンの針が5本のピンを一度にたたきます。','Apply tension (a turning force) and pull the trigger. The needle of the pick gun strikes all five pins at once.'):

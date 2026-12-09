@@ -943,7 +943,7 @@
       tools: en ? 'A tension wrench turns the plug; a pick lifts the pins' : 'テンションレンチは内筒を回し、ピックはピンを押し上げる',
       set: en ? 'Pushed up to the shear line, then the driver pin stays up with a gap below it' : 'シアラインまで押し上げると、上ピンが上に残り、下にすきまができる',
       'no-tension': en ? 'With no tension, a driver pin pushed up to the shear line drops back when the pick is lowered' : 'テンションがないと、シアラインまで押し上げた上ピンも、ピックを下げると元に戻る',
-      electric: en ? 'The needle keeps shaking, and the driver pins stay up one at a time' : '針が震え続け、上ピンが1本ずつ上に残っていく',
+      electric: en ? 'Each shake of the needle strikes the key pins, and the driver pins are thrown up together past the shear line' : '針が震えるたびに下ピンをたたき、上ピンがそろってシアラインの上へはじかれる',
       'key-edges': en ? 'A key blank has a straight cut edge and a back; on the cut bump key, the peaks sit below where the cut edge was' : 'ブランクキーの腹と背中。刻んだバンプキーのピークは、元の腹より低い',
       'bump-tools': en ? 'A bump key with five cuts and five peaks, a thin rubber ring on its shoulder, and a bump hammer' : '切り込みとピークが5つずつのバンプキー、肩の薄いゴムの輪、バンプハンマー',
       'bump-ways': en ? 'A bump key for the minimal-movement method, with its shoulder and tip filed down, and a key with neither filed; both have the same cuts' : 'プッシュ型のバンプキーは肩と先を削り、削らない鍵と切り込みは同じ',
@@ -1435,21 +1435,21 @@
       });
     } else if (example === 'electric') {
       // The electric pick gun on its side, its needle under three key pins.
-      // The first driver pin has stayed up, the second is pinched and on its
-      // way, the third is still waiting.
+      // In the instant of a shake, the key pins hardly move and the three
+      // driver pins are thrown up together past the shear line, as with the
+      // pick gun.
       const shearY = 110, needleY = 170, dark = '#2f3640', edge = '#151a20';
       line(svg, 8, shearY, 396, shearY, { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
       label(8, 102, en ? 'Shear line' : 'シアライン', { 'font-size': 18, 'text-anchor': 'start', fill: C.shear });
-      [[210, 'set'], [280, 'pinched'], [350, 'waiting']].forEach(function (column) {
-        const x = column[0], kind = column[1];
-        const upperBottom = kind === 'set' ? shearY : kind === 'pinched' ? 122 : 130, keyTop = kind === 'set' ? 128 : upperBottom;
+      [[210, 120], [280, 128], [350, 124]].forEach(function (column) {
+        const x = column[0], keyTop = column[1], upperBottom = shearY - 8;
         el(svg, 'rect', { x: x - 14, y: 22, width: 28, height: 150, rx: 5, fill: C.plug, stroke: '#9aaeb7', 'stroke-width': 1 });
         spring(svg, x, 26, upperBottom - 40, 7);
-        el(svg, 'rect', { x: x - 10, y: upperBottom - 40, width: 20, height: 40, rx: 2, fill: kind === 'set' ? C.good : C.upper, stroke: kind === 'set' ? C.goodEdge : kind === 'pinched' ? C.blocked : C.upperEdge, 'stroke-width': kind === 'pinched' ? 3 : 2, 'data-part': 'electric-upper' });
+        el(svg, 'rect', { x: x - 10, y: upperBottom - 40, width: 20, height: 40, rx: 2, fill: C.upper, stroke: C.upperEdge, 'stroke-width': 2, 'data-part': 'electric-upper' });
         lowerPin(svg, x, keyTop, needleY - 1, 10);
-        if (kind === 'pinched') [-1, 1].forEach(function (side) {
-          el(svg, 'polygon', { points: n(x + side * 24) + ',' + n(shearY - 6) + ' ' + n(x + side * 24) + ',' + n(shearY + 6) + ' ' + n(x + side * 12) + ',' + n(shearY), fill: C.blocked });
-        });
+        // The driver pin has been thrown up.
+        line(svg, x + 22, upperBottom - 6, x + 22, upperBottom - 30, { stroke: C.upperEdge, 'stroke-width': 2.5, 'data-part': 'electric-jump' });
+        el(svg, 'polygon', { points: n(x + 16) + ',' + n(upperBottom - 28) + ' ' + n(x + 28) + ',' + n(upperBottom - 28) + ' ' + n(x + 22) + ',' + n(upperBottom - 40), fill: C.upperEdge, 'data-part': 'electric-jump' });
       });
       // The gun: bottom cap, tube, head, two red knobs, the clamp, the needle.
       const cy = needleY + 2;
@@ -1463,7 +1463,7 @@
       [0, 1, 2].forEach(function (i) { line(svg, 162 + i * 9, needleY - 7, 168 + i * 9, needleY - 14, { stroke: C.selected, 'stroke-width': 2 }); });
       label(80, 214, en ? 'Electric pick gun' : '電動ピックガン', { 'font-size': 18, 'font-weight': 700 });
       label(398, 194, en ? 'Needle' : '針', { 'font-size': 18, 'text-anchor': 'end' });
-      label(280, 230, en ? 'Stay up one at a time' : '1本ずつ上に残る', { 'font-size': 18, fill: C.muted });
+      label(280, 230, en ? 'Thrown up together' : 'そろってはじかれる', { 'font-size': 18, fill: C.muted });
     } else if (example === 'gun-set') {
       // The moment of the strike: every driver pin has jumped the same
       // height, and all five are above the shear line. The key pins stay.
