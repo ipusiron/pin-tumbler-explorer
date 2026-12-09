@@ -82,6 +82,12 @@
 .tool-head-rule{align-self:stretch;border-left:1px solid var(--border)}
 .tool-head .tension-switch{flex:1 1 7.5em;min-width:0;gap:.45rem;font-size:.8125rem;line-height:1.25}
 .tension-label{word-break:keep-all;overflow-wrap:anywhere}
+/* The hint switch of the pick sits at the right end of the row. */
+.tool-head .tension-switch.hint-switch{flex:0 0 auto;margin-left:auto}
+/* The tension switch keeps room for its words; when the row is too short
+   for both switches, the hint switch goes to the next row. */
+[data-mode=pick] .tool-head .tension-switch:not(.hint-switch){min-width:min(100%,10.5em)}:lang(en) [data-mode=pick] .tool-head .tension-switch:not(.hint-switch){min-width:min(100%,8em)}
+@media(max-width:359px){:lang(ja) [data-mode=pick] .tool-head .tension-switch:not(.hint-switch){flex:1 1 calc(100% - 90px)}:lang(ja) .tool-head .tension-switch.hint-switch,:lang(en) .tool-head .tension-switch.hint-switch{flex:0 0 auto}}
 /* Narrower screens: smaller words and spacing keep the three tools and the
    switch on one row (Japanese below 360px uses two rows, see below). */
 @media(max-width:599px){.tool-head{column-gap:.25rem}.mode-switch button{padding:0 .25rem;font-size:.6875rem}.mode-label{padding:0 .25rem;font-size:.6875rem}.tool-head .tension-switch{gap:.3rem;font-size:.6875rem;line-height:1.12;flex-basis:4.5em}}
@@ -95,6 +101,8 @@
 @media(min-width:600px){.mode-switch button,.tool-head .tension-switch{font-size:.9375rem}.mode-label{font-size:.8125rem}}
 .gun-strength{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center;gap:.375rem}
 .gun-strength-label{font-size:.875rem;font-weight:700;padding-right:.2rem}
+.lock-type{display:flex;flex-wrap:nowrap;justify-content:flex-start}.gun-strength.lock-type button{flex:0 0 auto;white-space:nowrap;padding-inline:.85rem}
+@media(max-width:379px){.lock-type{gap:.25rem}.lock-type .gun-strength-label{padding-right:0}.gun-strength.lock-type button{font-size:.8125rem;padding-inline:.4rem}}
 .gun-strength button{padding:.2rem .1rem;line-height:1.25}.top-frame{width:100%;max-width:560px;justify-self:center;border:1px solid var(--border);border-radius:10px;background:#fff;overflow:hidden}
 .top-frame svg{width:100%;height:auto}
 .reading{display:grid;gap:.25rem;margin:0;padding-left:1.2rem;font-size:.875rem;color:var(--muted)}
@@ -118,6 +126,12 @@
 @media(min-width:480px) and (max-width:599.98px){[data-mode=gun] .status-tool{--lines:6}}
 @media(min-width:380px) and (max-width:479.98px){[data-mode=bump] .status-tool{--lines:7}}
 @media(min-width:380px) and (max-width:479.98px){:lang(ja) [data-mode=bump] .status-tool{--lines:6}}
+/* With the pick, the sentence that no pin is pinched without tension (hint on)
+   needs one more line at some widths. The height does not follow the hint, so
+   turning it on does not move the parts below. */
+@media(min-width:340px) and (max-width:379.98px){:lang(ja) [data-mode=pick] .status-tool{--lines:7}}
+@media(min-width:380px) and (max-width:479.98px){:lang(ja) [data-mode=pick] .status-tool{--lines:6}}
+@media(min-width:390px) and (max-width:479.98px){[data-mode=pick] .status-tool{--lines:7}}
 [hidden]{display:none!important}
 .status-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .custom-key{flex:0 0 auto;padding:0 .5em;border-radius:999px;background:var(--surface);color:var(--text);font-size:.75rem;font-weight:700;line-height:1.5;white-space:nowrap}

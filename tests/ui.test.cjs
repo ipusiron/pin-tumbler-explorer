@@ -68,9 +68,11 @@ function boot(lang, options = {}) {
   vm.createContext(context);
   for (const name of ['core.js', 'content.js']) vm.runInContext(read(name), context, { filename: name });
   // Drawing is not under test here; the diagram functions only need to exist.
-  context.PinDiagrams = { renderSide() {}, renderFront() {}, renderTop() {}, renderKey() {}, renderLearning() {} };
+  // What the side view was last asked to draw is kept, to check what is passed.
+  const drawn = [];
+  context.PinDiagrams = { renderSide(svg, state) { drawn.push(state); }, renderFront() {}, renderTop() {}, renderKey() {}, renderLearning() {} };
   vm.runInContext(read('app.js'), context, { filename: 'app.js' });
-  return { requested, listeners, elements, markup: () => markup };
+  return { requested, listeners, elements, markup: () => markup, drawn };
 }
 
 const idsIn = markup => [...markup.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
@@ -102,7 +104,7 @@ for (const lang of ['ja', 'en']) {
     // hidden.
     const only = (panel, mode) => panel
       .replace(/<details\b[^>]*data-tool-mode="([^"]+)"[\s\S]*?<\/details>/g, (match, modes) => modes.split(' ').includes(mode) ? match : '')
-      .replace(/<(div|button|p|span)\b[^>]*data-tool-mode="([^"]+)"[^>]*>[\s\S]*?<\/\1>/g, (match, tag, modes) => modes.split(' ').includes(mode) ? match : '');
+      .replace(/<(div|button|p|span|label)\b[^>]*data-tool-mode="([^"]+)"[^>]*>[\s\S]*?<\/\1>/g, (match, tag, modes) => modes.split(' ').includes(mode) ? match : '');
     // Controls inside <details> are folded away; count what is always shown.
     // A radio group is one stop for the Tab key, like the row of numbered
     // circles, so it counts once.
@@ -118,11 +120,11 @@ for (const lang of ['ja', 'en']) {
     // to drag (1).
     const totals = [count(key) + 2, count(only(tool, 'pick')) + 2, count(only(tool, 'gun')), count(only(tool, 'electric')) + 1, count(only(tool, 'bump')) + 1];
     for (const total of totals) assert.ok(total <= 10, totals.join(' '));
-    // Pick: tools, tension, view switch, turn, 2 folds, + 2 = 8.
+    // Pick: tools, tension, hint, view switch, pin, turn, 2 folds, + 2 = 10.
     // Pick gun: tools, tension, view switch, strengths, trigger, turn, 1 fold = 7.
     // Electric: tools, tension, view switch, in/out, switch, turn, 1 fold, + 1 = 8.
     // Bump key: tools, tension, view switch, key to compare, strengths, in/out, strike, turn, 1 fold, + 1 (the key) = 10.
-    assert.deepEqual(totals.slice(1), [8, 7, 8, 10]);
+    assert.deepEqual(totals.slice(1), [10, 7, 8, 10]);
   });
 }
 
@@ -288,14 +290,14 @@ test('a link from one card to another leaves a way back to the first card', () =
     return { classList: { contains: name => name === (back ? 'quiz-back' : '') }, getAttribute() { return href; }, closest() { return card ? { id: card } : null; } };
   } }, preventDefault() {} });
   const panel = page.listeners.get('panel-learn:click');
-  panel(link('#theory-17', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-17').hidden, false);
-  assert.equal(page.elements.get('theory-back-17').textContent, 'カード03に戻る');
+  panel(link('#theory-18', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-18').hidden, false);
+  assert.equal(page.elements.get('theory-back-18').textContent, 'カード03に戻る');
   panel(link('#quiz-title', true));
-  assert.equal(page.elements.get('theory-back-17').hidden, true);
+  assert.equal(page.elements.get('theory-back-18').hidden, true);
   // The last card has a way back too.
-  panel(link('#theory-20', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-20').hidden, false);
+  panel(link('#theory-23', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-23').hidden, false);
 });
 
 test('the tool tab names the tension wrench and the speed has three steps', () => {
@@ -492,7 +494,7 @@ test('the tool tab switches between the pick and the pick gun, and the choice is
   assert.equal(panel.dataset.mode, 'pick');
   // One row: the tool choice, named "道具", then a rule, then the switch for
   // the turning force of the wrench.
-  assert.match(page.markup(), /<div class="tool-head">\s*<div class="mode-switch" role="radiogroup" aria-labelledby="tool-mode-label"><span id="tool-mode-label" class="mode-label">道具<\/span><button type="button" role="radio" id="tool-mode-pick" aria-checked="false" tabindex="-1">ピック<\/button><button type="button" role="radio" id="tool-mode-gun" aria-checked="false" tabindex="-1">ピックガン<\/button><button type="button" role="radio" id="tool-mode-electric" aria-checked="false" tabindex="-1" aria-label="電動ピックガン">電動<span class="mode-tail">ピックガン<\/span><\/button><button type="button" role="radio" id="tool-mode-bump" aria-checked="false" tabindex="-1" aria-label="バンプキー">バンプ<span class="mode-tail">キー<\/span><\/button><\/div>\s*<span class="tool-head-rule" aria-hidden="true"><\/span>\s*<label class="tension-switch" for="tool-tension">.*?<span class="tension-label" data-tool-mode="pick gun electric">レンチで<wbr>回す力を<wbr>かける<\/span><span class="tension-label" data-tool-mode="bump" hidden>鍵を<wbr>軽く回す<\/span><\/label>\s*<\/div>/);
+  assert.match(page.markup(), /<div class="tool-head">\s*<div class="mode-switch" role="radiogroup" aria-labelledby="tool-mode-label"><span id="tool-mode-label" class="mode-label">道具<\/span><button type="button" role="radio" id="tool-mode-pick" aria-checked="false" tabindex="-1">ピック<\/button><button type="button" role="radio" id="tool-mode-gun" aria-checked="false" tabindex="-1">ピックガン<\/button><button type="button" role="radio" id="tool-mode-electric" aria-checked="false" tabindex="-1" aria-label="電動ピックガン">電動<span class="mode-tail">ピックガン<\/span><\/button><button type="button" role="radio" id="tool-mode-bump" aria-checked="false" tabindex="-1" aria-label="バンプキー">バンプ<span class="mode-tail">キー<\/span><\/button><\/div>\s*<span class="tool-head-rule" aria-hidden="true"><\/span>\s*<label class="tension-switch" for="tool-tension">.*?<span class="tension-label" data-tool-mode="pick gun electric">レンチで<wbr>回す力を<wbr>かける<\/span><span class="tension-label" data-tool-mode="bump" hidden>鍵を<wbr>軽く回す<\/span><\/label>\s*<label class="tension-switch hint-switch" for="tool-hint" data-tool-mode="pick"><input type="checkbox" role="switch" id="tool-hint"><span class="switch-track" aria-hidden="true"><\/span><span class="tension-label">ヒント<\/span><\/label>\s*<\/div>/);
   click('tool-mode-gun');
   assert.equal(panel.dataset.mode, 'gun');
   assert.equal(text('tool-guide'), 'テンション（回す力）をかけて引き金を引くと、ピックガンの針が5本のピンを一度にたたきます。');
@@ -655,7 +657,7 @@ test('the strength and the tool are radio groups: one stop for the Tab key each'
   assert.match(markup, /<div class="mode-switch" role="radiogroup"/);
   assert.match(markup, /<div id="gun-strength" class="gun-strength" role="radiogroup"/);
   // Each choice starts out of the Tab order; renderTool() puts the chosen one in.
-  assert.equal((markup.match(/role="radio"[^>]*tabindex="-1"/g) || []).length, 10);
+  assert.equal((markup.match(/role="radio"[^>]*tabindex="-1"/g) || []).length, 13);
   assert.match(read('app.js'), /node\.setAttribute\('aria-checked',chosen\);node\.tabIndex=chosen\?0:-1;/);
   click('tool-mode-gun');
   const panel = page.elements.get('panel-tool');
@@ -741,5 +743,147 @@ test('the three keys to compare: only the filed key with a thin ring opens; the 
     // The arrow keys move along the three.
     page.listeners.get('bump-tipless:keydown')({ key: 'ArrowRight', preventDefault() {} });
     assert.equal(panel.dataset.variant, 'filed');
+  }
+});
+
+test('with the pick only, the lock can have an anti-picking pin: a false set, then counter-rotation, and the other tools use standard pins', () => {
+  for (const lang of ['ja', 'en']) {
+    const { page, click, text, tension, panel } = gunPage(lang);
+    const ja = lang === 'ja';
+    const pin = i => page.listeners.get('tool-side:click')({ target: { closest: selector => selector === '[data-tool-pin]' ? { dataset: { toolPin: String(i) } } : null } });
+    const lift = value => page.listeners.get('tool-lift:input')({ target: { value: String(value) } });
+    const lower = () => page.listeners.get('tool-release:click')();
+    const markup = page.markup();
+    // The row of locks is shown with the pick only.
+    assert.match(markup, /<div id="lock-type" class="gun-strength lock-type" role="radiogroup" aria-labelledby="lock-type-label" data-tool-mode="pick">/);
+    assert.match(markup, ja ? />ピン<\/span>.*>ふつう<.*>スプール<.*>マッシュルーム</ : />Pin<\/span>.*>Standard<.*>Spool<.*>Mushroom</);
+    assert.equal(panel.dataset.lock, 'normal');
+    page.listeners.get('tool-hint:change')({ target: { checked: true } });
+    tension(true);
+    click('lock-spool');
+    // Changing the lock takes the pick out; the tension stays on.
+    assert.deepEqual([panel.dataset.lock, panel.dataset.tension, panel.dataset.pick, panel.dataset.setCount], ['spool', true, '', 0]);
+    for (const i of [2, 4]) { pin(i); lift(10 - [7, 5, 8, 6, 7][i]); lower(); }
+    assert.equal(panel.dataset.binding, 2);
+    pin(1); lift(2);
+    assert.equal(panel.dataset.caught, 'waist');
+    assert.equal(panel.dataset.binding, 1);
+    assert.match(text('tool-body'), ja ? /^2番のくびれがシアラインに来て、内筒がわずかに回りました（フォールスセット）。/ : /^The waist of driver pin 2 reached the shear line, and the plug turned a tiny bit \(a false set\)\./);
+    lower();
+    for (const i of [0, 3]) { pin(i); lift(10 - [7, 5, 8, 6, 7][i]); lower(); }
+    assert.deepEqual([panel.dataset.setCount, panel.dataset.binding, panel.dataset.caught], [4, 2, 'waist']);
+    assert.match(text('tool-body'), ja ? /^2番はスプールピンで、くびれがシアラインに引っかかっています（フォールスセット）。/ : /^Pin 2 is a spool pin, and its waist is caught at the shear line \(a false set\)\./);
+    assert.equal(page.elements.get('tool-turn').dataset.locked, true);
+    pin(1); lift(4);
+    assert.equal(panel.dataset.caught, 'counter');
+    assert.equal(text('tool-title'), ja ? '内筒が押し戻されています' : 'The plug is being pushed back');
+    assert.match(text('tool-body'), ja ? /（カウンターローテーション）。1番と4番の上ピンが落ちました。/ : /\(counter-rotation\)\. Driver pins 1 and 4 dropped\./);
+    assert.equal(panel.dataset.setCount, 2);
+    lift(5);
+    assert.deepEqual([panel.dataset.caught, panel.dataset.setCount, panel.dataset.binding], ['', 3, 1]);
+    lower();
+    for (const i of [0, 3]) { pin(i); lift(10 - [7, 5, 8, 6, 7][i]); lower(); }
+    assert.equal(page.elements.get('tool-turn').dataset.locked, false);
+    // The other tools pick a lock with standard pins, and the pick gets its lock back.
+    click('tool-mode-gun'); tension(true); click('gun-strong'); click('gun-fire');
+    assert.deepEqual([panel.dataset.gunResult, panel.dataset.setCount], ['set', 5]);
+    click('tool-mode-pick');
+    assert.equal(panel.dataset.lock, 'spool');
+    pin(1); lift(2);
+    // Pin 3 is pinched first, so lifting pin 2 does not catch it.
+    assert.equal(panel.dataset.caught, '');
+    // The arrow keys move along the three locks; the choice is not saved.
+    page.listeners.get('lock-spool:keydown')({ key: 'ArrowRight', preventDefault() {} });
+    assert.equal(panel.dataset.lock, 'mushroom');
+    assert.doesNotMatch(read('app.js'), /save\('lockType'\)/);
+  }
+});
+
+test('with the pick, the hint switch shows or hides which pin is pinched; it is off at first, and changes nothing else', () => {
+  for (const lang of ['ja', 'en']) {
+    const { page, text, tension, panel } = gunPage(lang);
+    const ja = lang === 'ja';
+    const pin = i => page.listeners.get('tool-side:click')({ target: { closest: selector => selector === '[data-tool-pin]' ? { dataset: { toolPin: String(i) } } : null } });
+    const lift = value => page.listeners.get('tool-lift:input')({ target: { value: String(value) } });
+    const lower = () => page.listeners.get('tool-release:click')();
+    const hint = on => page.listeners.get('tool-hint:change')({ target: { checked: on } });
+    const aha = () => { const node = page.elements.get('tool-aha-text'); return (node.parts || []).map(part => typeof part === 'string' ? part : part.textContent || '').join('') || node.textContent || ''; };
+    const lastDraw = () => page.drawn[page.drawn.length - 1];
+    // A switch at the right end of the row above the diagram, for the pick only. Off at first, and not saved.
+    assert.match(page.markup(), new RegExp('<label class="tension-switch hint-switch" for="tool-hint" data-tool-mode="pick"><input type="checkbox" role="switch" id="tool-hint"><span class="switch-track" aria-hidden="true"></span><span class="tension-label">' + (ja ? 'ヒント' : 'Hint') + '</span></label>\\s*</div>'));
+    assert.doesNotMatch(read('app.js'), /save\('hint'\)/);
+    assert.deepEqual([panel.dataset.hint, lastDraw().hint, page.elements.get('legend-binding').hidden], [false, false, true]);
+    assert.ok(read('app.js').includes("$('tool-hint').checked=state.hint;"));
+    // Off: no sentence names the pinched pin.
+    const named = ja ? /いま挟まれている|が挟まれました|[1-5]番の上ピンが、穴のふちに|[1-5]番を押し上げます|図の[①-⑤]/ : /pinched right now is|is pinched next|Driver pin \d is pinched|Push pin \d up|Select circle \d/;
+    tension(true);
+    const seen = [];
+    const step = () => { seen.push(text('tool-body') + ' ' + aha()); assert.doesNotMatch(text('tool-body') + aha(), named, seen[seen.length - 1]); };
+    step();
+    pin(0); step(); lift(3); step();
+    assert.match(text('tool-body'), ja ? /^1番は挟まれていないので、ピックを下げると元に戻ります。$/ : /^Pin 1 is not pinched, so it drops back when the pick is lowered\.$/);
+    lower(); step();
+    pin(2); lift(2); step(); lower(); step();
+    assert.equal(text('tool-body'), ja ? '3番の上ピンがシアラインの上に残りました。内筒がわずかに回りました。' : 'Driver pin 3 stayed above the shear line. The plug turned a tiny bit.');
+    // Turning the hint on changes only what is shown.
+    const before = [panel.dataset.setCount, panel.dataset.binding, panel.dataset.lift, panel.dataset.pick, panel.dataset.order];
+    hint(true);
+    assert.deepEqual([panel.dataset.setCount, panel.dataset.binding, panel.dataset.lift, panel.dataset.pick, panel.dataset.order], before);
+    assert.deepEqual([panel.dataset.hint, lastDraw().hint, page.elements.get('legend-binding').hidden], [true, true, false]);
+    assert.match(text('tool-body'), ja ? /次は5番が挟まれました。$/ : /pin 5 is pinched next\.$/);
+    hint(false);
+    assert.deepEqual([panel.dataset.setCount, panel.dataset.binding], before.slice(0, 2));
+    assert.doesNotMatch(text('tool-body'), named);
+    // The anti-picking pin: the false set is the result of a move, so it is still told.
+    page.listeners.get('lock-spool:click')({ target: { closest() { return null; } } });
+    for (const i of [2, 4]) { pin(i); lift([3, 5, 2, 4, 3][i]); lower(); }
+    pin(1); lift(2); step();
+    assert.match(text('tool-body'), ja ? /^2番のくびれがシアラインに来て、内筒がわずかに回りました（フォールスセット）。上ピンは、まだシアラインをまたいだままです。$/ : /\(a false set\)\. The driver pin is still across the shear line\.$/);
+    lower(); step(); pin(4); step();
+    assert.match(aha(), ja ? /2番はスプールピンで、くびれがシアラインに引っかかっています（フォールスセット）。/ : /Pin 2 is a spool pin, and its waist is caught/);
+    // The other tools have no hint switch and show what they always showed.
+    page.listeners.get('tool-mode-electric:click')({ target: { closest() { return null; } } });
+    assert.deepEqual([lastDraw().hint, page.elements.get('legend-binding').hidden], [true, false]);
+    page.listeners.get('tool-mode-gun:click')({ target: { closest() { return null; } } });
+    assert.deepEqual([lastDraw().hint, page.elements.get('legend-binding').hidden], [true, true]);
+  }
+});
+
+test('with the pick, no tension and the hint on, the status says no pin is pinched; not with the hint off, with tension, or with other tools', () => {
+  for (const lang of ['ja', 'en']) {
+    const { page, text, tension, panel } = gunPage(lang);
+    const ja = lang === 'ja';
+    const sentence = ja ? 'テンションをかけていないので、挟まれているピンはありません。' : 'No tension is applied, so no pin is pinched.';
+    const pin = i => page.listeners.get('tool-side:click')({ target: { closest: selector => selector === '[data-tool-pin]' ? { dataset: { toolPin: String(i) } } : null } });
+    const lift = value => page.listeners.get('tool-lift:input')({ target: { value: String(value) } });
+    const lower = () => page.listeners.get('tool-release:click')();
+    const hint = on => page.listeners.get('tool-hint:change')({ target: { checked: on } });
+    const aha = () => { const node = page.elements.get('tool-aha-text'); return (node.parts || []).map(part => typeof part === 'string' ? part : part.textContent || '').join('') || node.textContent || ''; };
+    const said = () => (text('tool-body') + aha()).includes(sentence);
+    // Off at first: not said.
+    assert.equal(panel.dataset.tension, false);
+    assert.equal(said(), false);
+    hint(true);
+    assert.equal(aha(), sentence);
+    assert.equal(page.elements.get('tool-aha').hidden, false);
+    // Said in each state with no tension: the pick under a pin, pushed up, lowered.
+    pin(2); assert.equal(aha(), sentence);
+    lift(2); assert.equal(aha(), sentence);
+    lower(); assert.equal(aha(), sentence);
+    // It changes only what is said, not the pins.
+    assert.deepEqual([panel.dataset.setCount, panel.dataset.binding], [0, '']);
+    hint(false);
+    assert.equal(said(), false);
+    assert.equal(page.elements.get('tool-aha').hidden, true);
+    // With tension, a pin is pinched, so the sentence is not said.
+    hint(true); tension(true);
+    assert.equal(said(), false);
+    tension(false);
+    assert.equal(aha(), sentence);
+    // The other tools never say it.
+    for (const mode of ['gun', 'electric', 'bump']) {
+      page.listeners.get('tool-mode-' + mode + ':click')({ target: { closest() { return null; } } });
+      assert.equal(said(), false, mode);
+    }
   }
 });
