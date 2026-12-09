@@ -1462,9 +1462,9 @@
     D.renderSide($('tool-side'),draw);D.renderFront($('tool-front'),draw);D.renderTop($('tool-top'),draw);
     // Parts that belong to only one of the two tools.
     document.querySelectorAll('#panel-tool [data-tool-mode]').forEach(node=>{node.hidden=!node.dataset.toolMode.split(' ').includes(state.toolMode);});
-    // With the hint off, the legend does not name the mark for the pinched pin.
-    // With no tension no pin is pinched, so the line is left out as well.
-    $('legend-binding').hidden=!['pick','electric'].includes(state.toolMode)||!showsPinched()||!model.tension;
+    // The legend explains the colors, so the line for the pinched pin stays
+    // with the pick and the electric pick gun, whatever the hint or the tension.
+    $('legend-binding').hidden=!['pick','electric'].includes(state.toolMode);
     $('tool-actions').classList.toggle('actions-one',!gun);
     $('tool-side').setAttribute('aria-describedby',gun?'gun-hint':electric?'elec-hint':bump?'bump-hint':'tool-drag-hint');
     setText('tool-guide',gun?U('テンション（回す力）をかけて引き金を引くと、ピックガンの針が5本のピンを一度にたたきます。','Apply tension (a turning force) and pull the trigger. The needle of the pick gun strikes all five pins at once.'):

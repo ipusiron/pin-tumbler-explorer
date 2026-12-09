@@ -880,7 +880,7 @@ test('with the pick, the hint switch shows or hides which pin is pinched; it is 
     // A switch at the right end of the row above the diagram, for the pick only. Off at first, and not saved.
     assert.match(page.markup(), new RegExp('<label class="tension-switch hint-switch" for="tool-hint" data-tool-mode="pick"><input type="checkbox" role="switch" id="tool-hint"><span class="switch-track" aria-hidden="true"></span><span class="tension-label">' + (ja ? 'ヒント' : 'Hint') + '</span></label>\\s*</div>'));
     assert.doesNotMatch(read('app.js'), /save\('hint'\)/);
-    assert.deepEqual([panel.dataset.hint, lastDraw().hint, page.elements.get('legend-binding').hidden], [false, false, true]);
+    assert.deepEqual([panel.dataset.hint, lastDraw().hint, page.elements.get('legend-binding').hidden], [false, false, false]);
     assert.ok(read('app.js').includes("$('tool-hint').checked=state.hint;"));
     // Off: no sentence names the pinched pin.
     const named = ja ? /いま挟まれている|が挟まれました|[1-5]番の上ピンが、穴のふちに|[1-5]番を押し上げます|図の[①-⑤]/ : /pinched right now is|is pinched next|Driver pin \d is pinched|Push pin \d up|Select circle \d/;
@@ -956,27 +956,33 @@ test('with the pick, no tension and the hint on, the status says no pin is pinch
   }
 });
 
-test('with no tension, the legend leaves out the arrow for the pinched pin, with the pick (hint on) and with the electric pick gun', () => {
+test('the legend line for the pinched pin is a color key: always shown with the pick and the electric pick gun, whatever the hint or the tension, and never with the others', () => {
   for (const lang of ['ja', 'en']) {
     const { page, click, tension } = gunPage(lang);
     const hint = on => page.listeners.get('tool-hint:change')({ target: { checked: on } });
     const hidden = () => page.elements.get('legend-binding').hidden;
     const lastDraw = () => page.drawn[page.drawn.length - 1];
-    // The pick, hint on: shown only while the tension is on.
-    hint(true);
-    assert.deepEqual([lastDraw().tension, hidden()], [false, true]);
-    tension(true);
-    assert.deepEqual([lastDraw().tension, hidden()], [true, false]);
-    tension(false);
-    assert.equal(hidden(), true);
-    // The electric pick gun draws no pinched pin with no tension either.
-    click('tool-mode-electric');
-    assert.equal(hidden(), true);
+    for (const mode of ['pick', 'electric']) {
+      click('tool-mode-' + mode);
+      for (const on of [false, true]) {
+        tension(on);
+        for (const shown of [false, true]) {
+          if (mode === 'pick') hint(shown);
+          assert.equal(hidden(), false, [mode, on, shown].join(' '));
+        }
+      }
+      tension(false);
+    }
+    // The marks in the diagram still follow the hint and the tension.
+    click('tool-mode-pick'); hint(false); tension(true);
+    assert.equal(lastDraw().hint, false);
+    click('tool-mode-electric'); tension(false);
     assert.ok(lastDraw().pins.every(pin => !pin.binding));
     tension(true);
-    assert.equal(hidden(), false);
     assert.ok(lastDraw().pins.some(pin => pin.binding));
-    tension(false);
-    assert.equal(hidden(), true);
+    for (const mode of ['gun', 'bump']) {
+      click('tool-mode-' + mode);
+      assert.equal(hidden(), true, mode);
+    }
   }
 });
