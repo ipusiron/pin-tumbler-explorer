@@ -450,7 +450,11 @@
         '<a class="quiz-back" id="theory-back-' + number + '" href="#panel-quiz" hidden></a>' +
         '<svg class="theory-svg" data-example="' + card[1] + '" role="img" aria-label="' + escape(card[3]) + '"></svg>' +
         card[2].map(function (paragraph) {
-          return '<p>' + escape(paragraph).replace(/\{(\d\d)\}/g, function (_, number) { return cardLink(number); }) + '</p>';
+          // A link keeps the brackets right next to it on its line: an opening
+          // bracket never ends a line and a closing one never starts one.
+          return '<p>' + escape(paragraph).replace(/([（(]?)\{(\d\d)\}([）)]?)/g, function (_, open, number, close) {
+            return '<span class="nowrap">' + open + cardLink(number) + close + '</span>';
+          }) + '</p>';
         }).join('') + '</article>';
     });
     let first = 0;

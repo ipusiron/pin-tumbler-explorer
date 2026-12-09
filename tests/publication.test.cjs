@@ -411,3 +411,17 @@ test('the quiz tab has twenty-one questions in four groups, each pointing to a c
   assert.match(context.PinContent.help('ja'), /確認問題：3つの中から選ぶ21問/);
   assert.match(context.PinContent.help('en'), /Quiz: twenty-one questions/);
 });
+
+test('a link to a card keeps the brackets around it on its line', () => {
+  const context = {};
+  vm.runInNewContext(read('content.js'), context);
+  for (const lang of ['ja', 'en']) {
+    const html = context.PinContent.learning(lang);
+    const links = [...html.matchAll(/<a href="#theory-\d\d">[^<]+<\/a>/g)];
+    assert.ok(links.length >= 15, lang);
+    // Every link sits in a span that does not break, with the brackets next to it.
+    assert.equal((html.match(/<span class="nowrap">[（(]?<a href="#theory-\d\d">[^<]+<\/a>[）)]?<\/span>/g) || []).length, links.length);
+    assert.doesNotMatch(html, /[（(]<span class="nowrap"><a|<\/a><\/span>[）)]/);
+  }
+  assert.match(read('style.css'), /\.nowrap\{white-space:nowrap\}/);
+});
