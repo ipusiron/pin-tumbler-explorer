@@ -887,3 +887,28 @@ test('with the pick, no tension and the hint on, the status says no pin is pinch
     }
   }
 });
+
+test('with no tension, the legend leaves out the arrow for the pinched pin, with the pick (hint on) and with the electric pick gun', () => {
+  for (const lang of ['ja', 'en']) {
+    const { page, click, tension } = gunPage(lang);
+    const hint = on => page.listeners.get('tool-hint:change')({ target: { checked: on } });
+    const hidden = () => page.elements.get('legend-binding').hidden;
+    const lastDraw = () => page.drawn[page.drawn.length - 1];
+    // The pick, hint on: shown only while the tension is on.
+    hint(true);
+    assert.deepEqual([lastDraw().tension, hidden()], [false, true]);
+    tension(true);
+    assert.deepEqual([lastDraw().tension, hidden()], [true, false]);
+    tension(false);
+    assert.equal(hidden(), true);
+    // The electric pick gun draws no pinched pin with no tension either.
+    click('tool-mode-electric');
+    assert.equal(hidden(), true);
+    assert.ok(lastDraw().pins.every(pin => !pin.binding));
+    tension(true);
+    assert.equal(hidden(), false);
+    assert.ok(lastDraw().pins.some(pin => pin.binding));
+    tension(false);
+    assert.equal(hidden(), true);
+  }
+});
