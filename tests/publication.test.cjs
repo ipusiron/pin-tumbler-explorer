@@ -43,33 +43,33 @@ test('all learning and quiz destinations exist in both rendered language edition
   for (const lang of ['ja', 'en']) {
     const html = context.PinContent.learning(lang);
     const cards = [...html.matchAll(/id="(theory-\d+)"/g)].map(m => m[1]);
-    assert.deepEqual(cards, ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24'].map(number => 'theory-' + number));
-    // Three groups: five cards on how the lock opens, fourteen on opening with
+    assert.deepEqual(cards, ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26'].map(number => 'theory-' + number));
+    // Three groups: five cards on how the lock opens, sixteen on opening with
     // tools, five on the words for a key.
     const sections = html.split('<section class="theory-group"').slice(1);
-    assert.deepEqual(sections.map(part => (part.match(/<article /g) || []).length), [5, 14, 5]);
+    assert.deepEqual(sections.map(part => (part.match(/<article /g) || []).length), [5, 16, 5]);
     assert.deepEqual(sections.map(part => part.match(/<h2 id="theory-group-\d">([^<]+)<\/h2>/)[1]),
       lang === 'en' ? ['How the lock opens', 'Open with tools', 'Words for the shape of a key'] : ['開く仕組み', '道具で開ける', '鍵の形を読む言葉']);
-    assert.deepEqual([...sections[1].matchAll(/data-example="([a-z-]+)"/g)].map(m => m[1]), ['tools', 'binding', 'no-tension', 'set', 'pickgun', 'gun-set', 'electric', 'bump-tools', 'bump-ways', 'bump-principle', 'bump', 'bump-pullout', 'security-pins', 'security-impact']);
+    assert.deepEqual([...sections[1].matchAll(/data-example="([a-z-]+)"/g)].map(m => m[1]), ['tools', 'binding', 'no-tension', 'set', 'pickgun', 'gun-set', 'electric', 'bump-tools', 'bump-ways', 'bump-principle', 'bump', 'bump-pullout', 'security-pins', 'false-set', 'counter-rotation', 'security-impact']);
     // The bump key cards link back to the pick gun card on the push passing on.
     assert.match(html.slice(html.indexOf('id="theory-15"'), html.indexOf('id="theory-16"')), /data-example="bump-principle"[\s\S]*href="#theory-10"/);
     // Card 03 still points to the card on cuts.
     assert.match(html.slice(html.indexOf('id="theory-10"'), html.indexOf('id="theory-11"')), /data-example="pickgun"/);
-    assert.match(html.slice(html.indexOf('id="theory-20"'), html.indexOf('id="theory-21"')), /data-example="key-edges"/);
-    assert.match(html.slice(html.indexOf('id="theory-21"'), html.indexOf('id="theory-22"')), /data-example="key-bitting"/);
+    assert.match(html.slice(html.indexOf('id="theory-22"'), html.indexOf('id="theory-23"')), /data-example="key-edges"/);
+    assert.match(html.slice(html.indexOf('id="theory-23"'), html.indexOf('id="theory-24"')), /data-example="key-bitting"/);
     // The first card on the peak points to the card on the edges of a key, and back.
-    assert.match(html.slice(html.indexOf('id="theory-13"'), html.indexOf('id="theory-14"')), /href="#theory-20"/);
-    assert.match(html.slice(html.indexOf('id="theory-20"'), html.indexOf('id="theory-21"')), /href="#theory-13"/);
+    assert.match(html.slice(html.indexOf('id="theory-13"'), html.indexOf('id="theory-14"')), /href="#theory-22"/);
+    assert.match(html.slice(html.indexOf('id="theory-22"'), html.indexOf('id="theory-23"')), /href="#theory-13"/);
     // The card on anti-picking pins and the tools that strike the pins: it
-    // points back to the card on the pins and to the cards on those tools.
-    const impact = html.slice(html.indexOf('id="theory-19"'), html.indexOf('id="theory-20"'));
-    for (const card of ['18', '10', '15', '11', '12']) assert.match(impact, new RegExp('href="#theory-' + card + '"'), card);
+    // points back to the card on the false set and to the cards on those tools.
+    const impact = html.slice(html.indexOf('id="theory-21"'), html.indexOf('id="theory-22"'));
+    for (const card of ['19', '10', '15', '11', '12']) assert.match(impact, new RegExp('href="#theory-' + card + '"'), card);
     // The card on the two ways to strike points to the card on the other
     // method, and the first bump key card points to it for the rubber ring.
     assert.match(html.slice(html.indexOf('id="theory-14"'), html.indexOf('id="theory-15"')), /data-example="bump-ways"[\s\S]*href="#theory-17"/);
     assert.match(html.slice(html.indexOf('id="theory-13"'), html.indexOf('id="theory-14"')), /href="#theory-14"/);
     assert.doesNotMatch(html.slice(html.indexOf('id="theory-13"'), html.indexOf('id="theory-14"')), /href="#theory-17"|プル型|pulling back/);
-    assert.match(html.slice(html.indexOf('id="theory-03"'), html.indexOf('id="theory-04"')), /href="#theory-21"/);
+    assert.match(html.slice(html.indexOf('id="theory-03"'), html.indexOf('id="theory-04"')), /href="#theory-23"/);
     assert.equal((html.match(/<fieldset class="quiz-item"/g) || []).length, 5);
     assert.equal((html.match(/class="quiz-option"/g) || []).length, 15);
     assert.equal((html.match(/class="quiz-feedback sr-only"/g) || []).length, 5);
@@ -140,7 +140,7 @@ test('the group of cards on the words for a key lists the words to know first, a
   vm.runInNewContext(read('content.js'), context);
   for (const lang of ['ja', 'en']) {
     const html = context.PinContent.learning(lang);
-    const lead = html.slice(html.indexOf('id="theory-group-3"'), html.indexOf('id="theory-20"'));
+    const lead = html.slice(html.indexOf('id="theory-group-3"'), html.indexOf('id="theory-22"'));
     assert.equal((lead.match(/<li>/g) || []).length, 9, lang);
     assert.match(lead, lang === 'en' ? /Cut: a notch where a pin rests/ : /鍵山：ピンが当たる刻み。まわりより低くへこんだ所も「鍵山」と呼ぶ/);
     assert.match(html.slice(0, html.indexOf('<section')), /<a class="quiz-jump" href="#quiz-title">/);
@@ -198,19 +198,19 @@ test('both README files state the number of cards, questions, and keys that the 
   vm.runInNewContext(read('content.js'), context);
   const cards = (context.PinContent.learning('ja').match(/<article /g) || []).length;
   const questions = context.PinContent.quiz('ja').length;
-  assert.deepEqual([cards, questions], [24, 5]);
+  assert.deepEqual([cards, questions], [26, 5]);
   const ja = read('README.md'), en = read('README.en.md');
-  assert.match(ja, /24枚の座学カード、5問の確認問題/);
-  assert.match(ja, /カード24枚（開く仕組み5枚、道具で開ける14枚、鍵の形を読む言葉5枚）と、3つの中から選ぶ確認問題5問/);
-  assert.match(en, /twenty-four illustrated cards, and answer five questions/);
-  assert.match(en, /Twenty-four illustrated cards \(five on how the lock opens, fourteen on opening with tools, five on words for the shape of a key\) and five questions with three choices each/);
-  assert.match(ja, /^description_ja: ".*24枚の座学カードと5問の確認問題/m);
-  assert.match(ja, /^description_en: ".*twenty-four illustrated cards with five questions/m);
-  // Old totals do not remain (14枚 is the number of cards on opening with tools).
-  assert.doesNotMatch(ja + en, /1[0-35-9]枚|(?<!道具で開ける)14枚|2[0-35-9]枚|\b(ten|eleven|thirteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|twenty-one|twenty-two|twenty-three) (illustrated|cards)\b|\b(twelve|thirteen) on opening\b/i);
+  assert.match(ja, /26枚の座学カード、5問の確認問題/);
+  assert.match(ja, /カード26枚（開く仕組み5枚、道具で開ける16枚、鍵の形を読む言葉5枚）と、3つの中から選ぶ確認問題5問/);
+  assert.match(en, /twenty-six illustrated cards, and answer five questions/);
+  assert.match(en, /Twenty-six illustrated cards \(five on how the lock opens, sixteen on opening with tools, five on words for the shape of a key\) and five questions with three choices each/);
+  assert.match(ja, /^description_ja: ".*26枚の座学カードと5問の確認問題/m);
+  assert.match(ja, /^description_en: ".*twenty-six illustrated cards with five questions/m);
+  // Old totals do not remain (16枚 is the number of cards on opening with tools).
+  assert.doesNotMatch(ja + en, /1[0-57-9]枚|(?<!道具で開ける)16枚|2[0-57-9]枚|\b(ten|eleven|thirteen|fourteen|fifteen|seventeen|eighteen|nineteen|twenty|twenty-one|twenty-two|twenty-three|twenty-four|twenty-five) (illustrated|cards)\b|\b(twelve|thirteen|fourteen) on opening\b/i);
   // Help gives the same number.
-  assert.match(context.PinContent.help('ja'), /24枚のカード/);
-  assert.match(context.PinContent.help('en'), /twenty-four cards/);
+  assert.match(context.PinContent.help('ja'), /26枚のカード/);
+  assert.match(context.PinContent.help('en'), /twenty-six cards/);
   assert.equal(5 ** core.POSITIONS.length, 3125);
   assert.match(ja, /5×5×5×5×5＝3125通り/);
   assert.match(en, /5×5×5×5×5 = 3,125/);
@@ -238,7 +238,7 @@ test('the page description for crawlers matches the text the script sets, and th
   assert.match(description, /ピンタンブラー錠/);
   const shared = html.match(/<meta property="og:description" content="([^"]+)">/)[1];
   assert.match(shared, /ピンタンブラー錠/);
-  assert.match(shared, /24枚の座学カードと5問の確認問題/);
+  assert.match(shared, /26枚の座学カードと5問の確認問題/);
   assert.match(html, /<meta property="og:image" content="https:\/\/ipusiron\.github\.io\/pin-tumbler-explorer\/assets\/screenshot1\.png">/);
   assert.ok(fs.existsSync(path.join(root, 'assets', 'screenshot1.png')));
 });
@@ -291,12 +291,40 @@ test('card 13 on the bump key tools keeps three paragraphs, and card 14 tells th
   }
 });
 
+test('the anti-picking pins take three cards: the shapes, the false set, and counter-rotation, each with its own diagram', () => {
+  const context = {};
+  vm.runInNewContext(read('content.js'), context);
+  for (const lang of ['ja', 'en']) {
+    const ja = lang === 'ja';
+    const html = context.PinContent.learning(lang);
+    const card = id => html.slice(html.indexOf('id="theory-' + id + '"'), html.indexOf('</article>', html.indexOf('id="theory-' + id + '"')));
+    const [shapes, falseSet, counter] = [card('18'), card('19'), card('20')];
+    assert.match(shapes, ja ? /<span class="kicker">18<\/span> アンチピッキングピン：くびれた形のピン<\/h3>/ : /<span class="kicker">18<\/span> Anti-picking pins: pins with a narrow waist<\/h3>/);
+    assert.match(shapes, /data-example="security-pins"/);
+    assert.equal((shapes.match(/<p>/g) || []).length, 2);
+    assert.match(shapes, ja ? /セレイテッドピン[\s\S]*ふつうのピンと同じく開きます。<\/p>/ : /serrated pins[\s\S]*just as with standard pins\.<\/p>/);
+    assert.doesNotMatch(shapes, ja ? /フォールスセット|カウンターローテーション/ : /false set|counter-rotation/i);
+    assert.match(falseSet, ja ? /<span class="kicker">19<\/span> フォールスセット：くびれで内筒が少し回る<\/h3>/ : /<span class="kicker">19<\/span> False set: the waist lets the plug turn a little<\/h3>/);
+    assert.match(falseSet, /data-example="false-set"/);
+    assert.equal((falseSet.match(/<p>/g) || []).length, 1);
+    assert.match(falseSet, /href="#theory-18"/);
+    assert.match(falseSet, ja ? /これを「フォールスセット」と呼びます。<\/p>/ : /This is called a false set\.<\/p>/);
+    assert.match(counter, ja ? /<span class="kicker">20<\/span> カウンターローテーション：太い所が内筒を押し戻す<\/h3>/ : /<span class="kicker">20<\/span> Counter-rotation: the wide part pushes the plug back<\/h3>/);
+    assert.match(counter, /data-example="counter-rotation"/);
+    assert.equal((counter.match(/<p>/g) || []).length, 1);
+    assert.match(counter, /href="#theory-19"/);
+    assert.match(counter, ja ? /これを「カウンターローテーション」と呼びます。[\s\S]*ピックでは開けにくくなります。<\/p>/ : /This is called counter-rotation\.[\s\S]*harder to open with a pick\.<\/p>/);
+    assert.match(counter, ja ? /aria-label="左は、スプールピンをさらに押し上げて/ : /aria-label="Left: a spool pin lifted further/);
+    assert.match(card('21'), /data-example="security-impact"/);
+  }
+});
+
 test('the card on the cut edge and the back: Japanese names in Japanese only, and the peak is not the cut edge', () => {
   const context = {};
   vm.runInNewContext(read('content.js'), context);
   const ja = context.PinContent.learning('ja'), en = context.PinContent.learning('en');
-  const jaCard = ja.slice(ja.indexOf('id="theory-20"'), ja.indexOf('id="theory-21"'));
-  const enCard = en.slice(en.indexOf('id="theory-20"'), en.indexOf('id="theory-21"'));
+  const jaCard = ja.slice(ja.indexOf('id="theory-22"'), ja.indexOf('id="theory-23"'));
+  const enCard = en.slice(en.indexOf('id="theory-22"'), en.indexOf('id="theory-23"'));
   assert.match(jaCard, /「腹」/); assert.match(jaCard, /「背中（背）」/); assert.match(jaCard, /腹とは別のもの/);
   assert.match(enCard, /the cut edge/); assert.match(enCard, /the back/); assert.match(enCard, /not the cut edge/);
   assert.doesNotMatch(enCard, /\bhara\b|\bse\b/i);

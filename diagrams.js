@@ -951,11 +951,13 @@
       'bump-pullout': en ? 'Pulled back one pin, then struck: every key pin rides over the peak in front of it' : '1段引いてからたたくと、どの下ピンも手前のピークを乗り越える',
       bump: en ? 'The struck bump key moves in a little, squeezing the thin rubber ring, and only the driver pins jump' : 'たたかれたバンプキーが薄いゴムの輪をつぶして少しだけ進み、上ピンだけが跳ねる',
       'gun-set': en ?'At the moment of the strike, all five driver pins are above the shear line' : 'たたいた一瞬に、5本の上ピンがすべてシアラインを越えている',
-      'security-pins': en ? 'A standard, a spool, and a mushroom driver pin; the waist of a spool pin caught at the shear line' : 'ふつうの上ピン、スプールピン、マッシュルームピンの形と、シアラインでくびれが引っかかったスプールピン',
+      'security-pins': en ? 'A standard, a spool, and a mushroom driver pin' : 'ふつうの上ピン、スプールピン、マッシュルームピンの形',
+      'false-set': en ? 'The waist of a spool pin caught at the shear line, and the plug turned a little' : 'シアラインでくびれが引っかかり、内筒が少し回ったスプールピン',
+      'counter-rotation': en ? 'The wide part below the waist pushes the plug back, and another driver pin that had stayed up drops' : 'くびれの下の太い所が内筒を押し戻し、上に残っていたほかの上ピンが落ちる',
       'security-impact': en ? 'Lifted by a pick, the waist is caught at the shear line; struck, the whole driver pin jumps above it' : 'ピックで押し上げるとくびれがシアラインで挟まれ、たたくと上ピン全体がシアラインの上へ跳ねる'
     };
     if (!Object.prototype.hasOwnProperty.call(titles, example)) throw new RangeError('Unknown learning diagram.');
-    const heights = { 'key-edges': 300, 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'no-tension': 262, 'gun-set': 262, electric: 240, 'bump-tools': 240, 'bump-ways': 326, 'bump-principle': 470, 'bump-pullout': 430, bump: 256, 'security-pins': 440, 'security-impact': 340 };
+    const heights = { 'key-edges': 300, 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'no-tension': 262, 'gun-set': 262, electric: 240, 'bump-tools': 240, 'bump-ways': 326, 'bump-principle': 470, 'bump-pullout': 430, bump: 256, 'security-pins': 222, 'false-set': 216, 'counter-rotation': 344, 'security-impact': 340 };
     reset(svg, 400, heights[example] || 250, titles[example], '');
     svg.setAttribute('data-learning-example', example);
     const label = function (x, y, content, extra) {
@@ -1480,7 +1482,7 @@
       line(svg, 388, 104, 388, 140, { stroke: C.shear, 'stroke-width': 4, 'data-part': 'gun-set-arrow' });
       el(svg, 'polygon', { points: '379,140 397,140 388,156', fill: C.shear });
       label(200, 252, en ? 'Purple arrow: the force that turns the plug' : '紫の矢印：内筒を回す力', { 'font-size': 18, fill: C.muted });
-    } else if (example === 'security-pins' || example === 'security-impact') {
+    } else if (example === 'security-pins' || example === 'false-set' || example === 'counter-rotation' || example === 'security-impact') {
       // The edge of the plug reaching into the waist at the shear line, as
       // in the "Open with tools" tab.
       const wedges = function (x, y, reach, outer) {
@@ -1490,7 +1492,7 @@
       };
       const waist = root.PinCore.SECURITY_SHAPES.spool;
       if (example === 'security-pins') {
-        // Top: the three shapes. Bottom: a spool pin caught at its waist.
+        // The three shapes.
         [[75, null, en ? 'Standard' : 'ふつう'], [200, 'spool', en ? 'Spool' : 'スプール'], [325, 'mushroom', en ? 'Mushroom' : 'マッシュルーム']].forEach(function (pin) {
           driverPin(svg, pin[0], 170, 50, 20, pin[1], { fill: C.upper, stroke: C.upperEdge, 'stroke-width': 2, 'data-part': 'learning-pin-shape' });
           label(pin[0], 206, pin[2], { 'font-size': 19, 'font-weight': 700 });
@@ -1498,20 +1500,54 @@
         const waistY = 170 - (waist.lip + waist.neck) / 2 * 20;
         label(258, waistY + 7, en ? 'Waist' : 'くびれ', { 'font-size': 18, 'text-anchor': 'middle', fill: C.upperEdge });
         line(svg, 233, waistY, 213, waistY, { stroke: C.upperEdge, 'stroke-width': 1.5 });
-        line(svg, 10, 226, 390, 226, { stroke: C.stroke, 'stroke-width': 1, 'stroke-dasharray': '2 5' });
+      } else if (example === 'false-set') {
         // A spool pin lifted by the pick until its waist is at the shear line.
-        const x = 110, shearY = 336, unit = 14, bottom = shearY + waist.neck * unit, top = bottom - 6 * unit;
-        el(svg, 'rect', { x: x - 17, y: 244, width: 34, height: 186, rx: 5, fill: C.plug, stroke: '#9aaeb7', 'stroke-width': 1 });
-        spring(svg, x, 248, top, 8);
+        const x = 110, shearY = 116, unit = 14, bottom = shearY + waist.neck * unit, top = bottom - 6 * unit;
+        el(svg, 'rect', { x: x - 17, y: 24, width: 34, height: 186, rx: 5, fill: C.plug, stroke: '#9aaeb7', 'stroke-width': 1 });
+        spring(svg, x, 28, top, 8);
         driverPin(svg, x, bottom, top, 13, 'spool', { fill: C.upper, stroke: C.blocked, 'stroke-width': 2.5, 'data-part': 'learning-false-set-pin' });
-        lowerPin(svg, x, bottom, 424, 13);
+        lowerPin(svg, x, bottom, 204, 13);
         line(svg, 20, shearY, 380, shearY, { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
         wedges(x, shearY, 13 * waist.waist + 1.5, 32);
         label(200, shearY - 10, en ? 'Shear line' : 'シアライン', { 'font-size': 17, 'text-anchor': 'start', fill: C.shear });
-        label(200, 280, en ? 'False set' : 'フォールスセット', { 'font-size': 20, 'font-weight': 700, 'text-anchor': 'start' });
+        label(200, 60, en ? 'False set' : 'フォールスセット', { 'font-size': 20, 'font-weight': 700, 'text-anchor': 'start' });
         (en ? ['The waist is caught,', 'and the plug turns', 'a few degrees'] : ['くびれが引っかかり、', '内筒が数度回る']).forEach(function (content, i) {
-          label(200, 374 + i * 24, content, { 'font-size': 18, 'text-anchor': 'start', fill: C.muted });
+          label(200, 154 + i * 24, content, { 'font-size': 18, 'text-anchor': 'start', fill: C.muted });
         });
+      } else if (example === 'counter-rotation') {
+        // Left: lifted further, the wide part below the waist reaches the
+        // shear line and pushes the edge of the plug back (purple arrows).
+        // Right: the plug went back, so a driver pin that had stayed up drops
+        // across the shear line.
+        const shearY = 170, unit = 15;
+        [[110, true], [290, false]].forEach(function (column) {
+          const x = column[0], spool = column[1];
+          const bottom = spool ? shearY + waist.lip * unit / 2 : shearY + 2.5 * unit, top = bottom - 6 * unit;
+          el(svg, 'rect', { x: x - 17, y: 44, width: 34, height: 232, rx: 5, fill: C.plug, stroke: '#9aaeb7', 'stroke-width': 1 });
+          spring(svg, x, 48, top, 8);
+          driverPin(svg, x, bottom, top, 13, spool ? 'spool' : null, { fill: C.upper, stroke: spool ? C.blocked : C.upperEdge, 'stroke-width': spool ? 2.5 : 2, 'data-part': spool ? 'learning-counter-pin' : 'learning-dropped-pin' });
+          lowerPin(svg, x, bottom, 274, 13);
+          label(x, 28, spool ? (en ? 'Pushed up further' : 'さらに押し上げる') : (en ? 'Another driver pin' : 'ほかの上ピン'), { 'font-size': 19, 'font-weight': 700 });
+          if (spool) {
+            // The edge of the plug sits against the wide part, and is pushed back.
+            wedges(x, shearY, 13 + 1.5, 32);
+            [-1, 1].forEach(function (side) {
+              const from = x + side * 36, to = x + side * 62;
+              line(svg, from, shearY + 18, to - side * 8, shearY + 18, { stroke: C.shear, 'stroke-width': 3, 'data-part': 'learning-counter-arrow' });
+              el(svg, 'polygon', { points: n(to - side * 10) + ',' + n(shearY + 11) + ' ' + n(to - side * 10) + ',' + n(shearY + 25) + ' ' + n(to) + ',' + n(shearY + 18), fill: C.shear, 'data-part': 'learning-counter-arrow' });
+            });
+            el(svg, 'path', { d: 'M ' + (x - 70) + ' 300 H ' + (x - 12) + ' Q ' + (x - 2) + ' 300 ' + (x - 1) + ' 290 L ' + x + ' 278', fill: 'none', stroke: C.tool, 'stroke-width': 5, 'stroke-linejoin': 'round', 'data-part': 'learning-pick' });
+          } else {
+            // The driver pin drops back across the shear line.
+            line(svg, x + 30, top + 10, x + 30, bottom - 16, { stroke: C.upperEdge, 'stroke-width': 2.5 });
+            el(svg, 'polygon', { points: n(x + 23) + ',' + n(bottom - 18) + ' ' + n(x + 37) + ',' + n(bottom - 18) + ' ' + n(x + 30) + ',' + n(bottom - 4), fill: C.upperEdge, 'data-part': 'learning-drop-arrow' });
+          }
+          (spool ? (en ? ['The wide part', 'pushes the plug back'] : ['太い所が', '内筒を押し戻す']) : (en ? ['It had stayed up,', 'and now drops'] : ['上に残っていたのが', '落ちる'])).forEach(function (content, i) {
+            label(x, 316 + i * 22, content, { 'font-size': 17, fill: C.muted });
+          });
+        });
+        line(svg, 8, shearY, 392, shearY, { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
+        label(200, shearY - 10, en ? 'Shear line' : 'シアライン', { 'font-size': 16, fill: C.shear });
       } else {
         // Left: lifted by a pick, the waist is caught at the shear line.
         // Right: struck, the whole driver pin jumps above the shear line.
