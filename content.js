@@ -286,39 +286,149 @@
   // Each question: text, three choices, index of the right one, the reason
   // shown after a right answer, the card to read after a wrong one, and an
   // optional hint for a wrong answer that does not give the answer away.
+  // The right answers are placed so that each position is used seven times.
   const quizzes = {
     ja: [
-      ['鍵を入れていないとき、内筒を止めているのはどれですか。', ['上ピン', '下ピン', 'バネ'], 0,
+      ['鍵と|一緒に|回る|筒を、|何と|呼びますか。', ['内筒', '外筒', 'シアライン'], 0,
+        '内筒は、鍵穴がある内側の筒で、鍵と一緒に回ります。外筒は扉に固定されていて、動きません。', 1, ''],
+      ['鍵が|直接|押し上げる|ピンは、|どれですか。', ['上ピン', 'バネ', '下ピン'], 2,
+        '鍵を入れると、鍵が下ピンを押し上げます。上ピンは、下ピンと一緒に上がります。', 2, ''],
+      ['バネの|すぐ下に|ある|ピンは、|どれですか。', ['下ピン', '上ピン', 'ピック'], 1,
+        '穴には、上から順にバネ、上ピン、下ピンが入っています。', 2, ''],
+      ['内筒と|外筒の|境目を、|何と|呼びますか。', ['シアライン', '鍵山', 'ピッチ'], 0,
+        '内筒と外筒の境目がシアラインです。内筒は、この境目に沿って回ります。', 3, ''],
+      ['鍵を|入れていないとき、|内筒を|止めているのは|どれですか。', ['下ピン', '上ピン', 'バネ'], 1,
         '鍵がないとき、上ピンはバネに押されてシアラインをまたいでいます。この上ピンが、かんぬきの働きをします。', 3, ''],
-      ['合う鍵より鍵山が高い鍵を入れると、内筒を止めるのはどれですか。', ['上ピン', '下ピン', 'どちらも止めない'], 1,
+      ['合う鍵より|鍵山が|高い鍵を|入れると、|内筒を|止めるのは|どれですか。', ['上ピン', 'どちらも|止めない', '下ピン'], 2,
         '鍵山が高いと、下ピンを押し上げすぎます。下ピンの上の端が外筒の穴に入り、内筒を止めます。', 4, ''],
-      ['鍵山の高さが5通り、鍵山が5か所なら、鍵は全部で何通りですか。', ['25通り', '125通り', '3125通り'], 2,
+      ['鍵山の|高さが|5通り、|鍵山が|5か所なら、|鍵は|全部で|何通りですか。', ['25通り', '125通り', '3125通り'], 2,
         '5×5×5×5×5＝3125通りです。この模型の錠前に合う鍵は、そのうち1本だけです。', 4,
         '鍵山が2か所なら、5×5＝25通りです。'],
-      ['回す力をかけると、1本だけが先に挟まれるのはなぜですか。', ['バネの強さが違うから', '穴の位置がわずかにずれているから', 'ピンの長さが違うから'], 1,
+      ['内筒を|回した|位置で、|鍵が|抜けないのは|なぜですか。', ['下ピンが|上へ|動けないから', 'バネが|強くなるから', '鍵が|曲がるから'], 0,
+        '回した位置では、下ピンの真上が外筒の壁です。下ピンが上へ動けないので、鍵山が下ピンに当たって止まります。', 5, ''],
+      ['回す力を|かけると、|1本だけが|先に|挟まれるのは|なぜですか。', ['バネの|強さが|違うから', '穴の位置が|わずかに|ずれているから', 'ピンの|長さが|違うから'], 1,
         '穴の位置には、工作のわずかな誤差があります。そのため、最初に穴のふちに当たった1本だけが挟まれます。', 7, ''],
-      ['内筒を回した位置で、鍵が抜けないのはなぜですか。', ['バネが強くなるから', '鍵が曲がるから', '下ピンが上へ動けないから'], 2,
-        '回した位置では、下ピンの真上が外筒の壁です。下ピンが上へ動けないので、鍵山が下ピンに当たって止まります。', 5, '']
+      ['テンションを|かけずに|ピンを|押し上げてから、|ピックを|下げると、|上ピンは|どうなりますか。', ['シアラインの|上に|残る', '穴の|ふちに|挟まる', 'バネに|押されて|元に|戻る'], 2,
+        'テンションがないと内筒は回らないので、上ピンが乗る内筒のふちができません。ピックを下げると、上ピンはバネに押されて元に戻ります。', 8, ''],
+      ['ピンを|押し上げすぎて、|下ピンの|上の端が|シアラインを|越えると、|どうなりますか。', ['上ピンが|穴から|外れる', '下ピンが|外筒の|穴に|入り、|内筒を|止める', 'バネが|縮みきって|内筒が|回る'], 1,
+        '下ピンの上の端が外筒の穴に入り、今度は下ピンが内筒を止めます。', 4, ''],
+      ['ピックガンの|針が|たたくのは|下ピンなのに、|上ピンだけが|跳ねるのは|なぜですか。', ['下ピンが|受けた|勢いが|上ピンへ|移るから', '針が|上ピンまで|届くから', 'バネが|上ピンを|引き上げるから'], 0,
+        'ニュートンのゆりかごと同じで、たたかれた下ピンはほとんど動かず、勢いが上ピンへ移ります。', 10, ''],
+      ['ピックガンで|たたいても、|テンションが|ないと|開かないのは|なぜですか。', ['たたく|強さが|足りないから', '跳ねた|上ピンが|バネに|押されて|元に|戻るから', '下ピンも|一緒に|跳ねるから'], 1,
+        '回す力がなければ、内筒は回りません。跳ねた上ピンは、バネに押されて元に戻ります。', 11, ''],
+      ['テンションを|かけて|電動ピックガンを|使うと、|上ピンは|どのように|上に|残りますか。', ['5本が|一度に', '1本も|残らない', '挟まれた|上ピンから|順に|1本ずつ'], 2,
+        '電動ピックガンは針が震え続けるので、挟まれた上ピンから順に1本ずつ上に残っていきます。', 12, ''],
+      ['バンプキーの|切り込みは、|どのように|切ってありますか。', ['全部|いちばん|深く', '全部|いちばん|浅く', '合う鍵と|同じ|深さ'], 0,
+        '切り込みを全部いちばん深く、つまり鍵山を全部いちばん低くしてあります。999キーとも呼ばれます。', 13, ''],
+      ['この模型では、|ゴムの輪が|厚い|バンプキーを|たたくと、|どうなりますか。', ['強く|たたける', '鍵が|元の|位置へ|戻らなくなる', '鍵が|奥まで|入らず、|下ピンが|押し上がらない'], 2,
+        'この模型では、厚い輪がつっかえて鍵が奥まで入らないので、たたいても下ピンが押し上がりません。', 16, ''],
+      ['スプールピンを|ピックで|1本ずつ|押し上げると、|途中で|何が|起きますか。', ['くびれが|シアラインに|来て、|内筒が|数度|回る', '上ピンが|折れる', '内筒が|大きく|回って|開く'], 0,
+        '切れ目より先に、くびれがシアラインに来ます。くびれは細いので内筒が数度回り、開けかけたように感じます。これを「フォールスセット」と呼びます。', 19, ''],
+      ['この模型では、|ピックガンや|バンプキーで|たたくと、|くびれが|挟まれにくいのは|なぜですか。', ['くびれが|太くなるから', '上ピン全体が|一度に|シアラインを|越えるから', '回す力が|かからないから'], 1,
+        'この模型では、5本の上ピンが一度に跳ね、くびれも含めた上ピン全体がシアラインを越えた一瞬に、内筒が回ります。資料の見方は分かれます。', 21, ''],
+      ['鍵の「腹」は、|どこですか。', ['鍵山を|刻む側の|縁', '鍵山の|反対側の|まっすぐな|縁', '鍵の先'], 0,
+        'ブランクキーで見たとき、鍵山を刻む側のまっすぐな縁が腹、その反対側の縁が背中です。', 22, ''],
+      ['鍵山の|高さは、|どこから|測りますか。', ['腹', '鍵の先', '背中'], 2,
+        '鍵山の高さは、背中から、下ピンが接する刻みの底までの垂直距離です。', 24, ''],
+      ['同じ刃で|鍵山が|高いとき、|削る深さは|どう|なりますか。', ['大きい', '小さい', '変わらない'], 1,
+        '同じ刃では、鍵山が高いほど削る深さは小さく（浅い刻み）なります。', 25, '']
     ],
     en: [
-      ['With no key in the lock, which part stops the plug?', ['The driver pin', 'The key pin', 'The spring'], 0,
+      ['What is the cylinder that turns together with the key called?', ['The plug', 'The housing', 'The shear line'], 0,
+        'The plug is the inner cylinder with the keyhole, and it turns with the key. The housing is fixed to the door and does not move.', 1, ''],
+      ['Which pin does the key push up directly?', ['The driver pin', 'The spring', 'The key pin'], 2,
+        'When the key goes in, it pushes the key pins up. The driver pins rise together with them.', 2, ''],
+      ['Which pin is right below the spring?', ['The key pin', 'The driver pin', 'The pick'], 1,
+        'From the top, each hole holds a spring, a driver pin, and a key pin.', 2, ''],
+      ['What is the boundary between the plug and the housing called?', ['The shear line', 'The cut', 'The pitch'], 0,
+        'The boundary between the plug and the housing is the shear line. The plug turns along it.', 3, ''],
+      ['With no key in the lock, which part stops the plug?', ['The key pin', 'The driver pin', 'The spring'], 1,
         'With no key, the spring pushes each driver pin across the shear line. The driver pins act as bolts.', 3, ''],
-      ['If a key has a cut higher than the matching key, which part stops the plug?', ['The driver pin', 'The key pin', 'Neither one'], 1,
+      ['If a key has a cut higher than the matching key, which part stops the plug?', ['The driver pin', 'Neither one', 'The key pin'], 2,
         'A cut that is too high pushes the key pin up too far. The top end of the key pin enters the hole in the housing and stops the plug.', 4, ''],
       ['With five possible heights at each of five cuts, how many different keys are there?', ['25', '125', '3,125'], 2,
         '5×5×5×5×5 = 3,125. Only one of them fits the lock in this model.', 4,
         'With two cuts, there would be 5×5 = 25 keys.'],
+      ['Why can the key not come out while the plug is turned?', ['The key pins cannot move up', 'The springs get stronger', 'The key bends'], 0,
+        'In the turned position, the housing wall is right above each key pin. The key pins cannot move up, so the cuts catch on them.', 5, ''],
       ['When a turning force is applied, why does just one pin get pinched first?', ['The springs differ in strength', 'The holes are slightly out of line', 'The pins differ in length'], 1,
         'Machining leaves tiny errors in where the holes are. So only the pin that touches the edge of its hole first gets pinched.', 7, ''],
-      ['Why can the key not come out while the plug is turned?', ['The springs get stronger', 'The key bends', 'The key pins cannot move up'], 2,
-        'In the turned position, the housing wall is right above each key pin. The key pins cannot move up, so the cuts catch on them.', 5, '']
+      ['With no tension applied, a pin is pushed up and then the pick is lowered. What happens to the driver pin?', ['It stays above the shear line', 'It gets caught by the edge of a hole', 'The spring pushes it back down'], 2,
+        'With no tension, the plug does not turn, so there is no edge of the plug for the driver pin to rest on. When the pick is lowered, the spring pushes the driver pin back down.', 8, ''],
+      ['If a pin is pushed up so far that the top of the key pin passes the shear line, what happens?', ['The driver pin comes out of its hole', 'The key pin enters the housing and stops the plug', 'The spring is squeezed flat and the plug turns'], 1,
+        'The top end of the key pin enters the hole in the housing, and now the key pin stops the plug.', 4, ''],
+      ['The needle of a pick gun strikes the key pins. Why do only the driver pins jump?', ['The push the key pins get passes on to the driver pins', 'The needle reaches the driver pins', 'The springs pull the driver pins up'], 0,
+        'As in a Newton’s cradle, the struck key pins hardly move, and their push passes on to the driver pins.', 10, ''],
+      ['Why does a pick gun not open the lock when no tension is applied?', ['The strike is not strong enough', 'The springs push the jumping driver pins back down', 'The key pins jump too'], 1,
+        'Without a turning force, the plug does not turn. The springs push the driver pins that jumped back down.', 11, ''],
+      ['With tension applied, how do the driver pins stay up with an electric pick gun?', ['All five at once', 'None of them stays up', 'One at a time, starting with the pinched one'], 2,
+        'The needle of an electric pick gun keeps shaking, so the driver pins stay up one at a time, starting with the pinched one.', 12, ''],
+      ['How are the cuts of a bump key made?', ['All at the deepest depth', 'All at the shallowest depth', 'The same as the matching key'], 0,
+        'Every cut is at the deepest depth, so every cut height is the lowest. It is also called a 999 key.', 13, ''],
+      ['In this model, what happens when a bump key with a thick rubber ring is struck?', ['It can be struck harder', 'The key no longer comes back', 'The key does not go in far enough, and the key pins are not pushed up'], 2,
+        'In this model, the thick ring gets in the way, so the key does not go in far enough, and a strike does not push the key pins up.', 16, ''],
+      ['When a pick lifts a spool pin, what happens on the way up?', ['The waist reaches the shear line, and the plug turns a few degrees', 'The driver pin breaks', 'The plug turns a long way and the lock opens'], 0,
+        'The waist reaches the shear line before the break does. The waist is narrow, so the plug turns a few degrees, and the lock feels almost open. This is called a false set.', 19, ''],
+      ['In this model, why is the waist hard to catch with a pick gun or a bump key?', ['The waist becomes wider', 'The whole driver pin passes the shear line at once', 'No turning force is applied'], 1,
+        'In this model, all five driver pins jump at once, and the plug turns in the instant when each whole driver pin, waist included, is above the shear line. The sources do not agree on this.', 21, ''],
+      ['Which edge of a key is the cut edge?', ['The edge where the cuts are made', 'The straight edge opposite the cuts', 'The tip of the key'], 0,
+        'On a key blank, the straight edge where the cuts are made is the cut edge, and the edge on the other side is the back.', 22, ''],
+      ['Where is the cut height measured from?', ['The cut edge', 'The tip of the key', 'The back'], 2,
+        'Cut height is the vertical distance from the back of the blade to the bottom of the cut where the key pin rests.', 24, ''],
+      ['On the same blade, when a cut is higher, what is its cut depth?', ['Greater', 'Smaller', 'The same'], 1,
+        'On the same blade, a higher cut means a smaller cut depth (a shallow cut).', 25, '']
     ]
+  };
+  // The questions are read in four groups: [heading, number of questions].
+  const quizGroups = {
+    ja: [['部品の名前', 4], ['開く仕組み', 4], ['道具で開ける', 10], ['鍵の形を読む言葉', 3]],
+    en: [['Names of the parts', 4], ['How the lock opens', 4], ['Open with tools', 10], ['Words for the shape of a key', 3]]
   };
 
   function quiz(lang) {
     return quizzes[lang === 'en' ? 'en' : 'ja'].map(function (question) {
       return { correct: question[2], card: pad(question[4]) };
     });
+  }
+
+  // The "Quiz" tab: the questions in their groups, then the score.
+  function quizPage(lang) {
+    const language = lang === 'en' ? 'en' : 'ja';
+    const en = language === 'en';
+    const items = quizzes[language].map(function (question, i) {
+      const number = pad(question[4]);
+      const wrong = (en ? 'Not quite. ' : 'ちがいます。') + question[5] +
+        (en ? (question[5] ? ' ' : '') + 'Read card ' + number + ', then choose again.' : 'カード' + number + 'を読んで、もう一度選んでください。');
+      return '<fieldset class="quiz-item" id="quiz-q-' + i + '" tabindex="-1">' +
+        '<legend>' + (en ? 'Q' + (i + 1) + '. ' : '問' + (i + 1) + '　') + question[0].split('|').map(escape).join('<wbr>') + '</legend>' +
+        '<div class="quiz-options">' + question[1].map(function (choice, j) {
+          return '<button type="button" class="quiz-option" id="quiz-opt-' + i + '-' + j + '" aria-pressed="false">' +
+            '<span class="quiz-mark" id="quiz-mark-' + i + '-' + j + '" aria-hidden="true"></span>' +
+            // In a Japanese choice, | marks where the line may break.
+            '<span class="quiz-choice">' + choice.split('|').map(escape).join('<wbr>') + '</span><span class="sr-only" id="quiz-note-' + i + '-' + j + '"></span></button>';
+        }).join('') + '</div>' +
+        // Both messages are always laid out in the same place, so the box is
+        // as tall as the longer one and nothing below moves after an answer.
+        '<div class="quiz-result">' +
+        '<p class="quiz-wait">' + (en ? 'The result appears here after you choose.' : '答えを選ぶと、ここに結果が出ます。') + '</p>' +
+        '<p class="quiz-right"><b>' + (en ? 'Correct. ' : '正解です。') + '</b>' + escape(question[3]) + '</p>' +
+        '<p class="quiz-wrong"><span>' + escape(wrong) + '</span> ' +
+        '<a class="quiz-review" id="quiz-review-' + i + '" href="#theory-' + number + '">' + (en ? 'Read card ' + number : 'カード' + number + 'を読む') + '</a></p>' +
+        '</div>' +
+        '<p class="quiz-feedback sr-only" id="quiz-feedback-' + i + '" role="status" aria-live="polite" aria-atomic="true"></p>' +
+        '</fieldset>';
+    });
+    let first = 0;
+    const groupHTML = quizGroups[language].map(function (group, i) {
+      const part = items.slice(first, first + group[1]).join('');
+      first += group[1];
+      return '<section class="theory-group" aria-labelledby="quiz-group-' + (i + 1) + '">' +
+        '<h2 id="quiz-group-' + (i + 1) + '">' + escape(group[0]) + '</h2>' +
+        '<div class="card quiz">' + part + '</div></section>';
+    }).join('');
+    return '<p class="guide" id="quiz-title" tabindex="-1">' + (en ? 'Twenty-one questions check what the cards in “Learn” explain. Choose one of the three answers. If you get one wrong, you can choose again as many times as you like.' : '「座学」のカードの内容を、21問で確かめます。3つの中から1つ選んでください。まちがえても、何度でも選び直せます。') + '</p>' +
+      groupHTML +
+      '<div class="card quiz-end"><p id="quiz-score" role="status"></p><button type="button" id="quiz-reset">' + (en ? 'Start the questions over' : '最初からやり直す') + '</button></div>';
   }
 
   function learning(lang) {
@@ -331,7 +441,7 @@
       const number = pad(i + 1);
       return '<article class="card theory-card" id="theory-' + number + '" tabindex="-1">' +
         '<h3><span class="kicker">' + number + '</span> ' + card[0].split('|').map(escape).join('<wbr>') + '</h3>' +
-        '<a class="quiz-back" id="theory-back-' + number + '" href="#quiz-title" hidden></a>' +
+        '<a class="quiz-back" id="theory-back-' + number + '" href="#panel-quiz" hidden></a>' +
         '<svg class="theory-svg" data-example="' + card[1] + '" role="img" aria-label="' + escape(card[3]) + '"></svg>' +
         card[2].map(function (paragraph) {
           return '<p>' + escape(paragraph).replace(/\{(\d\d)\}/g, function (_, number) { return cardLink(number); }) + '</p>';
@@ -347,34 +457,8 @@
         (group[3] ? '<ul class="reading">' + group[3].map(function (word) { return '<li>' + escape(word) + '</li>'; }).join('') + '</ul>' : '') +
         '<div class="cards-grid">' + part + '</div></section>';
     }).join('');
-    const quizHTML = quizzes[language].map(function (question, i) {
-      const number = pad(question[4]);
-      const wrong = (en ? 'Not quite. ' : 'ちがいます。') + question[5] +
-        (en ? (question[5] ? ' ' : '') + 'Read card ' + number + ', then choose again.' : 'カード' + number + 'を読んで、もう一度選んでください。');
-      return '<fieldset class="quiz-item" id="quiz-q-' + i + '" tabindex="-1">' +
-        '<legend>' + (en ? 'Q' + (i + 1) + '. ' : '問' + (i + 1) + '　') + escape(question[0]) + '</legend>' +
-        '<div class="quiz-options">' + question[1].map(function (choice, j) {
-          return '<button type="button" class="quiz-option" id="quiz-opt-' + i + '-' + j + '" aria-pressed="false">' +
-            '<span class="quiz-mark" id="quiz-mark-' + i + '-' + j + '" aria-hidden="true"></span>' +
-            '<span>' + escape(choice) + '</span><span class="sr-only" id="quiz-note-' + i + '-' + j + '"></span></button>';
-        }).join('') + '</div>' +
-        // Both messages are always laid out in the same place, so the box is
-        // as tall as the longer one and nothing below moves after an answer.
-        '<div class="quiz-result">' +
-        '<p class="quiz-wait">' + (en ? 'The result appears here after you choose.' : '答えを選ぶと、ここに結果が出ます。') + '</p>' +
-        '<p class="quiz-right"><b>' + (en ? 'Correct. ' : '正解です。') + '</b>' + escape(question[3]) + '</p>' +
-        '<p class="quiz-wrong"><span>' + escape(wrong) + '</span> ' +
-        '<a class="quiz-review" id="quiz-review-' + i + '" href="#theory-' + number + '">' + (en ? 'Read card ' + number : 'カード' + number + 'を読む') + '</a></p>' +
-        '</div>' +
-        '<p class="quiz-feedback sr-only" id="quiz-feedback-' + i + '" role="status" aria-live="polite" aria-atomic="true"></p>' +
-        '</fieldset>';
-    }).join('');
-    return '<p class="guide">' + (en ? 'Short texts and diagrams explain how the lock works. <a class="quiz-jump" href="#quiz-title">Five questions</a> at the end let you check what you have read.' : '図と短い文で、錠前の仕組みを説明します。最後に、<a class="quiz-jump" href="#quiz-title">5問の確認問題</a>があります。') + '</p>' +
+    return '<p class="guide">' + (en ? 'Short texts and diagrams explain how the lock works. Check what you have read with the <a class="quiz-jump" href="#panel-quiz">twenty-one questions in “Quiz”</a>.' : '図と短い文で、錠前の仕組みを説明します。読んだことは、<a class="quiz-jump" href="#panel-quiz">「確認問題」の21問</a>で確かめられます。') + '</p>' +
       groupHTML +
-      '<section class="card quiz" aria-labelledby="quiz-title"><h2 id="quiz-title" tabindex="-1">' + (en ? 'Check your understanding' : '確認問題') + '</h2>' +
-      '<p class="small">' + (en ? 'Choose one of the three answers. If you get one wrong, you can choose again as many times as you like.' : '3つの中から1つ選んでください。まちがえても、何度でも選び直せます。') + '</p>' +
-      quizHTML +
-      '<div class="quiz-end"><p id="quiz-score" role="status"></p><button type="button" id="quiz-reset">' + (en ? 'Start the questions over' : '最初からやり直す') + '</button></div></section>' +
       '<section class="card" aria-labelledby="sources-title"><h2 id="sources-title">' + (en ? 'This model and sources' : 'この模型と参考資料') + '</h2>' +
       '<p>' + (en ? 'This model is a fictional lock with five pairs of pins. It covers the mechanism up to the point where the plug turns. Its dimensions do not come from any real product. The diagrams were drawn for this tool.' : 'この模型は、5組のピンを持つ架空の錠前です。内筒が回るまでの仕組みを扱います。寸法は実在の製品のものではありません。図は、この教材のために描いたものです。') + '</p>' +
       '<p class="small">' + (en ? 'The Japanese terms for key cuts, their height, and pitch follow IPUSIRON’s book ハッカーの学校 鍵開けの教科書, in the section on parts of a key.' : '鍵山・高さ・ピッチの呼び方は、IPUSIRON『ハッカーの学校 鍵開けの教科書』の「鍵の部分名称」を参考にしています。') + '</p>' +
@@ -413,7 +497,8 @@
         ['Open with a key: put a key in and turn the plug',
           'Open with tools: lift the pins one at a time with a pick, strike all five at once with a pick gun, let an electric pick gun keep shaking, or strike a bump key',
           'Compare keys: change one cut and compare with the matching key',
-          'Learn: twenty-six cards and five questions']],
+          'Learn: twenty-six cards',
+          'Quiz: twenty-one questions with three choices each, in four groups']],
       ['Moving the key and the pick',
         ['Key: drag the key in the diagram left or right. The “Insert key” button moves it too',
           'Plug: when the key is all the way in and all five pins are lined up, “Turn the plug” turns it. Press “Turn back” before pulling the key out',
@@ -455,7 +540,8 @@
         ['鍵で開ける：鍵を入れて内筒を回す',
           '道具で開ける：ピックでピンを1本ずつ押し上げる。ピックガンで5本を一度にたたく。電動ピックガンで針を震わせ続ける。バンプキーをたたく',
           '鍵を比べる：鍵山を1か所だけ変えて、合う鍵と見比べる',
-          '座学：26枚のカードと5問の確認問題']],
+          '座学：26枚のカード',
+          '確認問題：3つの中から選ぶ21問。4つの区分に分けてある']],
       ['鍵とピックの動かし方',
         ['鍵：図の鍵を左右にドラッグする。「鍵を入れる」のボタンでも動く',
           '内筒：鍵を奥まで入れてピンが5本そろうと、「内筒を回す」で回せる。鍵を抜く前に「元に戻す」を押す',
@@ -501,5 +587,6 @@
   }
 
   if (cards.ja.length !== cards.en.length) throw new Error('Both languages need the same cards.');
-  root.PinContent = Object.freeze({ learning: learning, help: help, quiz: quiz, cardCount: cards.ja.length });
+  if (quizzes.ja.length !== quizzes.en.length) throw new Error('Both languages need the same questions.');
+  root.PinContent = Object.freeze({ learning: learning, help: help, quiz: quiz, quizPage: quizPage, quizGroups: quizGroups, cardCount: cards.ja.length });
 }(typeof globalThis === 'object' ? globalThis : this));

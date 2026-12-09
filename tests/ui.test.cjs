@@ -72,7 +72,7 @@ function boot(lang, options = {}) {
   const drawn = [];
   context.PinDiagrams = { renderSide(svg, state) { drawn.push(state); }, renderFront() {}, renderTop() {}, renderKey() {}, renderLearning() {} };
   vm.runInContext(read('app.js'), context, { filename: 'app.js' });
-  return { requested, listeners, elements, markup: () => markup, drawn };
+  return { requested, listeners, elements, markup: () => markup, drawn, content: context.PinContent };
 }
 
 const idsIn = markup => [...markup.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
@@ -268,31 +268,77 @@ test('under a finger the pick slider rests where the driver pin stays up; arrow 
   assert.equal(page.elements.get('tool-title').textContent, '上げすぎです');
 });
 
-test('a wrong answer points to a card, can be tried again, and only first tries count', () => {
+test('a wrong answer points to a card in the Learn tab, the card leads back to the question, and only first tries count', () => {
   const page = boot('ja');
   const click = id => page.listeners.get(id + ':click')({ target: { closest() { return null; } }, preventDefault() {} });
   const item = q => page.elements.get('quiz-q-' + q).dataset.result;
+  const shown = tab => page.elements.get('panel-' + tab).hidden === false;
+  const link = (href, back) => ({ target: { closest() {
+    return { classList: { contains: name => name === (back ? 'quiz-back' : '') }, getAttribute() { return href; }, closest() { return null; } };
+  } }, preventDefault() {} });
+  click('tab-quiz');
+  assert.ok(shown('quiz') && !shown('learn'));
   assert.equal(item(0), 'none');
-  assert.equal(page.elements.get('quiz-score').textContent, '正解した問題：0/5問');
+  assert.equal(page.elements.get('quiz-score').textContent, '正解した問題：0/21問');
   click('quiz-opt-0-1');
   assert.equal(item(0), 'wrong');
   assert.equal(page.elements.get('quiz-mark-0-1').textContent, '×');
   assert.equal(page.elements.get('quiz-mark-0-0').textContent, '');
+  // The card to read is in the Learn tab, with a way back to the question.
   click('quiz-review-0');
-  assert.equal(page.elements.get('theory-back-03').hidden, false);
-  assert.equal(page.elements.get('theory-back-03').textContent, '問1に戻る');
+  assert.ok(shown('learn') && !shown('quiz'));
+  assert.equal(page.elements.get('theory-back-01').hidden, false);
+  assert.equal(page.elements.get('theory-back-01').textContent, '問1に戻る');
   assert.equal(page.elements.get('theory-back-04').hidden, true);
+  page.listeners.get('panel-learn:click')(link('#panel-quiz', true));
+  assert.ok(shown('quiz') && !shown('learn'));
+  assert.equal(page.elements.get('theory-back-01').hidden, true);
   click('quiz-opt-0-0');
   assert.equal(item(0), 'right');
   assert.equal(page.elements.get('quiz-mark-0-0').textContent, '○');
   // A solved question ignores further choices.
   click('quiz-opt-0-2');
   assert.equal(page.elements.get('quiz-mark-0-2').textContent, '');
-  for (const id of ['quiz-opt-1-1', 'quiz-opt-2-2', 'quiz-opt-3-1', 'quiz-opt-4-2']) click(id);
-  assert.equal(page.elements.get('quiz-score').textContent, '1回目の答えで正解：5問中4問');
+  const answers = page.content.quiz('ja');
+  answers.slice(1).forEach((answer, i) => click('quiz-opt-' + (i + 1) + '-' + answer.correct));
+  assert.equal(page.elements.get('quiz-score').textContent, '1回目の答えで正解：21問中20問');
   click('quiz-reset');
   assert.equal(item(0), 'none');
-  assert.equal(page.elements.get('quiz-score').textContent, '正解した問題：0/5問');
+  assert.equal(page.elements.get('quiz-score').textContent, '正解した問題：0/21問');
+  // The guide of the Learn tab leads to the quiz tab.
+  click('tab-learn');
+  page.listeners.get('panel-learn:click')(link('#panel-quiz', false));
+  assert.ok(shown('quiz'));
+});
+
+test('five tabs: the quiz is right of Learn, the arrow keys, Home and End move along them, and a language change keeps the tab', () => {
+  for (const lang of ['ja', 'en']) {
+    const page = boot(lang);
+    const ja = lang === 'ja';
+    const markup = page.markup();
+    const nav = markup.slice(markup.indexOf('<nav class="tabs"'), markup.indexOf('</nav>'));
+    assert.deepEqual([...nav.matchAll(/id="tab-([a-z]+)"/g)].map(m => m[1]), ['key', 'tool', 'compare', 'learn', 'quiz']);
+    // The accessible name is the full name; the short name is only shown below 360px.
+    assert.deepEqual([...nav.matchAll(/aria-label="([^"]+)"><span class="tab-long" aria-hidden="true">/g)].map(m => m[1]),
+      ja ? ['鍵で開ける', '道具で開ける', '鍵を比べる', '座学', '確認問題'] : ['Open with a key', 'Open with tools', 'Compare keys', 'Learn', 'Quiz']);
+    assert.deepEqual([...nav.matchAll(/<span class="tab-short" aria-hidden="true">([^<]+)<\/span>/g)].map(m => m[1]),
+      ja ? ['鍵', '道具', '比べる', '座学', '問題'] : ['Key', 'Tools', 'Compare', 'Learn', 'Quiz']);
+    assert.match(markup, /<section id="panel-quiz" class="panel" role="tabpanel" aria-labelledby="tab-quiz">/);
+    const shown = () => ['key', 'tool', 'compare', 'learn', 'quiz'].filter(tab => page.elements.get('panel-' + tab).hidden === false);
+    const key = (tab, name) => page.listeners.get('tab-' + tab + ':keydown')({ key: name, preventDefault() {} });
+    key('learn', 'ArrowRight'); assert.deepEqual(shown(), ['quiz']);
+    key('quiz', 'ArrowRight'); assert.deepEqual(shown(), ['key']);
+    key('key', 'ArrowLeft'); assert.deepEqual(shown(), ['quiz']);
+    key('quiz', 'Home'); assert.deepEqual(shown(), ['key']);
+    key('key', 'End'); assert.deepEqual(shown(), ['quiz']);
+    page.listeners.get('language:click')();
+    assert.deepEqual(shown(), ['quiz']);
+  }
+  const css = read('style.css');
+  assert.match(css, /\.tab-short\{display:none\}/);
+  assert.match(css, /@media\(max-width:359px\)\{\.tab-long\{display:none\}\.tab-short\{display:inline\}\}/);
+  // The switch is CSS only: the template writes both names for every width.
+  assert.ok(read('app.js').includes('<span class="tab-long" aria-hidden="true">${U(ja,en)}</span><span class="tab-short" aria-hidden="true">${U(shortJa,shortEn)}</span>'));
 });
 
 test('a link from one card to another leaves a way back to the first card', () => {
@@ -304,7 +350,7 @@ test('a link from one card to another leaves a way back to the first card', () =
   panel(link('#theory-21', false, 'theory-03'));
   assert.equal(page.elements.get('theory-back-21').hidden, false);
   assert.equal(page.elements.get('theory-back-21').textContent, 'カード03に戻る');
-  panel(link('#quiz-title', true));
+  panel(link('#panel-quiz', true));
   assert.equal(page.elements.get('theory-back-21').hidden, true);
   // The last card has a way back too.
   panel(link('#theory-26', false, 'theory-03'));
@@ -330,7 +376,7 @@ test('the comparison tab and the cards on how the lock opens use the plain words
   const markup = page.markup();
   const compare = markup.slice(markup.indexOf('<section id="panel-compare"'), markup.indexOf('<section id="panel-learn"'));
   const opening = markup.slice(markup.indexOf('id="theory-01"'), markup.indexOf('aria-labelledby="theory-group-3"'));
-  const quiz = markup.slice(markup.indexOf('id="quiz-title"'), markup.indexOf('id="sources-title"'));
+  const quiz = markup.slice(markup.indexOf('<section id="panel-quiz"'), markup.indexOf('</main>'));
   const help = markup.slice(markup.indexOf('<dialog id="help"'));
   for (const part of [compare, opening, quiz, help]) {
     assert.ok(part.length > 200);

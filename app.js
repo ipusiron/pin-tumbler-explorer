@@ -3,6 +3,9 @@
   const C = globalThis.PinCore, D = globalThis.PinDiagrams;
   const $ = (id) => document.getElementById(id);
   const presets = { A: [3, 5, 1, 4, 3], B: [3, 5, 2, 4, 3], C: [3, 5, 3, 4, 3] };
+  // The tabs: id, name (Japanese, English), and the short name shown below
+  // 360px wide (Japanese, English). The full name is always read aloud.
+  const TABS = [['key','鍵で<wbr>開ける','Open with a&nbsp;key','鍵','Key'],['tool','道具で<wbr>開ける','Open with tools','道具','Tools'],['compare','鍵を<wbr>比べる','Compare keys','比べる','Compare'],['learn','座学','Learn','座学','Learn'],['quiz','確認問題','Quiz','問題','Quiz']];
   const read = (key, allowed, fallback) => {
     try { const value = localStorage.getItem('pin-tumbler-' + key); return allowed.includes(value) ? value : fallback; }
     catch (_) { return fallback; }
@@ -46,7 +49,7 @@
     // Questions: wrong choices so far, whether it is solved, and whether the
     // first choice was right. quizBack is the question or the card that a card
     // was opened from.
-    quiz: [0, 1, 2, 3, 4].map(() => ({ wrong: [], right: false, first: false })), quizBack: null
+    quiz: globalThis.PinContent.quiz('ja').map(() => ({ wrong: [], right: false, first: false })), quizBack: null
   };
   let raf = 0, last = null, toolDrag = null, keyDrag = null;
   // A drag has just ended: the click that may follow must not choose a pin.
@@ -124,7 +127,7 @@
     $('app').innerHTML = `
       <header><div class="header-inner"><div class="header-copy"><h1>Pin Tumbler Explorer</h1><p class="subtitle">${U('鍵とピンの動きで<wbr>わかる錠前の仕組み', 'Explore how keys, pins, and a lock work together')}</p></div><div class="header-actions">${button('language', state.lang === 'ja' ? 'EN' : 'JA', state.lang === 'ja' ? 'EN' : 'JA')}${button('theme', state.theme === 'dark' ? '☀' : '☾', state.theme === 'dark' ? '☀' : '☾', 'icon-button')}${button('help-open', '?', '?', 'icon-button')}</div></div></header>
       <main>
-      <nav class="tabs" role="tablist" aria-label="${U('学習内容', 'Explore')}">${[['key','鍵で<wbr>開ける','Open with a&nbsp;key'],['tool','道具で<wbr>開ける','Open with tools'],['compare','鍵を<wbr>比べる','Compare keys'],['learn','座学','Learn']].map(([id,ja,en])=>`<button role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${state.tab===id}" tabindex="${state.tab===id?0:-1}">${U(ja,en)}</button>`).join('')}</nav>
+      <nav class="tabs" role="tablist" aria-label="${U('学習内容', 'Explore')}">${TABS.map(([id,ja,en,shortJa,shortEn])=>`<button role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${state.tab===id}" tabindex="${state.tab===id?0:-1}" aria-label="${U(ja,en).replace(/<wbr>/g,'').replace(/&nbsp;/g,' ')}"><span class="tab-long" aria-hidden="true">${U(ja,en)}</span><span class="tab-short" aria-hidden="true">${U(shortJa,shortEn)}</span></button>`).join('')}</nav>
       <section id="panel-key" class="panel" role="tabpanel" aria-labelledby="tab-key">
         <div class="card flow">
           <p class="guide">${U('合う鍵を入れると、なぜ錠前は開くのでしょうか。図の鍵を右へ動かして、ピンの動きを見てください。', 'Why does a lock open with the right key? Move the key in the diagram to the right and watch the pins.')}</p>
@@ -227,6 +230,7 @@
         </div>
       </section>
       <section id="panel-learn" class="panel" role="tabpanel" aria-labelledby="tab-learn">${globalThis.PinContent.learning(state.lang)}</section>
+      <section id="panel-quiz" class="panel" role="tabpanel" aria-labelledby="tab-quiz">${globalThis.PinContent.quizPage(state.lang)}</section>
       </main><footer><p>© 2026 IPUSIRON</p><div class="footer-links"><a href="https://hackinglab.online/" target="_blank" rel="noopener noreferrer">${U('ハッキング・ラボ・オンライン','Hacking Lab Online')}</a><span class="footer-separator" aria-hidden="true"></span><a href="https://github.com/ipusiron/pin-tumbler-explorer" target="_blank" rel="noopener noreferrer">GitHub</a></div></footer>
       <dialog id="help" aria-labelledby="help-title"><div class="dialog-head"><h2 id="help-title">${U('使い方','Help')}</h2><button id="help-close" type="button" class="icon-button" aria-label="${U('ヘルプを閉じる','Close help')}">×</button></div>${globalThis.PinContent.help(state.lang)}</dialog>`;
     $('theme').setAttribute('aria-label', U(state.theme==='dark'?'ライトモードに切り替える':'ダークモードに切り替える',state.theme==='dark'?'Switch to light mode':'Switch to dark mode'));
@@ -889,7 +893,7 @@
     on('help-close','click',()=>$('help').close());on('help','close',()=>$('help-open').focus());
     // A press on the dimmed page around the help closes it as well.
     on('help','click',e=>{const box=$('help').getBoundingClientRect();if(e.target===$('help')&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom))$('help').close();});
-    const tabs=['key','tool','compare','learn'];
+    const tabs=TABS.map(tab=>tab[0]);
     tabs.forEach((tab,i)=>{on('tab-'+tab,'click',()=>switchTab(tab));on('tab-'+tab,'keydown',e=>{let target;if(e.key==='ArrowRight')target=tabs[(i+1)%tabs.length];if(e.key==='ArrowLeft')target=tabs[(i+tabs.length-1)%tabs.length];if(e.key==='Home')target=tabs[0];if(e.key==='End')target=tabs[tabs.length-1];if(target){e.preventDefault();switchTab(target,true);}});});
     Object.keys(presets).forEach(name=>on('key-'+name,'click',()=>selectKey(name,presets[name])));
     for(let i=0;i<5;i++){
@@ -986,7 +990,7 @@
         // The visible message is switched with CSS; this one is read aloud.
         $('quiz-feedback-'+q).textContent=$('quiz-q-'+q).querySelector(record.right?'.quiz-right':'.quiz-wrong span').textContent;
       });
-      on('quiz-review-'+q,'click',event=>{event.preventDefault();state.quizBack={card:answer.card,q};renderQuiz();showCard(answer.card);});
+      on('quiz-review-'+q,'click',event=>{event.preventDefault();state.quizBack={card:answer.card,q};switchTab('learn');renderQuiz();showCard(answer.card);});
     });
     on('quiz-reset','click',()=>{
       state.quiz.forEach(record=>{record.wrong=[];record.right=false;record.first=false;});state.quizBack=null;renderQuiz();
@@ -1002,10 +1006,10 @@
         const back=state.quizBack||{q:0};
         state.quizBack=null;renderQuiz();
         if(back.from)showCard(back.from);
-        else{const item=$('quiz-q-'+back.q);item.scrollIntoView({block:'start'});item.focus({preventScroll:true});}
-      }else if(link.getAttribute('href')==='#quiz-title'){
+        else{switchTab('quiz');const item=$('quiz-q-'+back.q);item.scrollIntoView({block:'start'});item.focus({preventScroll:true});}
+      }else if(link.getAttribute('href')==='#panel-quiz'){
         event.preventDefault();
-        $('quiz-title').scrollIntoView({block:'start'});$('quiz-title').focus({preventScroll:true});
+        switchTab('quiz');$('quiz-title').focus({preventScroll:true});
       }else if(/^#theory-\d\d$/.test(link.getAttribute('href'))){
         event.preventDefault();
         const number=link.getAttribute('href').slice(8),from=link.closest('.theory-card');
@@ -1027,9 +1031,9 @@
         setText(`quiz-note-${q}-${j}`,right?U('（正解）',' (correct)'):wrong?U('（ちがう）',' (not this one)'):'');
       }
     });
-    const solved=state.quiz.filter(record=>record.right).length,first=state.quiz.filter(record=>record.first).length;
-    setText('quiz-score',solved<5?U(`正解した問題：${solved}/5問`,`Solved: ${solved} of 5`):
-      U(`1回目の答えで正解：5問中${first}問`,`Right on the first try: ${first} of 5`)+(first===5?U('。全問正解です。','. A perfect score.'):''));
+    const total=state.quiz.length,solved=state.quiz.filter(record=>record.right).length,first=state.quiz.filter(record=>record.first).length;
+    setText('quiz-score',solved<total?U(`正解した問題：${solved}/${total}問`,`Solved: ${solved} of ${total}`):
+      U(`1回目の答えで正解：${total}問中${first}問`,`Right on the first try: ${first} of ${total}`)+(first===total?U('。全問正解です。','. A perfect score.'):''));
     for(let n=1;n<=globalThis.PinContent.cardCount;n++){
       const number=String(n).padStart(2,'0'),show=state.quizBack!==null&&state.quizBack.card===number;
       $('theory-back-'+number).hidden=!show;
@@ -1115,7 +1119,7 @@
       crop:!wide.matches,tall:small.matches,tight:narrow.matches,large:true,markSelected:wide.matches||state.frontSeen,showBlockers:state.insertion===1,hint:state.insertion===0&&keyMovable&&!state.playing};
     const panel=$('panel-key');
     panel.dataset.insertion=state.insertion;panel.dataset.angle=state.angle;panel.dataset.phase=state.phase;panel.dataset.playing=state.playing;panel.dataset.aligned=model.alignedCount;
-    ['key','tool','compare','learn'].forEach(tab=>{$('panel-'+tab).hidden=tab!==state.tab;$('tab-'+tab).setAttribute('aria-selected',state.tab===tab);$('tab-'+tab).tabIndex=state.tab===tab?0:-1;});
+    TABS.forEach(([tab])=>{$('panel-'+tab).hidden=tab!==state.tab;$('tab-'+tab).setAttribute('aria-selected',state.tab===tab);$('tab-'+tab).tabIndex=state.tab===tab?0:-1;});
     for(const name of Object.keys(presets)){
       $('key-'+name).setAttribute('aria-pressed',state.preset===name);$('key-'+name).disabled=!keyMovable;
       setText('key-result-'+name,state.tried[name]?keyResult(presets[name]):U('まだ試して​いません','Not tried yet'));

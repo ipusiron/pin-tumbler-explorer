@@ -14,7 +14,7 @@ Pin Tumbler Explorer is a teaching tool with moving diagrams that shows how a pi
 Move the key and the pick (a thin rod that pushes the pins up) in the diagrams yourself to see why the lock opens with the right key and why it can open with no key.
 Switch to a pick gun (a tool whose needle strikes the pins when you pull the trigger) to strike all five pins at once, to an electric pick gun (a tool whose needle keeps shaking while it is switched on) to leave the driver pins up one at a time, or to a bump key (a key with every cut at the lowest height) to strike.
 With the pick, one driver pin can be replaced by an anti-picking pin with a narrow waist (a spool pin or a mushroom pin), to see the false set, where the plug turns a tiny bit, and the counter-rotation, where the plug is pushed back.
-You can also compare a key that differs at just one cut, read twenty-six illustrated cards, and answer five questions.
+You can also compare a key that differs at just one cut, read twenty-six illustrated cards, and answer twenty-one questions.
 
 ## 🌐 Demo
 
@@ -40,12 +40,14 @@ For local use, open [index.html](index.html) from this folder in your browser.
 | Open with a key | Insert keys A, B, and C and watch the pins rise and fall along the cuts. When all five pins are lined up, turn the plug with a button. Change the cut heights to make your own key |
 | Open with tools | Apply tension (a turning force) and push the pins up one at a time with a pick. A top view shows why just one pin gets pinched first. Choose Pick gun under Tool to strike all five pins at once and compare the strengths Weak, Normal, and Strong. Choose Electric to watch a shaking needle leave the driver pins up one at a time. Choose Bump key to strike the head of a bump key whose shoulder and tip are filed down a little, with a thin rubber ring on its shoulder, and open the lock by turning the key lightly (the minimal-movement method). Card 13 in Learn explains the tools of the bump key, card 14 the two ways to strike, cards 15 and 16 the principle and the method, and card 17 the other method of pulling the key back one pin. With the pick, choose Spool or Mushroom under Pin, and driver pin 2 becomes an anti-picking pin, so you can see the false set and the counter-rotation. Cards 18 to 20 in Learn explain the shapes of the pins, the false set, and the counter-rotation, and card 21 how they relate to the tools that strike the pins |
 | Compare keys | Change just one cut and compare the key with the matching key side by side. Try the changed key in the "Open with a key" tab |
-| Learn | Twenty-six illustrated cards (five on how the lock opens, sixteen on opening with tools, five on words for the shape of a key) and five questions with three choices each. A list of words to check comes before the cards on the shape of a key |
+| Learn | Twenty-six illustrated cards (five on how the lock opens, sixteen on opening with tools, five on words for the shape of a key). A list of words to check comes before the cards on the shape of a key |
+| Quiz | Twenty-one questions with three choices each (four on the names of the parts, four on how the lock opens, ten on opening with tools, three on words for the shape of a key). A wrong answer does not show the answer; it links to the card to read |
 
 - Controls inside the diagrams: drag the key left and right, drag the pick in any direction, select the numbered circles 1 to 5, press the pick gun (its trigger), drag the electric pick gun in any direction and press its red knob (the switch), and drag the bump key left and right and press the head of the key or the bump hammer (strike)
 - Few buttons: the "Open with a key" tab has two, Insert key / Pull key out and Turn the plug / Turn back. While something is moving, the button you pressed becomes Stop
 - Status text: right under the diagram, it says what just happened and what to do next, with the reason added in an “Aha” note of one or two sentences
 - Folded sections: a key position slider, speed (slow, normal, fast), cut editing, pick height, turning direction and hole offsets, and the speed of the pick gun, the electric pick gun, and the bump key, the colors and marks in the "Open with tools" diagrams (“Legend (colors and marks)”), and how to operate each tool and what this model simplifies (“How to operate, and what this model simplifies”)
+- Tabs on a narrow screen: below 360px wide, the tabs show short names, Key, Tools, Compare, Learn, and Quiz. Screen readers still read the full names
 - Japanese and English, light and dark modes
 - Keyboard operation, with support for the operating system's reduced-motion setting
 

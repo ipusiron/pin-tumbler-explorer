@@ -5,8 +5,8 @@ slug: pin-tumbler-explorer
 title: "Pin Tumbler Explorer"
 subtitle_ja: "鍵とピンの動きでわかる錠前の仕組み"
 subtitle_en: "Explore how keys, pins, and a lock work together"
-description_ja: "ピンタンブラー錠が合う鍵で開く理由と、鍵がなくても開く理由を、動く図で確かめる教材です。図の中の鍵とピックを自分で動かせます。ピックガンで5本のピンを一度にたたく実験、電動ピックガンで1本ずつ上ピンを残す実験、バンプキーをたたく実験、アンチピッキングピンをピックで押し上げる実験、1か所だけ形の違う鍵との見比べ、穴のずれを上から見た図、26枚の座学カードと5問の確認問題があります。"
-description_en: "A teaching tool with moving diagrams that shows why a pin tumbler lock opens with the right key and why it can open with no key. Move the key and the pick in the diagrams yourself, strike all five pins at once with a pick gun, leave the driver pins up one at a time with an electric pick gun, strike a bump key, push up an anti-picking pin with the pick, compare a key that differs at one cut, look at the hole offsets from above, and study twenty-six illustrated cards with five questions."
+description_ja: "ピンタンブラー錠が合う鍵で開く理由と、鍵がなくても開く理由を、動く図で確かめる教材です。図の中の鍵とピックを自分で動かせます。ピックガンで5本のピンを一度にたたく実験、電動ピックガンで1本ずつ上ピンを残す実験、バンプキーをたたく実験、アンチピッキングピンをピックで押し上げる実験、1か所だけ形の違う鍵との見比べ、穴のずれを上から見た図、26枚の座学カードと21問の確認問題があります。"
+description_en: "A teaching tool with moving diagrams that shows why a pin tumbler lock opens with the right key and why it can open with no key. Move the key and the pick in the diagrams yourself, strike all five pins at once with a pick gun, leave the driver pins up one at a time with an electric pick gun, strike a bump key, push up an anti-picking pin with the pick, compare a key that differs at one cut, look at the hole offsets from above, and study twenty-six illustrated cards with twenty-one questions."
 category_ja:
   - 物理的セキュリティ
 category_en:
@@ -41,7 +41,7 @@ Pin Tumbler Explorerは、家のドアなどに広く使われているピンタ
 合う鍵を入れるとなぜ開くのか、鍵がなくてもなぜ開くのかを、図の中の鍵とピック（ピンを押し上げる細い棒）を自分で動かして確かめられます。
 ピックガン（引き金を引くと、先の針がピンをたたく道具）に切り替えて5本のピンを一度にたたく実験や、電動ピックガン（スイッチを入れると針が震え続ける道具）で上ピンを1本ずつ残す実験、バンプキー（鍵山を全部いちばん低く切った鍵）をたたく実験もできます。
 ピックでは、上ピンの1本を腰のくびれたアンチピッキングピン（スプールピン・マッシュルームピン）に替えて、内筒がわずかに回るフォールスセットと、押し戻されるカウンターローテーションを見られます。
-1か所だけ形の違う鍵との見比べ、26枚の座学カード、5問の確認問題もあります。
+1か所だけ形の違う鍵との見比べ、26枚の座学カード、21問の確認問題もあります。
 
 ## 🌐 デモページ
 
@@ -67,12 +67,14 @@ Pin Tumbler Explorerは、家のドアなどに広く使われているピンタ
 | 鍵で開ける | 鍵A・B・Cを入れ、鍵山に沿って上下するピンを見る。5本のピンがそろったら、ボタンで内筒を回す。鍵山の高さを変えて自分の鍵も作れる |
 | 道具で開ける | テンション（回す力）をかけ、ピックでピンを1本ずつ押し上げる。1本だけが先に挟まれる理由を、上から見た図で確かめる。「道具」で「ピックガン」に切り替えると、ピックガンで5本のピンを一度にたたき、強さ（弱い・ふつう・強い）による違いを見比べられる。「電動」に切り替えると、震え続ける針で上ピンが1本ずつ残る様子を見られる。「バンプ」に切り替えると、肩と先を少し削り、肩に薄いゴムの輪を付けたバンプキーの頭をたたき、鍵を軽く回して開ける（プッシュ型）。バンプキーの道具は座学のカード13、2つのたたき方はカード14、原理と仕組みはカード15・16で、もう1つのプル型（1段引いてたたく）はカード17で説明する。ピックのときは「ピン」で「スプール」か「マッシュルーム」を選ぶと、2番の上ピンがアンチピッキングピンになり、フォールスセットとカウンターローテーションを見られる。ピンの形は座学のカード18、フォールスセットはカード19、カウンターローテーションはカード20で、たたいて開ける道具との関係はカード21で説明する |
 | 鍵を比べる | 鍵山を1か所だけ変え、合う鍵と並べて見比べる。変えた鍵は「鍵で開ける」タブで試せる |
-| 座学 | 図付きのカード26枚（開く仕組み5枚、道具で開ける16枚、鍵の形を読む言葉5枚）と、3つの中から選ぶ確認問題5問。鍵の形を読む言葉の前に、先に確かめる言葉の一覧がある |
+| 座学 | 図付きのカード26枚（開く仕組み5枚、道具で開ける16枚、鍵の形を読む言葉5枚）。鍵の形を読む言葉の前に、先に確かめる言葉の一覧がある |
+| 確認問題 | 3つの中から選ぶ21問（部品の名前4問、開く仕組み4問、道具で開ける10問、鍵の形を読む言葉3問）。まちがえたときは答えを出さず、読むカードへのリンクを出す |
 
 - 図の中で直接動かす操作：鍵の左右のドラッグ、ピックの上下左右のドラッグ、番号の丸1〜5、ピックガンの本体（引き金）、電動ピックガンの上下左右のドラッグと赤いつまみ（スイッチ）、バンプキーの左右のドラッグと、鍵の頭とバンプハンマー（たたく）
 - 少ないボタン：「鍵で開ける」タブのボタンは「鍵を入れる／鍵を抜く」と「内筒を回す／元に戻す」の2つ。動いている間は、押したボタンが「止める」に替わる
 - 状態の文：いま起きたことと次にすることを図のすぐ下に表示し、理由を「なるほど」の1〜2文で添える
 - 畳んだ欄：鍵の位置のスライダー、動きの速さ（ゆっくり・ふつう・はやい）、鍵山の編集、ピックの高さ、回す向きと穴のずれ方、ピックガン・電動ピックガン・バンプキーの動きの速さ、「道具で開ける」の図の色と印（「凡例（色と印）」）、道具ごとの操作の説明と、この模型で簡単にした所（「操作と、この模型で簡単にした所」）
+- 狭い画面のタブ：幅360px未満では、タブの名前を「鍵」「道具」「比べる」「座学」「問題」と短く表示する。読み上げは元の名前のまま
 - 日本語と英語、ライトモードとダークモード
 - キーボードでの操作、OSの動きを減らす設定への対応
 

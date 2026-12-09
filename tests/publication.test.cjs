@@ -70,21 +70,26 @@ test('all learning and quiz destinations exist in both rendered language edition
     assert.match(html.slice(html.indexOf('id="theory-13"'), html.indexOf('id="theory-14"')), /href="#theory-14"/);
     assert.doesNotMatch(html.slice(html.indexOf('id="theory-13"'), html.indexOf('id="theory-14"')), /href="#theory-17"|プル型|pulling back/);
     assert.match(html.slice(html.indexOf('id="theory-03"'), html.indexOf('id="theory-04"')), /href="#theory-23"/);
-    assert.equal((html.match(/<fieldset class="quiz-item"/g) || []).length, 5);
-    assert.equal((html.match(/class="quiz-option"/g) || []).length, 15);
-    assert.equal((html.match(/class="quiz-feedback sr-only"/g) || []).length, 5);
+    // The questions are in their own tab, not at the end of the cards.
+    assert.doesNotMatch(html, /class="quiz-item"|id="quiz-score"|id="quiz-reset"/);
+    const page = context.PinContent.quizPage(lang);
+    assert.equal((page.match(/<fieldset class="quiz-item"/g) || []).length, 21);
+    assert.equal((page.match(/class="quiz-option"/g) || []).length, 63);
+    assert.equal((page.match(/class="quiz-feedback sr-only"/g) || []).length, 21);
     const links = [...html.matchAll(/href="#(theory-\d+)"/g)].map(m => m[1]);
     assert.ok(links.length >= 6);
     for (const id of links) assert.ok(cards.includes(id), id);
-    for (const [, id] of html.matchAll(/href="#([a-z][^"]*)"/g)) assert.ok(html.includes('id="' + id + '"'), id);
+    // The guide and the way back from a card lead to the quiz tab.
+    for (const [, id] of html.matchAll(/href="#([a-z][^"]*)"/g)) assert.ok(html.includes('id="' + id + '"') || id === 'panel-quiz', id);
     // Each question sends a wrong answer to the card that explains it.
     const answers = context.PinContent.quiz(lang);
-    assert.equal(answers.length, 5);
+    assert.equal(answers.length, 21);
     answers.forEach((answer, i) => {
       assert.ok([0, 1, 2].includes(answer.correct));
-      assert.ok(html.includes('id="quiz-review-' + i + '" href="#theory-' + answer.card + '"'), 'question ' + (i + 1));
+      assert.ok(page.includes('id="quiz-review-' + i + '" href="#theory-' + answer.card + '"'), 'question ' + (i + 1));
+      assert.ok(cards.includes('theory-' + answer.card), 'question ' + (i + 1));
     });
-    assert.equal(answers.map(answer => answer.card).join(' '), '03 04 04 07 05');
+    assert.equal(answers.map(answer => answer.card).join(' '), '01 02 02 03 03 04 04 05 07 08 04 10 11 12 13 16 19 21 22 24 25');
     // The card a question points to has to contain the fact the question asks about.
     const card04 = html.slice(html.indexOf('id="theory-04"'), html.indexOf('id="theory-05"'));
     assert.match(card04, lang === 'en' ? /3,125 different keys/ : /3125通り/);
@@ -143,7 +148,7 @@ test('the group of cards on the words for a key lists the words to know first, a
     const lead = html.slice(html.indexOf('id="theory-group-3"'), html.indexOf('id="theory-22"'));
     assert.equal((lead.match(/<li>/g) || []).length, 9, lang);
     assert.match(lead, lang === 'en' ? /Cut: a notch where a pin rests/ : /鍵山：ピンが当たる刻み。まわりより低くへこんだ所も「鍵山」と呼ぶ/);
-    assert.match(html.slice(0, html.indexOf('<section')), /<a class="quiz-jump" href="#quiz-title">/);
+    assert.match(html.slice(0, html.indexOf('<section')), /<a class="quiz-jump" href="#panel-quiz">/);
   }
 });
 
@@ -198,14 +203,16 @@ test('both README files state the number of cards, questions, and keys that the 
   vm.runInNewContext(read('content.js'), context);
   const cards = (context.PinContent.learning('ja').match(/<article /g) || []).length;
   const questions = context.PinContent.quiz('ja').length;
-  assert.deepEqual([cards, questions], [26, 5]);
+  assert.deepEqual([cards, questions], [26, 21]);
   const ja = read('README.md'), en = read('README.en.md');
-  assert.match(ja, /26枚の座学カード、5問の確認問題/);
-  assert.match(ja, /カード26枚（開く仕組み5枚、道具で開ける16枚、鍵の形を読む言葉5枚）と、3つの中から選ぶ確認問題5問/);
-  assert.match(en, /twenty-six illustrated cards, and answer five questions/);
-  assert.match(en, /Twenty-six illustrated cards \(five on how the lock opens, sixteen on opening with tools, five on words for the shape of a key\) and five questions with three choices each/);
-  assert.match(ja, /^description_ja: ".*26枚の座学カードと5問の確認問題/m);
-  assert.match(ja, /^description_en: ".*twenty-six illustrated cards with five questions/m);
+  assert.match(ja, /26枚の座学カード、21問の確認問題/);
+  assert.match(ja, /カード26枚（開く仕組み5枚、道具で開ける16枚、鍵の形を読む言葉5枚）。/);
+  assert.match(ja, /\| 確認問題 \| 3つの中から選ぶ21問（部品の名前4問、開く仕組み4問、道具で開ける10問、鍵の形を読む言葉3問）/);
+  assert.match(en, /twenty-six illustrated cards, and answer twenty-one questions/);
+  assert.match(en, /Twenty-six illustrated cards \(five on how the lock opens, sixteen on opening with tools, five on words for the shape of a key\)\. /);
+  assert.match(en, /\| Quiz \| Twenty-one questions with three choices each \(four on the names of the parts, four on how the lock opens, ten on opening with tools, three on words for the shape of a key\)/);
+  assert.match(ja, /^description_ja: ".*26枚の座学カードと21問の確認問題/m);
+  assert.match(ja, /^description_en: ".*twenty-six illustrated cards with twenty-one questions/m);
   // Old totals do not remain (16枚 is the number of cards on opening with tools).
   assert.doesNotMatch(ja + en, /1[0-57-9]枚|(?<!道具で開ける)16枚|2[0-57-9]枚|\b(ten|eleven|thirteen|fourteen|fifteen|seventeen|eighteen|nineteen|twenty|twenty-one|twenty-two|twenty-three|twenty-four|twenty-five) (illustrated|cards)\b|\b(twelve|thirteen|fourteen) on opening\b/i);
   // Help gives the same number.
@@ -238,7 +245,7 @@ test('the page description for crawlers matches the text the script sets, and th
   assert.match(description, /ピンタンブラー錠/);
   const shared = html.match(/<meta property="og:description" content="([^"]+)">/)[1];
   assert.match(shared, /ピンタンブラー錠/);
-  assert.match(shared, /26枚の座学カードと5問の確認問題/);
+  assert.match(shared, /26枚の座学カードと21問の確認問題/);
   assert.match(html, /<meta property="og:image" content="https:\/\/ipusiron\.github\.io\/pin-tumbler-explorer\/assets\/screenshot1\.png">/);
   assert.ok(fs.existsSync(path.join(root, 'assets', 'screenshot1.png')));
 });
@@ -349,4 +356,58 @@ test('the card on the cut edge and the back: Japanese names in Japanese only, an
   assert.match(jaCard, /「腹」/); assert.match(jaCard, /「背中（背）」/); assert.match(jaCard, /腹とは別のもの/);
   assert.match(enCard, /the cut edge/); assert.match(enCard, /the back/); assert.match(enCard, /not the cut edge/);
   assert.doesNotMatch(enCard, /\bhara\b|\bse\b/i);
+});
+
+test('the quiz tab has twenty-one questions in four groups, each pointing to a card that states the answer', () => {
+  const context = {};
+  vm.runInNewContext(read('content.js'), context);
+  const facts = ['鍵と一緒に回ります', '鍵が下ピンを押し上げます', '上から順にバネ、上ピン、下ピン', '内筒と外筒の境目を「シアライン」と呼びます',
+    '上ピンが内筒と外筒の両方に入っているので、内筒は回りません', 'この下ピンが内筒を止めます', '3125通り', '下ピンが上へ動けないので',
+    '最初に穴のふちに当たった1本だけが', 'ピックを下げると、上ピンはバネに押されて元に戻ります', 'この下ピンが内筒を止めます',
+    '勢いが上ピンへ移って', '回す力がなければ、上ピンはバネに押されて元に戻ります', '挟まれた上ピンから順に1本ずつ上に残って',
+    '切り込みを全部いちばん深く', '鍵が奥まで入らず、たたいても下ピンが押し上がらない', 'くびれは細いので、内筒が数度回ります',
+    'くびれも含めた上ピン全体がシアラインを越えた一瞬に', '鍵山を刻む側のまっすぐな縁を「腹」', '背中（この図の下端）から', '鍵山が高い＝削る深さが小さい'];
+  for (const lang of ['ja', 'en']) {
+    const ja = lang === 'ja';
+    const page = context.PinContent.quizPage(lang);
+    const html = context.PinContent.learning(lang);
+    // Four groups, with headings made like the groups of cards.
+    const groups = page.split('<section class="theory-group"').slice(1);
+    assert.deepEqual(groups.map(part => (part.match(/<fieldset class="quiz-item"/g) || []).length), [4, 4, 10, 3]);
+    assert.deepEqual(groups.map(part => part.match(/<h2 id="quiz-group-\d">([^<]+)<\/h2>/)[1]),
+      ja ? ['部品の名前', '開く仕組み', '道具で開ける', '鍵の形を読む言葉'] : ['Names of the parts', 'How the lock opens', 'Open with tools', 'Words for the shape of a key']);
+    // The right answers: seven at each position, never three in a row at the same one.
+    const answers = context.PinContent.quiz(lang);
+    assert.deepEqual([0, 1, 2].map(k => answers.filter(a => a.correct === k).length), [7, 7, 7]);
+    for (let i = 2; i < answers.length; i++) assert.ok(!(answers[i].correct === answers[i - 1].correct && answers[i].correct === answers[i - 2].correct), 'question ' + (i + 1));
+    assert.deepEqual(answers.map(a => a.correct), context.PinContent.quiz(ja ? 'en' : 'ja').map(a => a.correct));
+    // The card each question points to states the answer.
+    if (ja) answers.forEach((answer, i) => {
+      const card = html.slice(html.indexOf('id="theory-' + answer.card + '"'), html.indexOf('</article>', html.indexOf('id="theory-' + answer.card + '"')));
+      assert.ok(card.includes(facts[i]), 'question ' + (i + 1) + ' card ' + answer.card);
+    });
+    // Questions on behavior worked out from this model say so, in the question and the reason.
+    for (const i of [15, 17]) {
+      const item = page.slice(page.indexOf('id="quiz-q-' + i + '"'), page.indexOf('</fieldset>', page.indexOf('id="quiz-q-' + i + '"')));
+      assert.equal((item.match(ja ? /この模型では/g : /In this model/gi) || []).length, 2, 'question ' + (i + 1));
+    }
+    if (ja) {
+      const legends = [...page.matchAll(/<legend>問\d+　((?:[^<]|<wbr>)+)<\/legend>/g)].map(m => m[1]);
+      // Questions keep their phrases whole too.
+      for (const text of legends) assert.ok(text.includes('<wbr>'), text);
+      assert.equal(legends.length, 21);
+      for (const text of legends) assert.match(text.replace(/<wbr>/g, ''), /か。$/, text);
+      const choices = [...page.matchAll(/<span class="quiz-choice">((?:[^<]|<wbr>)+)<\/span>/g)].map(m => m[1].replace(/<wbr>/g, ''));
+      assert.equal(choices.length, 63);
+      for (const choice of choices) assert.doesNotMatch(choice, /です$|ます$|。$/, choice);
+      // A long choice keeps its phrases whole (word-break: keep-all, with <wbr> between phrases).
+      for (const choice of [...page.matchAll(/<span class="quiz-choice">((?:[^<]|<wbr>)+)<\/span>/g)].map(m => m[1])) assert.ok(choice.replace(/<wbr>/g, '').length < 7 || choice.includes('<wbr>'), choice);
+      assert.doesNotMatch(page, /[ぁ-んァ-ヶ一-龠] [0-9A-Za-z]|[0-9A-Za-z] [ぁ-んァ-ヶ一-龠]/);
+      assert.doesNotMatch(page, /てみる|効く|走る|おすすめ/);
+    }
+    // No question asks how much to file or how hard to strike.
+    assert.doesNotMatch(page, ja ? /何mm|ミリ|力加減|どのくらいの力/ : /\bmm\b|how hard/i);
+  }
+  assert.match(context.PinContent.help('ja'), /確認問題：3つの中から選ぶ21問/);
+  assert.match(context.PinContent.help('en'), /Quiz: twenty-one questions/);
 });

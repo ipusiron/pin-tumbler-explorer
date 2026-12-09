@@ -201,3 +201,8 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 .bump-body:focus{outline:none}
 .bump-body:focus-visible [data-part=key-blade]{stroke:var(--focus);stroke-width:4px}
 .theory-card h3{word-break:keep-all;overflow-wrap:anywhere}
+/* Below 360px, the tabs show their short names; the full name is the accessible name. */
+.tab-short{display:none}
+@media(max-width:359px){.tab-long{display:none}.tab-short{display:inline}}
+.quiz-choice{word-break:keep-all;overflow-wrap:anywhere}
+.quiz-item legend{word-break:keep-all;overflow-wrap:anywhere}
