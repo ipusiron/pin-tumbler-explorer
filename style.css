@@ -126,6 +126,12 @@
 @media(min-width:480px) and (max-width:599.98px){[data-mode=gun] .status-tool{--lines:6}}
 @media(min-width:380px) and (max-width:479.98px){[data-mode=bump] .status-tool{--lines:7}}
 @media(min-width:380px) and (max-width:479.98px){:lang(ja) [data-mode=bump] .status-tool{--lines:6}}
+/* With the pick, the sentence that no pin is pinched without tension (hint on)
+   needs one more line at some widths. The height does not follow the hint, so
+   turning it on does not move the parts below. */
+@media(min-width:340px) and (max-width:379.98px){:lang(ja) [data-mode=pick] .status-tool{--lines:7}}
+@media(min-width:380px) and (max-width:479.98px){:lang(ja) [data-mode=pick] .status-tool{--lines:6}}
+@media(min-width:390px) and (max-width:479.98px){[data-mode=pick] .status-tool{--lines:7}}
 [hidden]{display:none!important}
 .status-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .custom-key{flex:0 0 auto;padding:0 .5em;border-radius:999px;background:var(--surface);color:var(--text);font-size:.75rem;font-weight:700;line-height:1.5;white-space:nowrap}

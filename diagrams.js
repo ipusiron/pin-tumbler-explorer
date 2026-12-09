@@ -942,6 +942,7 @@
       pickgun: en ? 'In a Newton’s cradle only the far ball flies out; a struck key pin stays and the driver pin jumps' : 'ニュートンのゆりかごでは反対の端の球だけが飛び、たたかれた下ピンは動かず上ピンだけが跳ねる',
       tools: en ? 'A tension wrench turns the plug; a pick lifts the pins' : 'テンションレンチは内筒を回し、ピックはピンを押し上げる',
       set: en ? 'Pushed up to the shear line, then the driver pin stays up with a gap below it' : 'シアラインまで押し上げると、上ピンが上に残り、下にすきまができる',
+      'no-tension': en ? 'With no tension, a driver pin pushed up to the shear line drops back when the pick is lowered' : 'テンションがないと、シアラインまで押し上げた上ピンも、ピックを下げると元に戻る',
       electric: en ? 'The needle keeps shaking, and the driver pins stay up one at a time' : '針が震え続け、上ピンが1本ずつ上に残っていく',
       'key-edges': en ? 'A key blank has a straight cut edge and a back; on the cut bump key, the peaks sit below where the cut edge was' : 'ブランクキーの腹と背中。刻んだバンプキーのピークは、元の腹より低い',
       'bump-tools': en ? 'A bump key with five cuts and five peaks, a thin rubber ring on its shoulder, and a bump hammer' : '切り込みとピークが5つずつのバンプキー、肩の薄いゴムの輪、バンプハンマー',
@@ -953,7 +954,7 @@
       'security-impact': en ? 'Lifted by a pick, the waist is caught at the shear line; struck, the whole driver pin jumps above it' : 'ピックで押し上げるとくびれがシアラインで挟まれ、たたくと上ピン全体がシアラインの上へ跳ねる'
     };
     if (!Object.prototype.hasOwnProperty.call(titles, example)) throw new RangeError('Unknown learning diagram.');
-    const heights = { 'key-edges': 300, 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'gun-set': 262, electric: 240, 'bump-tools': 240, 'bump-principle': 470, 'bump-pullout': 430, bump: 256, 'security-pins': 440, 'security-impact': 340 };
+    const heights = { 'key-edges': 300, 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'no-tension': 262, 'gun-set': 262, electric: 240, 'bump-tools': 240, 'bump-principle': 470, 'bump-pullout': 430, bump: 256, 'security-pins': 440, 'security-impact': 340 };
     reset(svg, 400, heights[example] || 250, titles[example], '');
     svg.setAttribute('data-learning-example', example);
     const label = function (x, y, content, extra) {
@@ -1260,6 +1261,28 @@
       [shearY, 166].forEach(function (y) { line(svg, 299, y, 309, y, { stroke: C.good, 'stroke-width': 1.5 }); });
       label(314, 154, en ? 'Gap' : 'すきま', { 'font-size': 18, 'text-anchor': 'start', fill: C.good });
       label(200, 252, en ? 'Green: the driver pin that stayed up' : '緑：上に残った上ピン', { 'font-size': 18, fill: C.muted });
+    } else if (example === 'no-tension') {
+      // Drawn like the card on setting, with no tension. Left: the pick pushes
+      // one pin up until the break reaches the shear line. Right: the pick is
+      // lowered; no edge of the plug holds the driver pin, so the spring
+      // pushes it back down across the shear line.
+      const shearY = 130, drop = 36;
+      [120, 280].forEach(function (x, i) {
+        const back = i === 1, shift = back ? drop : 0;
+        el(svg, 'rect', { x: x - 15, y: 44, width: 30, height: 186, rx: 5, fill: C.plug, stroke: '#9aaeb7', 'stroke-width': 1 });
+        spring(svg, x, 48, 80 + shift, 8);
+        el(svg, 'rect', { x: x - 11, y: 80 + shift, width: 22, height: 50, rx: 2, fill: C.upper, stroke: C.upperEdge, 'stroke-width': 2, 'data-part': back ? 'no-tension-upper-back' : 'no-tension-upper' });
+        lowerPin(svg, x, shearY + shift, shearY + shift + 56, 11);
+        label(x, 28, back ? (en ? 'Drops back' : '元に戻る') : (en ? 'Push up' : '押し上げる'), { 'font-size': 20, 'font-weight': 700 });
+      });
+      // The pick under the left pin.
+      el(svg, 'path', { d: 'M 40 204 H 108 Q 118 204 119 194 L 120 188', fill: 'none', stroke: C.tool, 'stroke-width': 5, 'stroke-linejoin': 'round', 'data-part': 'no-tension-pick' });
+      line(svg, 20, shearY, 380, shearY, { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
+      label(200, 122, en ? 'Shear line' : 'シアライン', { 'font-size': 18, fill: C.shear });
+      // The spring pushes the driver pin back down.
+      line(svg, 306, 92, 306, 116, { stroke: C.upperEdge, 'stroke-width': 3 });
+      el(svg, 'polygon', { points: '299,116 313,116 306,128', fill: C.upperEdge, 'data-part': 'no-tension-drop-arrow' });
+      label(200, 252, en ? 'No tension: the plug does not turn' : 'テンションなし：内筒は回らない', { 'font-size': 18, fill: C.muted });
     } else if (example === 'bump-tools' || example === 'bump') {
       // The bump key as in the "Open with tools" tab, at a smaller scale: the
       // head of the key in "Open with a key", five cuts and five peaks of

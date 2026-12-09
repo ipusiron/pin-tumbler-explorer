@@ -1217,19 +1217,21 @@
       body:U('下ピンは、内筒と一緒に回ります。上ピンとバネは外筒に残っています。','The key pins turn together with the plug. The driver pins and springs stay in the housing.'),aha:''};
     const chosen=state.toolSelected,under=state.toolInserted===1,lifted=under&&state.toolLift>0;
     if(!model.tension){
+      // With the hint on, say that no pin is pinched, since nothing is marked.
+      const none=hint?U('テンションをかけていないので、挟まれているピンはありません。','No tension is applied, so no pin is pinched.'):'';
       if(state.toolNote==='returned')return {tone:'',title:count,
-        body:U('元の位置に戻りました。回す力もなくなったので、上ピンは5本とも下がりました。','The plug is back where it started. The turning force is gone too, so all five driver pins have dropped back.'),
+        body:U('元の位置に戻りました。回す力もなくなったので、上ピンは5本とも下がりました。','The plug is back where it started. The turning force is gone too, so all five driver pins have dropped back.')+(none&&U('',' ')+none),
         aha:U('回す向きや穴のずれ方を変えると、挟まれる順番が変わります。下の「なぜ1本だけ挟まれるの？」で試せます。','A different turning direction or hole offset pattern changes the order. Try it under “Why is only one pin pinched?” below.')};
       if(state.toolNote==='released')return {tone:'',title:count,
-        body:U('回す力を切ったので、ピンはすべて元に戻りました。もう一度スイッチを入れて、最初からやり直してください。','The turning force is off, so every pin has dropped back. Switch it on again and start over.'),aha:''};
+        body:U('回す力を切ったので、ピンはすべて元に戻りました。もう一度スイッチを入れて、最初からやり直してください。','The turning force is off, so every pin has dropped back. Switch it on again and start over.'),aha:none};
       if(state.toolNote==='dropped')return {tone:'',title:count,
-        body:U('ピックを下げると、ピンは元に戻りました。上のスイッチで回す力をかけてから、もう一度押し上げてください。','When the pick went down, the pin dropped back. Switch on the turning force above, then push the pin up again.'),aha:''};
+        body:U('ピックを下げると、ピンは元に戻りました。上のスイッチで回す力をかけてから、もう一度押し上げてください。','When the pick went down, the pin dropped back. Switch on the turning force above, then push the pin up again.'),aha:none};
       if(lifted)return {tone:'',title:count,
-        body:U('回す力をかけていないので、ピックを下げるとピンは元に戻ります。上のスイッチで回す力をかけてください。','No turning force is applied, so the pin drops back when the pick is lowered. Switch on the turning force above.'),aha:''};
+        body:U('回す力をかけていないので、ピックを下げるとピンは元に戻ります。上のスイッチで回す力をかけてください。','No turning force is applied, so the pin drops back when the pick is lowered. Switch on the turning force above.'),aha:none};
       if(under)return {tone:'',title:count,
-        body:U(`ピックの先が${name(chosen)}のピンの下に入りました。ピンを上に残すには、回す力が必要です。上のスイッチで回す力をかけてください。`,`The tip of the pick is now under ${name(chosen)}. A driver pin stays up only with a turning force. Switch on the turning force above.`),aha:''};
+        body:U(`ピックの先が${name(chosen)}のピンの下に入りました。ピンを上に残すには、回す力が必要です。上のスイッチで回す力をかけてください。`,`The tip of the pick is now under ${name(chosen)}. A driver pin stays up only with a turning force. Switch on the turning force above.`),aha:none};
       return {tone:'',title:count,
-        body:U('まず、上のスイッチでテンション（回す力）をかけてください。図に紫のテンションレンチが出て、内筒に回す力がかかります。そのあと番号の丸を押してピックを入れ、ピンを押し上げます。','First, switch on the tension (a turning force) above. A purple tension wrench appears in the diagram and applies a turning force to the plug. Then select a numbered circle to put the pick in, and push the pin up.'),aha:''};
+        body:U('まず、上のスイッチでテンション（回す力）をかけてください。図に紫のテンションレンチが出て、内筒に回す力がかかります。そのあと番号の丸を押してピックを入れ、ピンを押し上げます。','First, switch on the tension (a turning force) above. A purple tension wrench appears in the diagram and applies a turning force to the plug. Then select a numbered circle to put the pick in, and push the pin up.'),aha:none};
     }
     const over=model.pins.filter(pin=>pin.retainedOverset).map(pin=>pin.index-1);
     if(over.length)return {tone:'warn',title:U('上げすぎです','Lifted too far'),

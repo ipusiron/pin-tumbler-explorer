@@ -290,14 +290,14 @@ test('a link from one card to another leaves a way back to the first card', () =
     return { classList: { contains: name => name === (back ? 'quiz-back' : '') }, getAttribute() { return href; }, closest() { return card ? { id: card } : null; } };
   } }, preventDefault() {} });
   const panel = page.listeners.get('panel-learn:click');
-  panel(link('#theory-17', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-17').hidden, false);
-  assert.equal(page.elements.get('theory-back-17').textContent, 'カード03に戻る');
+  panel(link('#theory-18', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-18').hidden, false);
+  assert.equal(page.elements.get('theory-back-18').textContent, 'カード03に戻る');
   panel(link('#quiz-title', true));
-  assert.equal(page.elements.get('theory-back-17').hidden, true);
+  assert.equal(page.elements.get('theory-back-18').hidden, true);
   // The last card has a way back too.
-  panel(link('#theory-22', false, 'theory-03'));
-  assert.equal(page.elements.get('theory-back-22').hidden, false);
+  panel(link('#theory-23', false, 'theory-03'));
+  assert.equal(page.elements.get('theory-back-23').hidden, false);
 });
 
 test('the tool tab names the tension wrench and the speed has three steps', () => {
@@ -846,5 +846,44 @@ test('with the pick, the hint switch shows or hides which pin is pinched; it is 
     assert.deepEqual([lastDraw().hint, page.elements.get('legend-binding').hidden], [true, false]);
     page.listeners.get('tool-mode-gun:click')({ target: { closest() { return null; } } });
     assert.deepEqual([lastDraw().hint, page.elements.get('legend-binding').hidden], [true, true]);
+  }
+});
+
+test('with the pick, no tension and the hint on, the status says no pin is pinched; not with the hint off, with tension, or with other tools', () => {
+  for (const lang of ['ja', 'en']) {
+    const { page, text, tension, panel } = gunPage(lang);
+    const ja = lang === 'ja';
+    const sentence = ja ? 'テンションをかけていないので、挟まれているピンはありません。' : 'No tension is applied, so no pin is pinched.';
+    const pin = i => page.listeners.get('tool-side:click')({ target: { closest: selector => selector === '[data-tool-pin]' ? { dataset: { toolPin: String(i) } } : null } });
+    const lift = value => page.listeners.get('tool-lift:input')({ target: { value: String(value) } });
+    const lower = () => page.listeners.get('tool-release:click')();
+    const hint = on => page.listeners.get('tool-hint:change')({ target: { checked: on } });
+    const aha = () => { const node = page.elements.get('tool-aha-text'); return (node.parts || []).map(part => typeof part === 'string' ? part : part.textContent || '').join('') || node.textContent || ''; };
+    const said = () => (text('tool-body') + aha()).includes(sentence);
+    // Off at first: not said.
+    assert.equal(panel.dataset.tension, false);
+    assert.equal(said(), false);
+    hint(true);
+    assert.equal(aha(), sentence);
+    assert.equal(page.elements.get('tool-aha').hidden, false);
+    // Said in each state with no tension: the pick under a pin, pushed up, lowered.
+    pin(2); assert.equal(aha(), sentence);
+    lift(2); assert.equal(aha(), sentence);
+    lower(); assert.equal(aha(), sentence);
+    // It changes only what is said, not the pins.
+    assert.deepEqual([panel.dataset.setCount, panel.dataset.binding], [0, '']);
+    hint(false);
+    assert.equal(said(), false);
+    assert.equal(page.elements.get('tool-aha').hidden, true);
+    // With tension, a pin is pinched, so the sentence is not said.
+    hint(true); tension(true);
+    assert.equal(said(), false);
+    tension(false);
+    assert.equal(aha(), sentence);
+    // The other tools never say it.
+    for (const mode of ['gun', 'electric', 'bump']) {
+      page.listeners.get('tool-mode-' + mode + ':click')({ target: { closest() { return null; } } });
+      assert.equal(said(), false, mode);
+    }
   }
 });
