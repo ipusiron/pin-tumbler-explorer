@@ -111,8 +111,8 @@
 
   function shell() {
     document.documentElement.lang = state.lang;
-    document.title = 'Pin Tumbler Explorer — ' + U('鍵とピンの動きでわかる錠前の仕組み', 'Explore how keys, pins, and a lock work together');
-    document.querySelector('meta[name="description"]').content = U('合う鍵を入れると、なぜピンタンブラー錠は開くのでしょうか。図の中の鍵とピックを自分で動かし、ピンの動きを見て確かめる教材です。', 'Why does a pin tumbler lock open with the right key? Move the key and the pick in the diagrams yourself and watch the pins to find out.');
+    document.title = 'Pin Tumbler Explorer — ' + U('錠前の仕組みと解錠を動かして学ぶシミュレーター', 'Simulate how a lock works and how it is opened');
+    document.querySelector('meta[name="description"]').content = U('ピンタンブラー錠の仕組みと、ピッキング・ピックガン・バンピングによる解錠を、動く図で確かめるシミュレーターです。図の中の鍵とピックを自分で動かせます。', 'A simulator of how a pin tumbler lock works and how it is opened by picking, a pick gun, and bumping. Move the key and the pick in the diagrams yourself.');
     document.documentElement.dataset.theme = state.theme;
     // How to operate each tool. Shown in the fold of notes on the tool tab,
     // and copied into a hidden block that the diagram names with
@@ -125,7 +125,7 @@
       electric:U('図の電動ピックガンを右へドラッグすると、先が鍵穴に入ります。入れたあとは上下にドラッグして、針の高さを変えます。赤いつまみか「スイッチを入れる」で、針が震え始めます。図の電動ピックガンを選んで、矢印キー（左右で出し入れ、上下で高さ）とEnterキー（スイッチ）でも動かせます。', 'Drag the electric pick gun in the diagram to the right to put its tip in the lock. Once it is in, drag up or down to change the height of the needle. The red knob or “Switch on” starts the needle shaking. You can also select the electric pick gun and use the arrow keys (left and right to move it in and out, up and down for the height) and Enter (the switch).')
     };
     $('app').innerHTML = `
-      <header><div class="header-inner"><div class="header-copy"><h1>Pin Tumbler Explorer</h1><p class="subtitle">${U('鍵とピンの動きで<wbr>わかる錠前の仕組み', 'Explore how keys, pins, and a lock work together')}</p></div><div class="header-actions">${button('language', state.lang === 'ja' ? 'EN' : 'JA', state.lang === 'ja' ? 'EN' : 'JA')}${button('theme', state.theme === 'dark' ? '☀' : '☾', state.theme === 'dark' ? '☀' : '☾', 'icon-button')}${button('help-open', '?', '?', 'icon-button')}</div></div></header>
+      <header><div class="header-inner"><div class="header-copy"><h1>Pin Tumbler Explorer</h1><p class="subtitle">${U('錠前の仕組みと解錠を<wbr>動かして学ぶ<wbr>シミュレーター', 'Simulate how a lock works and how it is opened')}</p></div><div class="header-actions">${button('language', state.lang === 'ja' ? 'EN' : 'JA', state.lang === 'ja' ? 'EN' : 'JA')}${button('theme', state.theme === 'dark' ? '☀' : '☾', state.theme === 'dark' ? '☀' : '☾', 'icon-button')}${button('help-open', '?', '?', 'icon-button')}</div></div></header>
       <main>
       <nav class="tabs" role="tablist" aria-label="${U('学習内容', 'Explore')}">${TABS.map(([id,ja,en,shortJa,shortEn])=>`<button role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${state.tab===id}" tabindex="${state.tab===id?0:-1}" aria-label="${U(ja,en).replace(/<wbr>/g,'').replace(/&nbsp;/g,' ')}"><span class="tab-long" aria-hidden="true">${U(ja,en)}</span><span class="tab-short" aria-hidden="true">${U(shortJa,shortEn)}</span></button>`).join('')}</nav>
       <section id="panel-key" class="panel" role="tabpanel" aria-labelledby="tab-key">

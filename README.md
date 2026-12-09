@@ -3,10 +3,10 @@
 id: day133
 slug: pin-tumbler-explorer
 title: "Pin Tumbler Explorer"
-subtitle_ja: "鍵とピンの動きでわかる錠前の仕組み"
-subtitle_en: "Explore how keys, pins, and a lock work together"
-description_ja: "ピンタンブラー錠が合う鍵で開く理由と、鍵がなくても開く理由を、動く図で確かめる教材です。図の中の鍵とピックを自分で動かせます。ピックガンで5本のピンを一度にたたく実験、電動ピックガンでたたく動きを自動でくり返す実験、バンプキーをたたく実験、アンチピッキングピンをピックで押し上げる実験、1か所だけ形の違う鍵との見比べ、穴のずれを上から見た図、27枚の座学カードと22問の確認問題があります。"
-description_en: "A teaching tool with moving diagrams that shows why a pin tumbler lock opens with the right key and why it can open with no key. Move the key and the pick in the diagrams yourself, strike all five pins at once with a pick gun, repeat the strike by itself with an electric pick gun, strike a bump key, push up an anti-picking pin with the pick, compare a key that differs at one cut, look at the hole offsets from above, and study twenty-seven illustrated cards with twenty-two questions."
+subtitle_ja: "錠前の仕組みと解錠を動かして学ぶシミュレーター"
+subtitle_en: "Simulate how a lock works and how it is opened"
+description_ja: "ピンタンブラー錠の仕組みと、ピッキング・ピックガン・バンピングによる解錠を、動く図で確かめるシミュレーターです。合う鍵で開く理由と、鍵がなくても開く理由がわかります。図の中の鍵とピックを自分で動かせます。ピックガンで5本のピンを一度にたたく実験、電動ピックガンでたたく動きを自動でくり返す実験、バンプキーをたたく実験、アンチピッキングピンをピックで押し上げる実験、1か所だけ形の違う鍵との見比べ、穴のずれを上から見た図、27枚の座学カードと22問の確認問題があります。"
+description_en: "A simulator with moving diagrams of how a pin tumbler lock works and how it is opened by picking, a pick gun, and bumping. It shows why the lock opens with the right key and why it can open with no key. Move the key and the pick in the diagrams yourself, strike all five pins at once with a pick gun, repeat the strike by itself with an electric pick gun, strike a bump key, push up an anti-picking pin with the pick, compare a key that differs at one cut, look at the hole offsets from above, and study twenty-seven illustrated cards with twenty-two questions."
 category_ja:
   - 物理的セキュリティ
 category_en:
@@ -19,6 +19,9 @@ tags:
   - shear-line
   - key-bitting
   - interactive-learning
+  - lock-picking
+  - pick-gun
+  - bump-key
 repo_url: "https://github.com/ipusiron/pin-tumbler-explorer"
 demo_url: "https://ipusiron.github.io/pin-tumbler-explorer/"
 hub: true
@@ -27,7 +30,7 @@ hub: true
 
 [English](README.en.md) · 日本語
 
-# Pin Tumbler Explorer - 鍵とピンの動きでわかる錠前の仕組み
+# Pin Tumbler Explorer - 錠前の仕組みと解錠を動かして学ぶシミュレーター
 
 ![GitHub Repo stars](https://img.shields.io/github/stars/ipusiron/pin-tumbler-explorer?style=social)
 ![GitHub forks](https://img.shields.io/github/forks/ipusiron/pin-tumbler-explorer?style=social)
@@ -37,7 +40,7 @@ hub: true
 
 **Day133 - 生成AIで作るセキュリティツール200**
 
-Pin Tumbler Explorerは、家のドアなどに広く使われているピンタンブラー錠の仕組みを、動く図で学ぶ教材です。
+Pin Tumbler Explorerは、家のドアなどに広く使われているピンタンブラー錠の仕組みと、ピッキング・ピックガン・バンピングによる解錠を、動く図で学ぶシミュレーターです。
 合う鍵を入れるとなぜ開くのか、鍵がなくてもなぜ開くのかを、図の中の鍵とピック（ピンを押し上げる細い棒）を自分で動かして確かめられます。
 ピックガン（引き金を引くと、先の針がピンをたたく道具）に切り替えて5本のピンを一度にたたく実験や、電動ピックガン（スイッチを入れると針が震え続け、たたく動きを自動でくり返す道具）で上ピンを跳ねさせる実験、バンプキー（鍵山を全部いちばん低く切った鍵）をたたく実験もできます。
 ピックでは、上ピンの1本を腰のくびれたアンチピッキングピン（スプールピン・マッシュルームピン）に替えて、内筒がわずかに回るフォールスセットと、押し戻されるカウンターローテーションを見られます。

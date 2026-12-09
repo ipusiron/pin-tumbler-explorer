@@ -436,7 +436,7 @@ test('the English page keeps one word for each thing', () => {
   assert.doesNotMatch(markup, /gap between|gap lined up|gaps line up/i);
   assert.doesNotMatch(read('app.js') + read('diagrams.js'), /The driver pin of|Lower pin|Kagiyama|Root depth is measured/);
   assert.doesNotMatch(markup, /cutting depth|cut surface|turning force off once/i);
-  assert.match(markup, /Explore how keys, pins, and a lock work together/);
+  assert.match(markup, /Simulate how a lock works and how it is opened/);
 });
 
 test('the style sheet covers forced colors and print, and has no rules for parts that are gone', () => {

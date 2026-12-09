@@ -1,6 +1,6 @@
 English · [日本語](README.md)
 
-# Pin Tumbler Explorer - Explore how keys, pins, and a lock work together
+# Pin Tumbler Explorer - Simulate how a lock works and how it is opened
 
 ![GitHub Repo stars](https://img.shields.io/github/stars/ipusiron/pin-tumbler-explorer?style=social)
 ![GitHub forks](https://img.shields.io/github/forks/ipusiron/pin-tumbler-explorer?style=social)
@@ -10,7 +10,7 @@ English · [日本語](README.md)
 
 **Day133 - 200 Security Tools with Generative AI**
 
-Pin Tumbler Explorer is a teaching tool with moving diagrams that shows how a pin tumbler lock works. This kind of lock is widely used on house doors and elsewhere.
+Pin Tumbler Explorer is a simulator with moving diagrams of how a pin tumbler lock works and how it is opened by picking, a pick gun, and bumping. This kind of lock is widely used on house doors and elsewhere.
 Move the key and the pick (a thin rod that pushes the pins up) in the diagrams yourself to see why the lock opens with the right key and why it can open with no key.
 Switch to a pick gun (a tool whose needle strikes the pins when you pull the trigger) to strike all five pins at once, to an electric pick gun (a tool whose needle keeps shaking while it is switched on and repeats the strike by itself) to make the driver pins jump, or to a bump key (a key with every cut at the lowest height) to strike.
 With the pick, one driver pin can be replaced by an anti-picking pin with a narrow waist (a spool pin or a mushroom pin), to see the false set, where the plug turns a tiny bit, and the counter-rotation, where the plug is pushed back.
