@@ -172,7 +172,8 @@ test('button and section names in both README files are the ones on the screen',
     ['ピックガン', 'Pick gun'], ['引き金を引く', 'Pull the trigger'], ['弱い', 'Weak'], ['ふつう', 'Normal'], ['強い', 'Strong'],
     ['速さと最初に戻す', 'Speed and start over'], ['電動ピックガン', 'Electric pick gun'], ['鍵穴に入れる', 'Put the needle in'], ['鍵穴から出す', 'Take the needle out'],
     ['スイッチを入れる', 'Switch on'], ['スイッチを切る', 'Switch off'],
-    ['ピン', 'Pin'], ['スプール', 'Spool'], ['マッシュルーム', 'Mushroom'], ['ピックを抜いて最初に戻す', 'Take the pick out and start over']
+    ['ピン', 'Pin'], ['スプール', 'Spool'], ['マッシュルーム', 'Mushroom'], ['ピックを抜いて最初に戻す', 'Take the pick out and start over'],
+    ['操作と、この模型で簡単にした所', 'How to operate, and what this model simplifies']
   ]) {
     assert.ok(app.includes("'" + japanese + "'"), 'app.js: ' + japanese);
     assert.ok(app.includes("'" + english + "'"), 'app.js: ' + english);

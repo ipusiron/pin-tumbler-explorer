@@ -106,10 +106,14 @@ for (const lang of ['ja', 'en']) {
       .replace(/<details\b[^>]*data-tool-mode="([^"]+)"[\s\S]*?<\/details>/g, (match, modes) => modes.split(' ').includes(mode) ? match : '')
       .replace(/<(div|button|p|span|label)\b[^>]*data-tool-mode="([^"]+)"[^>]*>[\s\S]*?<\/\1>/g, (match, tag, modes) => modes.split(' ').includes(mode) ? match : '');
     // Controls inside <details> are folded away; count what is always shown.
+    // A fold counts once for its summary when it holds controls. A fold that
+    // holds only sentences (the notes on how to operate and what the model
+    // simplifies) replaces text that was always shown, and is not counted.
     // A radio group is one stop for the Tab key, like the row of numbered
     // circles, so it counts once.
+    const controls = /<(button|input|select)\b/;
     const count = panel => {
-      const shown = panel.replace(/<details[\s\S]*?<\/details>/g, match => match.slice(match.indexOf('<summary'), match.indexOf('</summary>')))
+      const shown = panel.replace(/<details[\s\S]*?<\/details>/g, match => controls.test(match.slice(match.indexOf('</summary>'))) ? match.slice(match.indexOf('<summary'), match.indexOf('</summary>')) : '')
         .replace(/<div\b[^>]*role="radiogroup"[^>]*>[\s\S]*?<\/div>/g, '<button>');
       return (shown.match(/<(button|input|select|summary)\b/g) || []).length;
     };
@@ -125,6 +129,12 @@ for (const lang of ['ja', 'en']) {
     // Electric: tools, tension, view switch, in/out, switch, turn, 1 fold, + 1 = 8.
     // Bump key: tools, tension, view switch, key to compare, strengths, in/out, strike, turn, 1 fold, + 1 (the key) = 10.
     assert.deepEqual(totals.slice(1), [10, 7, 8, 10]);
+    // The fold of notes is shown with every tool and holds no controls.
+    const notes = (tool.match(/<details id="tool-notes"[\s\S]*?<\/details>/) || [''])[0];
+    assert.ok(notes, 'no fold of notes');
+    assert.doesNotMatch(notes, /data-tool-mode="[^"]*"[^>]*><summary/);
+    assert.doesNotMatch(notes.slice(notes.indexOf('</summary>')), controls);
+    for (const mode of ['pick', 'gun', 'electric', 'bump']) assert.match(only(tool, mode), /<details id="tool-notes"/, mode);
   });
 }
 
@@ -395,7 +405,7 @@ test('the style sheet covers forced colors and print, and has no rules for parts
 
 test('folded sections stay open across a language change', () => {
   const page = boot('ja');
-  const folds = ['key-edit', 'key-slow', 'tool-slow', 'tool-top-fold', 'gun-slow'];
+  const folds = ['key-edit', 'key-slow', 'tool-slow', 'tool-top-fold', 'gun-slow', 'tool-notes'];
   const tag = id => (page.markup().match(new RegExp('<details id="' + id + '"[^>]*>')) || [''])[0];
   for (const id of folds) {
     assert.doesNotMatch(tag(id), /\sopen>/, id);
@@ -403,6 +413,48 @@ test('folded sections stay open across a language change', () => {
   }
   page.listeners.get('language:click')();
   for (const id of folds) assert.match(tag(id), /\sopen>/, id);
+});
+
+test('the tool tab folds the notes on how to operate each tool and what the model simplifies, closed at first and not saved', () => {
+  for (const lang of ['ja', 'en']) {
+    const page = boot(lang);
+    const ja = lang === 'ja';
+    const markup = page.markup();
+    const legend = markup.indexOf('<div class="legend">', markup.indexOf('<section id="panel-tool"'));
+    const fold = (markup.match(/<details id="tool-notes">[\s\S]*?<\/details>/) || [''])[0];
+    // Closed at first, right after the legend, made like the other folds.
+    assert.ok(fold, lang);
+    assert.ok(markup.indexOf(fold) > legend && markup.indexOf(fold) < markup.indexOf('<section id="panel-compare"'));
+    assert.ok(fold.startsWith('<details id="tool-notes"><summary>' + (ja ? '操作と、この模型で簡単にした所' : 'How to operate, and what this model simplifies') + '</summary><div class="fold">'), fold.slice(0, 120));
+    // Every paragraph of notes is inside, with its tool kept.
+    const paragraphs = [...fold.matchAll(/<p\b([^>]*)>/g)].map(match => match[1]);
+    assert.deepEqual(paragraphs.map(attrs => (attrs.match(/data-tool-mode="([^"]+)"/) || [])[1]), ['pick', 'gun', 'bump', 'bump', 'electric', 'electric', 'pick', 'pick', 'gun']);
+    assert.equal(paragraphs.filter(attrs => attrs.includes('tool-warning')).length, 4);
+    // The tool tab has no paragraph of notes outside the fold.
+    const panel = markup.slice(markup.indexOf('<section id="panel-tool"'), markup.indexOf('<section id="panel-compare"'));
+    assert.doesNotMatch(panel.replace(fold, ''), /tool-warning|-hint" class="small"/);
+    // The diagram still names each tool's paragraph with aria-describedby.
+    // Text inside a closed <details> is not read as a description, so the
+    // ids sit on hidden copies outside the fold, with the same text.
+    const app = read('app.js');
+    const copies = (panel.match(/<div id="tool-desc" hidden>[\s\S]*?<\/div>/) || [''])[0];
+    assert.ok(copies && panel.indexOf(copies) < panel.indexOf(fold), 'no hidden copies before the fold');
+    for (const [id, mode] of [['tool-drag-hint', 'pick'], ['gun-hint', 'gun'], ['elec-hint', 'electric'], ['bump-hint', 'bump']]) {
+      assert.ok(app.includes("'" + id + "'"), id);
+      const copy = (copies.match(new RegExp('<p id="' + id + '">([\\s\\S]*?)</p>')) || [])[1];
+      assert.ok(copy, id);
+      assert.ok(fold.includes('<p class="small" data-tool-mode="' + mode + '">' + copy + '</p>'), id);
+      assert.doesNotMatch(fold, new RegExp('id="' + id + '"'), id);
+    }
+    assert.match(app, /svg\.setAttribute\('aria-describedby','tool-drag-hint'\)/);
+    // The other tabs keep their notes as they were.
+    const key = markup.slice(markup.indexOf('<section id="panel-key"'), markup.indexOf('<section id="panel-tool"'));
+    const compare = markup.slice(markup.indexOf('<section id="panel-compare"'), markup.indexOf('<section id="panel-learn"'));
+    assert.doesNotMatch(key + compare, /tool-notes/);
+    assert.match(compare, ja ? /<p class="small">2つの図は、選んだ番号のピンを正面から見た図です。/ : /<p class="small">Both diagrams show the pin with the chosen number/);
+  }
+  // The open state is kept in state.open like the other folds, and not saved.
+  assert.doesNotMatch(read('app.js'), /save\('(open|notes)'/);
 });
 
 test('the note on the fictional lock is only in the help, not at the bottom of every tab', () => {
