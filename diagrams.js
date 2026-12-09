@@ -946,6 +946,7 @@
       electric: en ? 'The needle keeps shaking, and the driver pins stay up one at a time' : '針が震え続け、上ピンが1本ずつ上に残っていく',
       'key-edges': en ? 'A key blank has a straight cut edge and a back; on the cut bump key, the peaks sit below where the cut edge was' : 'ブランクキーの腹と背中。刻んだバンプキーのピークは、元の腹より低い',
       'bump-tools': en ? 'A bump key with five cuts and five peaks, a thin rubber ring on its shoulder, and a bump hammer' : '切り込みとピークが5つずつのバンプキー、肩の薄いゴムの輪、バンプハンマー',
+      'bump-ways': en ? 'A bump key for the minimal-movement method, with its shoulder and tip filed down, and a key with neither filed; both have the same cuts' : 'プッシュ型のバンプキーは肩と先を削り、削らない鍵と切り込みは同じ',
       'bump-principle': en ? 'Each key pin rests on a ramp; struck, the key moves in a little, the ramps push the key pins up at once and only the driver pins jump' : '下ピンは斜面に乗っていて、たたくと鍵が少しだけ進み、斜面が下ピンを同時に突き上げ、上ピンだけが跳ねる',
       'bump-pullout': en ? 'Pulled back one pin, then struck: every key pin rides over the peak in front of it' : '1段引いてからたたくと、どの下ピンも手前のピークを乗り越える',
       bump: en ? 'The struck bump key moves in a little, squeezing the thin rubber ring, and only the driver pins jump' : 'たたかれたバンプキーが薄いゴムの輪をつぶして少しだけ進み、上ピンだけが跳ねる',
@@ -954,7 +955,7 @@
       'security-impact': en ? 'Lifted by a pick, the waist is caught at the shear line; struck, the whole driver pin jumps above it' : 'ピックで押し上げるとくびれがシアラインで挟まれ、たたくと上ピン全体がシアラインの上へ跳ねる'
     };
     if (!Object.prototype.hasOwnProperty.call(titles, example)) throw new RangeError('Unknown learning diagram.');
-    const heights = { 'key-edges': 300, 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'no-tension': 262, 'gun-set': 262, electric: 240, 'bump-tools': 240, 'bump-principle': 470, 'bump-pullout': 430, bump: 256, 'security-pins': 440, 'security-impact': 340 };
+    const heights = { 'key-edges': 300, 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'no-tension': 262, 'gun-set': 262, electric: 240, 'bump-tools': 240, 'bump-ways': 326, 'bump-principle': 470, 'bump-pullout': 430, bump: 256, 'security-pins': 440, 'security-impact': 340 };
     reset(svg, 400, heights[example] || 250, titles[example], '');
     svg.setAttribute('data-learning-example', example);
     const label = function (x, y, content, extra) {
@@ -1341,6 +1342,36 @@
         name(ringX, 246, en ? 'Rubber ring' : 'ゴムの輪', 'middle', ringDark, ringX, up(-3.1) + 3, 228);
         name(at(96), 246, en ? 'Bump key' : 'バンプキー', 'middle', C.keyEdge, at(96), below + 3, 228);
       }
+    } else if (example === 'bump-ways') {
+      // Two keys with the same cuts and peaks, drawn like the bump key on
+      // card 13. Top: filed for the minimal-movement method (shoulder and
+      // tip). Bottom: neither filed. Dotted lines show where the shoulder and
+      // the tip were before filing; the filed key goes in further by as much.
+      const core = root.PinCore, sx = 1.5, sy = 5, shoulder = 140;
+      const at = function (x) { return shoulder + x * sx; };
+      const unfiled = core.bumpProfile('tipless').map(function (p, i) { return i ? p : { x: 0, y: p.y }; });
+      const rows = [[124, true, en ? 'Minimal movement: filed' : 'プッシュ型：肩と先を削る'], [258, false, en ? 'Not filed' : '削らない鍵']];
+      rows.forEach(function (row) {
+        const base = row[0], filed = row[1], up = function (y) { return base - y * sy; };
+        label(4, base - 76, row[2], { 'font-size': 18, 'font-weight': 700, 'text-anchor': 'start' });
+        keyShape(svg, core.BUMP_KEY, shoulder, base, sx, sy, filed ?
+          { small: true, profile: core.bumpProfile(), tip: core.BUMP_TIP, shave: core.BUMP_SHAVE, part: 'ways-filed-key' } :
+          { small: true, profile: unfiled, tip: core.BUMP_BLANK_TIP, part: 'ways-unfiled-key' });
+        if (filed) {
+          // Names with leaders: the filed shoulder above, the filed tip below.
+          const sh = at(-core.BUMP_SHAVE) + 1, y = up(5) - 22;
+          label(sh + 12, y + 6, en ? 'Filed shoulder' : '削った肩', { 'font-size': 17, 'text-anchor': 'start', fill: C.keyEdge });
+          line(svg, sh, up(5) - 2, sh, y, { stroke: C.keyEdge, 'stroke-width': 1.5 });
+          line(svg, sh, y, sh + 8, y, { stroke: C.keyEdge, 'stroke-width': 1.5 });
+          label(at(core.BUMP_BLANK_TIP) - 6, up(-2.5) + 26, en ? 'Filed tip' : '削った先', { 'font-size': 17, 'text-anchor': 'end', fill: C.keyEdge });
+          line(svg, at(core.BUMP_TIP - 3), up(-2.5) + 10, at(core.BUMP_TIP - 3), up(-1) + 2, { stroke: C.keyEdge, 'stroke-width': 1.5 });
+        }
+      });
+      // Where the shoulder and the tip were before filing, across both keys.
+      [0, core.BUMP_BLANK_TIP].forEach(function (x, i) {
+        line(svg, at(x), rows[0][0] - 5 * sy - 4, at(x), rows[1][0] + 2.5 * sy + 4, { stroke: C.keyEdge, 'stroke-width': 1.5, 'stroke-dasharray': '5 4', 'data-part': i ? 'ways-old-tip' : 'ways-old-shoulder' });
+      });
+      label(200, 312, en ? 'Dotted: the shoulder and the tip before filing' : '点線：削る前の肩と先', { 'font-size': 16, fill: C.keyEdge });
     } else if (example === 'bump-principle' || example === 'bump-pullout') {
       // A close view of three pins over the bump key, before and at the
       // moment of the strike. bump-principle: the minimal-movement method of

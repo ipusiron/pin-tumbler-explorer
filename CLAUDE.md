@@ -9,7 +9,7 @@ Day133「生成AIで作るセキュリティツール200」の静的Web教材。
 - `core.js`：DOMに依存しない計算部。鍵の検証、輪郭、挿入時の接触、テンションで挟まれるピンと上に残る上ピン、アンチピッキングピン（スプール・マッシュルーム）、ピックガンで跳ねる上ピンを扱う。
 - `diagrams.js`：鍵、横から見た図、正面から見た図、上から見た図、座学の図をSVGで描く。
 - `app.js`：画面の構造、状態、入力、再生、ドラッグ、状態の文、保存する表示設定を扱う。
-- `content.js`：日英の座学23カード、5問の確認問題、ヘルプ。
+- `content.js`：日英の座学24カード、5問の確認問題、ヘルプ。
 - `style.css`：狭幅、明暗、操作状態、フォーカスの表示。
 - `tests/*.test.cjs`：Node.js組み込みの単体テスト、画面の部品と文の検証、公開内容の検証。
 - `scripts/capture-screenshots.py`：ローカルのindex.htmlをPlaywrightで撮影する保守用スクリプト。
@@ -64,7 +64,7 @@ python scripts/capture-screenshots.py --out assets
 - 「内筒を回す」は、押せないときも`disabled`にしない。`aria-disabled`で示し、`aria-describedby`でボタンの下の理由の行と結ぶ。
 - 鍵を選ぶボタンの2行目は、試す前は「まだ試していません」、奥まで入れた後は結果に替える。どれが合う鍵かを、試す前に画面へ出さない。
 - 鍵を比べるタブは、番号1〜5と「鍵山を低くする」「鍵山を高くする」を2つの図の上に置く。変えられる鍵山は1か所だけで、別の番号を選ぶと前の変更が戻ることを状態の文で知らせる。「この鍵を入れてみる」で「鍵で開ける」タブへ移る。移った先の状態の文に、どの鍵山を何段変えた鍵かを出し、札は「変えた鍵」にする（数字の箱で作った鍵は「作った鍵」）。
-- 座学は23カードを3つのまとまりに分ける。「開く仕組み」が01〜05、「道具で開ける」が06〜18（06道具は2つ、07 1本だけが先に挟まれる、08テンションがないと、どのピンも挟まれない（テンションなしでピックで押し上げた図と、ピックを下げて上ピンがバネで戻った図を左右に並べる。ヒントを入れても印が出ない理由もここで書く）、09上ピンを1本ずつ上に残す、10ピックガンで上ピンだけが跳ねる、11ピックガンで5本が一度に越えると残る、12電動ピックガンで1本ずつ残る、13バンプキーの道具（鍵・ゴムの輪・バンプハンマー）、14バンプキーの原理（勢いが上ピンへ移る）、15バンプキーの仕組み（入れて、回して、たたく）、16もう1つのやり方（1段引いてたたく）、17アンチピッキングピン（形・フォールスセット・カウンターローテーション・なぜピックでは開けにくいか）、18アンチピッキングピンと、たたいて開ける道具（1本ずつ押し上げる場合と同時に跳ね上げる場合を並べた図。資料で立場が分かれることを両方書く））、「鍵の形を読む言葉」が19〜23（19腹と背中は鍵の縁の名前：ブランクキーの鍵山を刻む側の縁が腹、反対側が背中。刻んだ鍵の切り込みの間の頂はピークで腹ではないことを、ブランクキーと刻んだバンプキーを上下に並べた図で示す。英語では hara・se を書かず the cut edge・the back と呼ぶ）。1枚の本文は、01〜05と同じくらいの長さにする。20〜23の日本語の本文は変えない（英語は、画面のほかの所と同じ語にそろえる）。19〜23の前に、先に確かめる言葉の一覧を置く。カードの枚数は`PinContent.cardCount`（`app.js`の戻るリンクもこれを使う）。最初の案内の「5問の確認問題」は、問題へのリンクにする。
+- 座学は24カードを3つのまとまりに分ける。「開く仕組み」が01〜05、「道具で開ける」が06〜19（06道具は2つ、07 1本だけが先に挟まれる、08テンションがないと、どのピンも挟まれない（テンションなしでピックで押し上げた図と、ピックを下げて上ピンがバネで戻った図を左右に並べる。ヒントを入れても印が出ない理由もここで書く）、09上ピンを1本ずつ上に残す、10ピックガンで上ピンだけが跳ねる、11ピックガンで5本が一度に越えると残る、12電動ピックガンで1本ずつ残る、13バンプキーの道具（鍵・ゴムの輪・バンプハンマー）、14たたき方は2つ（プル型とプッシュ型。プッシュ型は肩と先を削ることを、削らない鍵と並べた図で示す）、15バンプキーの原理（勢いが上ピンへ移る）、16バンプキーの仕組み（入れて、回して、たたく）、17もう1つのやり方（1段引いてたたく）、18アンチピッキングピン（形・フォールスセット・カウンターローテーション・なぜピックでは開けにくいか）、19アンチピッキングピンと、たたいて開ける道具（1本ずつ押し上げる場合と同時に跳ね上げる場合を並べた図。資料で立場が分かれることを両方書く））、「鍵の形を読む言葉」が20〜24（20腹と背中は鍵の縁の名前：ブランクキーの鍵山を刻む側の縁が腹、反対側が背中。刻んだ鍵の切り込みの間の頂はピークで腹ではないことを、ブランクキーと刻んだバンプキーを上下に並べた図で示す。英語では hara・se を書かず the cut edge・the back と呼ぶ）。1枚の本文は、01〜05と同じくらいの長さにする。21〜24の日本語の本文は変えない（英語は、画面のほかの所と同じ語にそろえる）。20〜24の前に、先に確かめる言葉の一覧を置く。カードの枚数は`PinContent.cardCount`（`app.js`の戻るリンクもこれを使う）。最初の案内の「5問の確認問題」は、問題へのリンクにする。
 - 確認問題は5問で、3つの中から選ぶ。まちがえたときは答えを出さずに読むカードを案内し、選び直せる。カードへ移った先に、問題へ戻るリンクを出す。最後に、1回目の答えで正解した数を出す。
 - ヘルプは「このツールでわかること」「鍵とピックの動かし方」「色と言葉」「扱わないこと」の4節。×、Escキー、まわりの暗い所のどれでも閉じる。
 - 動きの速さは、ゆっくり（奥まで4秒）、ふつう（1.5秒・既定）、はやい（0.7秒）。内筒の回転は順に1.6秒、0.8秒、0.4秒。ピックガンの1回の動きは順に2.6秒、1.3秒、0.7秒。「鍵の位置と速さ」と「速さと最初に戻す」の速さは同じ設定である。
@@ -92,7 +92,7 @@ python scripts/capture-screenshots.py --out assets
 | ピンの切れ目、そろう | 境目、揃う、一致 |
 | シアラインをまたぐ | 境界をまたぐ |
 | 上げ足りない、上げすぎ | 持ち上げ不足、持ち上げすぎ、過剰 |
-| 鍵山が低い・高い、鍵山1番〜5番 | 接触面、位置、刻み、残る高さ（座学20〜23を除く） |
+| 鍵山が低い・高い、鍵山1番〜5番 | 接触面、位置、刻み、残る高さ（座学21〜24を除く） |
 | 挟まれた（座学で「バインド」を添える） | 拘束、未拘束、自由 |
 | 上に残った（座学で「セット」を添える） | 保持、保持済 |
 | ピック（ピンを押し上げる細い棒） | ツール、解錠ツール |
@@ -190,9 +190,9 @@ python scripts/capture-screenshots.py --out assets
 
 ## 保持するバンプキーの仕様
 
-- 「道具」の4つ目（「バンプ」、幅600px以上では「バンプキー」）。模型が再現するのは、バンプキーの2つのたたき方のうち「プッシュ型」（minimal-movement key）だけ。もう1つの「プル型」（pull-out key：肩を削らず、奥まで入れてから1ピン分引いてたたく。ゴムの輪は使わない）は、座学16で文と図で説明するだけで、画面で動かす操作は作らない（やり方を選ぶ2択も作らない）。
+- 「道具」の4つ目（「バンプ」、幅600px以上では「バンプキー」）。模型が再現するのは、バンプキーの2つのたたき方のうち「プッシュ型」（minimal-movement key）だけ。もう1つの「プル型」（pull-out key：肩を削らず、奥まで入れてから1ピン分引いてたたく。ゴムの輪は使わない）は、座学17で文と図で説明するだけで、画面で動かす操作は作らない（やり方を選ぶ2択も作らない）。
 - 鍵の形は`core.js`の`BUMP_KEY`＝`[1, 1, 1, 1, 1]`（鍵山を全部いちばん低く）。縁は`bumpProfile()`（`BUMP_PROFILE`）で、5つの切り込み（高さ1、底の平らな所は中心から`BUMP_FLAT`＝4ずつ。ふつうの鍵と同じ切り方なので`CUT_FLAT`を共有する）と、切り込みの間および5つ目の切り込みの奥の5つのピーク（高さ`BUMP_PEAK`＝3）を、同じ形で24ずつ並べる。肩と先を`BUMP_SHAVE`＝8削り、縁は−8から始まり、長さは`BUMP_TIP`＝144（削る前は152、ほかの鍵は132）。バンプキーのときだけ、錠前を160の長さで描く。
-- 縮尺：ピン1つ分の間隔24を約4mmとする（1が約0.17mm）。削る量8（約1.3mm）とゴムの輪の厚さは、見やすくするため実物より大きくしている（ヘルプ・案内・座学15にもそう書く）。
+- 縮尺：ピン1つ分の間隔24を約4mmとする（1が約0.17mm）。削る量8（約1.3mm）とゴムの輪の厚さは、見やすくするため実物より大きくしている（ヘルプ・案内・座学16にもそう書く）。
 - 位置：`bumpOffset(p, squeeze)`は、削る前の肩の位置（ふつうの鍵を奥まで入れた位置が0）。p＝0で外、p＝1で鍵穴の中。鍵を入れると奥まで入り、バネに押されてわずかに戻って、`BUMP_HOLD`＝4.5の所で止まる。このとき、削った肩と錠前の面の間のゴムの輪は3.5（約0.6mm）で、どの下ピンも底の平らな所（±4）を外れて、自分の切り込みの肩側の斜面に少し乗る（高さ約1.13）。たたくとゴムの輪が`BUMP_CRUSH`＝3（約0.5mm、1mm未満）つぶれて鍵が同じだけ進み、5本の下ピンが同じ瞬間に斜面を上る（高さ約1.88。いちばん弱い跳ね方3より小さい）。そのあとゴムの輪に押されて元の位置へ戻るので、続けてたたける。下ピンの高さは`bumpSample(p, squeeze)`で求める。
 - 根拠：LockWiki の Bumping（pull-out key と minimal-movement key。「the tip and shoulder of the key must have 0.25-0.75mm of material removed」）、TOOOL「Bumping locks」（肩と先を削ると、ピンは切り込みの底でなく斜面に当たる。3.7節：肩と錠前の間のゴムは、肩が錠前を傷めるのを防ぐ）、Lockpickings の Bump Key Washers（「reset it automatically after each tap」）、UK Bump Keys の解説（「The 'peaks' on a bump key need to sit in front of each pin」）、Wikipedia の Lock bumping、Tobias（HITB 2007）の「CUT TO ALL '9' DEPTHS」、Commons の2枚の写真（5つの切り込みと5つのピーク）。
 - 日本語の名前は「プル型」「プッシュ型」を使う（日本語の鍵開けの解説書の呼び方）。英語は pull-back と minimal-movement のまま。
@@ -207,8 +207,8 @@ python scripts/capture-screenshots.py --out assets
 - 回す力はテンションレンチでなく鍵そのものでかける。スイッチの文言は「鍵を軽く回す」（英語 Turn the key lightly）で、図にレンチを描かない（正面から見た図も同じ）。中身はテンションと同じ扱い。
 - 戻し方：鍵を抜く＝鍵を回す力もなくなるので、上に残った上ピンは戻る。強さを変える・鍵を軽く回すのをやめる・鍵を切り替える・道具を替える・「最初に戻す」＝戻る（「最初に戻す」は強さをふつうに、鍵を削った鍵に戻す）。5本残ったら「内筒を回す」で開く。開いた後と元に戻した後はほかの道具と同じ。
 - 鍵の出し入れ：図の鍵の左右のドラッグ（離すと、外と鍵穴の中のうち近い方に止まる）、「鍵を入れる」⇄「鍵を抜く」、図の鍵（`data-bump-body`、role="slider"）の左右の矢印キーとHome・End。図の鍵のグループは描き直しても同じ要素を残し、フォーカスとpointer captureを保つ。グループの中の当たり判定の図形（刃に沿った帯と、バンプハンマーから鍵の首までの所）も描き直さずに残す。タッチの始まった図形がページから消えると、ブラウザーによってはタッチが取り消され、横へのドラッグが効かなくなるため（電動ピックガンの帯とスイッチも同じ）。
-- 幅1024px未満の枠では、鍵の頭が入るよう、図の窓を左へずらす（`BUMP_VIEW`）。5番のピンの番号が欠けない所までにとどめる（バンプハンマーは枠の外になる）。バンプハンマー（`bumpHammer`）は、売られているバンプハンマーの写真（Sparrows Bump Hammer、Dangerfield Bump Hammer、Brockhageのハンマー）の形に合わせて、硬い樹脂の短い円柱の頭（平らな端がたたく面）を、しなる平たい細長い柄の上端に直角に付け、柄の下半分にゴムの握りを描く。頭は鍵の軸の向きに置いて鍵の頭の後ろをまっすぐたたき、柄はまっすぐ下へ伸ばす。たたく前は握りの下端を中心に後ろへ12度振りかぶり、たたくと振り下ろして当たる。座学13・15の図も同じ形を小さく描く。名前に重ねない。
-- 名前（「ゴムの輪」「バンプキー」）は離して置き、それぞれ引き出し線で自分の部品を指す。「ゴムの輪」は錠前の面のすぐ左、「バンプキー」はその下の段の左（頭の下）。引き出し線の先が枠の外になる名前は出さない。座学13〜15の図も同じ形（同じ縁、同じ頭、薄いゴムの輪、引き出し線）で描く。座学13では「削った先」を引き出し線で指す。
+- 幅1024px未満の枠では、鍵の頭が入るよう、図の窓を左へずらす（`BUMP_VIEW`）。5番のピンの番号が欠けない所までにとどめる（バンプハンマーは枠の外になる）。バンプハンマー（`bumpHammer`）は、売られているバンプハンマーの写真（Sparrows Bump Hammer、Dangerfield Bump Hammer、Brockhageのハンマー）の形に合わせて、硬い樹脂の短い円柱の頭（平らな端がたたく面）を、しなる平たい細長い柄の上端に直角に付け、柄の下半分にゴムの握りを描く。頭は鍵の軸の向きに置いて鍵の頭の後ろをまっすぐたたき、柄はまっすぐ下へ伸ばす。たたく前は握りの下端を中心に後ろへ12度振りかぶり、たたくと振り下ろして当たる。座学13・16の図も同じ形を小さく描く。名前に重ねない。
+- 名前（「ゴムの輪」「バンプキー」）は離して置き、それぞれ引き出し線で自分の部品を指す。「ゴムの輪」は錠前の面のすぐ左、「バンプキー」はその下の段の左（頭の下）。引き出し線の先が枠の外になる名前は出さない。座学13〜16の図も同じ形（同じ縁、同じ頭、薄いゴムの輪、引き出し線）で描く。座学13では「削った先」を引き出し線で指す。座学14は、肩と先を削ったプッシュ型の鍵と、削らない鍵（同じ切り込み）を上下に並べ、削る前の肩と先の位置を点線で示す（ゴムの輪とバンプハンマーは描かない）。
 - 図は、バンプキーの写真（Wikimedia Commons の File:Bumpkey.jpg と File:Bumping_key.jpg、どちらもパブリックドメイン）の形を参考に、この教材のために描いた（転載しない、ロゴは描かない）。ゴムの輪は、売られている「Bump Key Washers」（Sparrows、黒いゴムのOリング）と「dampeners」（UK Bump Keys）の写真を見て、薄い黒っぽい輪として描いた。
 
 ## 保持するアンチピッキングピンの仕様
@@ -224,14 +224,14 @@ python scripts/capture-screenshots.py --out assets
 - 最初の設定（ずれ方A、時計回り）のスプールでは、3→5→2（フォールスセット）→1→4→2（4本残ったまま、内筒は6°）→押し上げると1番と4番が落ちる→2が残る→1→4で開く。マッシュルームでは4番、1番の順に落ちる。反時計回りでは5番と3番が落ち、ずれ方Bでは2番が最後に挟まれるので何も落ちない。
 - 図：横から見た図と正面から見た図の2番の上ピンを、`securityOutline`の輪郭（`driverPin`）で描く。`caught`のときは、シアラインに内筒のふちの三角（`false-set-mark`。挟まれているときは赤茶、そうでないときは紫）を、くびれの幅まで入れて描く。正面から見た図は、`extra`（0〜1）×6°（`FALSE_SET_DEGREES`）だけ内筒を回して描き、見出しの角度にも出す。横から見た図は回さない（`rotated`にしない）。上から見た図では、シアラインの高さで切った2番の上ピンを、その高さの幅で描き、当たる点もそこに付ける。どの図も動かない（状態が替わるだけ）ので、動きを減らす設定でも同じに見える。
 - 状態の文：フォールスセットした直後（`state.toolLastCaught`）、くびれが引っかかったまま挟まれている、くびれの所を押し上げている、カウンターローテーション（題は「内筒が押し戻されています」、落ちたピンは`state.toolDropped`）、引っかかったまま別のピンが挟まれている、の各場面に文を用意した。2番が上に残ったときの「なるほど」は「くびれを越えて切れ目がシアラインに届くと、ふつうのピンと同じく上に残ります。」。行数は、2つの形・2つの向きの各場面を17の幅と日英で測り、いまの`--lines`に収めた。
-- 根拠（引用は各資料の原文）。資料にない動きは作らない。資料の説明をもとに模型の形から導いた動き（回る量0.8と6°、くびれの位置と幅、スプールとマッシュルームの戻り方の違い、どのピンが落ちるか）は、画面の注記・README・座学17に「この模型の形から導いた」と書く。
+- 根拠（引用は各資料の原文）。資料にない動きは作らない。資料の説明をもとに模型の形から導いた動き（回る量0.8と6°、くびれの位置と幅、スプールとマッシュルームの戻り方の違い、どのピンが落ちるか）は、画面の注記・README・座学18に「この模型の形から導いた」と書く。
   - 形：Wikipedia「Pin tumbler lock」（https://en.wikipedia.org/wiki/Pin_tumbler_lock）「Some types of security pin are spool pins that have a narrow machined waist」「so called because they resemble a cotton spool」。LockWiki「Security pin」（https://lockwiki.com/index.php/Security_pin）「A driver or key pin with a portion of the center removed, resembling a spool or barbell shape.」「A driver or key pin with a bevelled cut around their circumference, resembling a mushroom shape.」「Driver pin mushroom designs are much more common, but companies like Mul-T-Lock and ABUS use them for key pins, as well.」「A driver or key pin with light serrations around the circumference of the pin.」。Matt Blaze「Notes on Picking Pin Tumbler Locks」（https://www.mattblaze.org/papers/notes/picking/）「The most common security pins are the "spool" and "mushroom" top pin designs, which are thinner in their mid-section.」。マッシュルームの頭がどちらの端かを書いた資料は見つからなかったので、この模型の形（斜めの所を下）は模型の決まりとする。
   - フォールスセット：LockWiki「It triggers when the center of the spool is caught at the shear line.」。Blaze「These pins falsely set before they reach the shear line.」「The first sign of spool and mushroom pins is that the lock will appear to be picked, but will only turn a few degrees.」。LockLab「Anti-picking design」（https://locklab.com/locklab-university/anti-picking-design/）「When that occurs, the core will turn slightly, giving you the impression that the lock is opening」「The narrower the center of the pin, the deeper the false set」。
   - カウンターローテーション：LockLab「This is called “counter-rotation” and is unique to spools and mushroom pins.」。MIT Guide to Lock Picking 9章（https://lysator.liu.se/mit-guide/chapter9.html）「The pins with mushroom drivers will exhibit a tendency to bring the plug back to the fully locked position.」。越える条件：Blaze「To neutralize a partially set spool or mushroom pin, reduce torque and push the pin up」「allowing the plug to rotate backward a bit as you do.」（画面と座学では、力加減の手順としてではなく「内筒が少し戻らないと越えられない」という仕組みとしてだけ書く）。ほかのピンが落ちる：Wikipedia「Lock picking」（https://en.wikipedia.org/wiki/Lock_picking）「Security pins can also have the effect of resetting other pins when adjusted.」。
   - 開けにくい理由：Wikipedia「Pin tumbler lock」「Both these pin modifications can give an inexperienced or opportunist lock picker the illusion of progress」。正しい鍵ではふつうに開く：LockWiki「Security pins are designed so that use of a tool other than a key」「will trigger the pins and lock one or more pins at the shear line.」。
-  - たたいて開ける方法（座学18。資料で立場が分かれるので両方書く）。ふつうと同じに開く側：Deviant Ollam（Black Hat Europe 2008の白書）（https://blackhat.com/presentations/bh-europe-08/Deviant_Ollam/Whitepaper/bh-eu-08-deviant_ollam-WP.pdf）「Specialized anti-pick pins, for example, will bump just as easily as traditional cylindrical pins.」、LockWiki「Pick gun」（https://lockwiki.com/index.php/Pick_gun）「The use of security pins does not hinder movement of the pins unless tension is applied prematurely.」「If all top pins jump above the shear-line, the plug will be free to rotate.」。いくらか難しくなる側：Wikipedia「Lock bumping」（https://en.wikipedia.org/wiki/Lock_bumping）「generally make bumping somewhat more difficult but not impossible.」、Wikipedia「Pin tumbler lock」「designed to catch in the lock cylinder if a snap gun or bump key is used.」。振動で開ける方法：MIT 9章「These drivers stop a picking technique called vibration picking.」と、Matt Blaze「Notes on Mul-T-Lock Locks」（https://www.mattblaze.org/photos/misc/mul-t-lock/）「The locks also appear to be vulnerable to vibration and snap-gun picking」で逆。電動ピックガンについて直接書いた資料は見つからなかった。「くびれが挟まれる前に上ピン全体がシアラインを越える」という説明は、LockWiki「Pick gun」の記述をもとに、この模型の跳ね方（座学10〜12・14）から導いたと座学18に書く。
+  - たたいて開ける方法（座学19。資料で立場が分かれるので両方書く）。ふつうと同じに開く側：Deviant Ollam（Black Hat Europe 2008の白書）（https://blackhat.com/presentations/bh-europe-08/Deviant_Ollam/Whitepaper/bh-eu-08-deviant_ollam-WP.pdf）「Specialized anti-pick pins, for example, will bump just as easily as traditional cylindrical pins.」、LockWiki「Pick gun」（https://lockwiki.com/index.php/Pick_gun）「The use of security pins does not hinder movement of the pins unless tension is applied prematurely.」「If all top pins jump above the shear-line, the plug will be free to rotate.」。いくらか難しくなる側：Wikipedia「Lock bumping」（https://en.wikipedia.org/wiki/Lock_bumping）「generally make bumping somewhat more difficult but not impossible.」、Wikipedia「Pin tumbler lock」「designed to catch in the lock cylinder if a snap gun or bump key is used.」。振動で開ける方法：MIT 9章「These drivers stop a picking technique called vibration picking.」と、Matt Blaze「Notes on Mul-T-Lock Locks」（https://www.mattblaze.org/photos/misc/mul-t-lock/）「The locks also appear to be vulnerable to vibration and snap-gun picking」で逆。電動ピックガンについて直接書いた資料は見つからなかった。「くびれが挟まれる前に上ピン全体がシアラインを越える」という説明は、LockWiki「Pick gun」の記述をもとに、この模型の跳ね方（座学10〜12・15）から導いたと座学19に書く。
   - TOOOL「Bumping locks」（Wels & Gonggrijp）とLockWiki「Bumping」は、セキュリティピンとバンピングの関係に触れていない。
-- セレイテッドピンは座学17で名前と形だけ触れ、模型の選択には入れない。資料（LockWiki「It triggers when a serration is caught at the shear line.」、Deviant Ollam「whose multiple grooves catch and bind almost everywhere」）は何か所でも引っかかることを書くが、溝の数・位置・内筒の回り方を決める記述がなく、模型にすると資料にない値を多く作ることになるため。
+- セレイテッドピンは座学18で名前と形だけ触れ、模型の選択には入れない。資料（LockWiki「It triggers when a serration is caught at the shear line.」、Deviant Ollam「whose multiple grooves catch and bind almost everywhere」）は何か所でも引っかかることを書くが、溝の数・位置・内筒の回り方を決める記述がなく、模型にすると資料にない値を多く作ることになるため。
 
 ## ドラッグと状態の管理
 
