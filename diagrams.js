@@ -954,11 +954,11 @@
       'security-pins': en ? 'A standard, a spool, and a mushroom driver pin' : 'ふつうの上ピン、スプールピン、マッシュルームピンの形',
       'false-set': en ? 'The waist of a spool pin caught at the shear line, and the plug turned a little' : 'シアラインでくびれが引っかかり、内筒が少し回ったスプールピン',
       'counter-rotation': en ? 'The wide part below the waist pushes the plug back, and another driver pin that had stayed up drops' : 'くびれの下の太い所が内筒を押し戻し、上に残っていたほかの上ピンが落ちる',
-      mushroom: en ? 'Below the waist, a spool pin has a step and a mushroom pin has a bevel: the step pushes the plug back at once, the bevel little by little' : 'くびれの下は、スプールピンは段、マッシュルームピンは斜めの面。段は内筒を一度に、斜めの面は少しずつ押し戻す',
+      mushroom: en ? 'Below the waist, a spool pin has a step and a mushroom pin has a bevel, shown enlarged below: the step pushes the plug back at once, the bevel little by little' : 'くびれの下は、スプールピンは段、マッシュルームピンは斜めの面（下に拡大）。段は内筒を一度に、斜めの面は少しずつ押し戻す',
       'security-impact': en ? 'Lifted by a pick, the waist is caught at the shear line; struck, the whole driver pin jumps above it' : 'ピックで押し上げるとくびれがシアラインで挟まれ、たたくと上ピン全体がシアラインの上へ跳ねる'
     };
     if (!Object.prototype.hasOwnProperty.call(titles, example)) throw new RangeError('Unknown learning diagram.');
-    const heights = { 'key-edges': 300, 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'no-tension': 262, 'gun-set': 262, electric: 240, 'bump-tools': 240, 'bump-ways': 326, 'bump-principle': 470, 'bump-pullout': 430, bump: 256, 'security-pins': 222, 'false-set': 216, 'counter-rotation': 344, mushroom: 344, 'security-impact': 340 };
+    const heights = { 'key-edges': 300, 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'no-tension': 262, 'gun-set': 262, electric: 240, 'bump-tools': 240, 'bump-ways': 326, 'bump-principle': 470, 'bump-pullout': 430, bump: 256, 'security-pins': 222, 'false-set': 216, 'counter-rotation': 344, mushroom: 516, 'security-impact': 340 };
     reset(svg, 400, heights[example] || 250, titles[example], '');
     svg.setAttribute('data-learning-example', example);
     const label = function (x, y, content, extra) {
@@ -1522,6 +1522,7 @@
         // the mushroom has a bevel, so the edge meets a slope and is pushed
         // back only part of the way so far (short arrows).
         const shearY = 170, unit = 15, core = root.PinCore;
+        const s0 = function (kind) { return core.SECURITY_SHAPES[kind].waist; };
         [[110, 'spool', 1.3], [290, 'mushroom', 1.0]].forEach(function (column) {
           const x = column[0], kind = column[1], r = column[2];
           const bottom = shearY + r * unit, top = bottom - 6 * unit, width = core.securityWidth(kind, r);
@@ -1542,6 +1543,22 @@
           (kind === 'spool' ? (en ? ['Pushes the plug', 'back at once'] : ['内筒を', '一度に押し戻す']) : (en ? ['Pushes the plug back', 'little by little'] : ['内筒を', '少しずつ押し戻す'])).forEach(function (content, i) {
             label(x, 316 + i * 22, content, { 'font-size': 17, fill: C.muted });
           });
+          // Below: the part from the bottom of the driver pin to the waist,
+          // enlarged. A dashed frame on the pin above marks the same part.
+          const zoomTop = 2.6, z = 40, frameTop = 372, frameBottom = 504, zb = 492, zx = x, zw = 13 * 2.6;
+          el(svg, 'rect', { x: x - 20, y: n(bottom - zoomTop * unit), width: 40, height: n(zoomTop * unit + 4), rx: 3, fill: 'none', stroke: C.muted, 'stroke-width': 1.5, 'stroke-dasharray': '4 3', 'data-part': 'learning-zoom-mark' });
+          el(svg, 'rect', { x: x - 78, y: frameTop, width: 156, height: frameBottom - frameTop, rx: 6, fill: C.plug, stroke: C.muted, 'stroke-width': 1.5, 'stroke-dasharray': '4 3', 'data-part': 'learning-zoom' });
+          const outline = core.securityOutline(kind).filter(function (p) { return p.y <= zoomTop; }).concat([{ y: zoomTop, w: s0(kind) }]);
+          const left = outline.map(function (p) { return n(zx - zw * p.w) + ' ' + n(zb - p.y * z); });
+          const right = outline.slice().reverse().map(function (p) { return n(zx + zw * p.w) + ' ' + n(zb - p.y * z); });
+          el(svg, 'path', { d: 'M ' + left.concat(right).join(' L ') + ' Z', fill: C.upper, stroke: C.upperEdge, 'stroke-width': 2, 'stroke-linejoin': 'round', 'data-part': 'learning-zoom-' + kind });
+          // The shear line and the edge of the plug at the same height as above.
+          const zy = zb - r * z, reach = zw * width + 2;
+          line(svg, x - 74, zy, x + 74, zy, { stroke: C.shear, 'stroke-width': 2, 'stroke-dasharray': '6 4' });
+          [-1, 1].forEach(function (side) {
+            el(svg, 'polygon', { points: n(x + side * 74) + ',' + n(zy - 8) + ' ' + n(x + side * 74) + ',' + n(zy + 8) + ' ' + n(x + side * reach) + ',' + n(zy), fill: C.blocked, 'data-part': 'learning-zoom-edge' });
+          });
+          label(x, frameTop - 6, kind === 'spool' ? (en ? 'Enlarged: a step' : '拡大：段') : (en ? 'Enlarged: a bevel' : '拡大：斜めの面'), { 'font-size': 15, 'font-weight': 700 });
         });
         line(svg, 8, shearY, 392, shearY, { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
         label(200, shearY - 10, en ? 'Shear line' : 'シアライン', { 'font-size': 16, fill: C.shear });

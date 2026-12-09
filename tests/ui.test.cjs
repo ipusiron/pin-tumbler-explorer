@@ -279,7 +279,7 @@ test('a wrong answer points to a card in the Learn tab, the card leads back to t
   click('tab-quiz');
   assert.ok(shown('quiz') && !shown('learn'));
   assert.equal(item(0), 'none');
-  assert.equal(page.elements.get('quiz-score').textContent, '正解した問題：0/21問');
+  assert.equal(page.elements.get('quiz-score').textContent, '正解した問題：0/22問');
   click('quiz-opt-0-1');
   assert.equal(item(0), 'wrong');
   assert.equal(page.elements.get('quiz-mark-0-1').textContent, '×');
@@ -301,10 +301,10 @@ test('a wrong answer points to a card in the Learn tab, the card leads back to t
   assert.equal(page.elements.get('quiz-mark-0-2').textContent, '');
   const answers = page.content.quiz('ja');
   answers.slice(1).forEach((answer, i) => click('quiz-opt-' + (i + 1) + '-' + answer.correct));
-  assert.equal(page.elements.get('quiz-score').textContent, '1回目の答えで正解：21問中20問');
+  assert.equal(page.elements.get('quiz-score').textContent, '1回目の答えで正解：22問中21問');
   click('quiz-reset');
   assert.equal(item(0), 'none');
-  assert.equal(page.elements.get('quiz-score').textContent, '正解した問題：0/21問');
+  assert.equal(page.elements.get('quiz-score').textContent, '正解した問題：0/22問');
   // The guide of the Learn tab leads to the quiz tab.
   click('tab-learn');
   page.listeners.get('panel-learn:click')(link('#panel-quiz', false));

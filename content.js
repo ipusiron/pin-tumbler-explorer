@@ -113,7 +113,7 @@
           '違いが出るのは、さらに押し上げて、くびれの下がシアラインに来たときのカウンターローテーション（{20}）です。この模型の最初の設定では、スプールピンは、段がシアラインを過ぎたところで、内筒が6°から一度に元の位置へ戻り、上に残っていた1番と4番の上ピンが同時に落ちます。マッシュルームピンは、斜めの面がシアラインを通る間、押し上げるにつれて内筒が少しずつ戻り、上ピンも4番、1番の順に1本ずつ落ちます。',
           '資料では、マッシュルームピンはスプールピンの形を変えたものとされ、どちらもフォールスセットとカウンターローテーションを起こすと説明されています。斜めの形のため、挟まれ方がスプールピンより読み取りにくいとする資料や、回す向きによって効き方が変わるとする資料もあります。',
           '「道具で開ける」の「ピン」でスプールとマッシュルームを切り替えると、この違いを見られます。'],
-        '左は、スプールピンを押し上げて、くびれの下の段がシアラインを過ぎた図。内筒のふちは太い所に当たり、長い紫の矢印のように一度に押し戻される。右は、マッシュルームピンの斜めの面がシアラインにある図。内筒のふちは斜めの面に当たり、短い紫の矢印のように少しずつ押し戻される'],
+        '左は、スプールピンを押し上げて、くびれの下の段がシアラインを過ぎた図。内筒のふちは太い所に当たり、長い紫の矢印のように一度に押し戻される。右は、マッシュルームピンの斜めの面がシアラインにある図。内筒のふちは斜めの面に当たり、短い紫の矢印のように少しずつ押し戻される。下は、点線の枠で囲んだ、くびれの下の部分の拡大図。スプールは段で角ばっていて、内筒のふちは段の下の太い所に当たる。マッシュルームは斜めの面で、内筒のふちは斜めの面の途中に当たる'],
       ['アンチピッキングピンと、|たたいて|開ける|道具', 'security-impact',
         ['くびれが内筒のふちに挟まれるのは、内筒が少し回ったときです。ピックで1本ずつ押し上げる間、内筒には回す力がかかっていて、上ピンが1本残るたびに少しずつ回ります。そのため、くびれがシアラインに来たところで挟まれます（{19}）。',
           'ピックガン（{10}）やバンプキー（{15}）では、たたかれた下ピンはほとんど動かず、上ピンだけが下ピンから離れて跳ね上がります。5本の上ピンが一度に跳ね、くびれも含めた上ピン全体がシアラインを越えた一瞬に、内筒が回ります（{11}）。そのため、くびれが挟まれる前に、上ピンはシアラインの上へ出ています。この説明は、資料にある「回す力を早くかけすぎなければ、アンチピッキングピンは上ピンの動きを妨げない」という記述をもとに、この模型の跳ね方から導いたものです。',
@@ -239,7 +239,7 @@
           'They differ in the counter-rotation ({20}), when the pin is pushed further and the part below the waist reaches the shear line. With the initial settings of this model, once the step of a spool pin passes the shear line, the plug goes back from 6° to where it started all at once, and driver pins 1 and 4, which had stayed up, drop together. With a mushroom pin, while the bevel passes the shear line, the plug goes back little by little as the pin is pushed up, and the driver pins drop one at a time, pin 4 and then pin 1.',
           'Sources describe the mushroom pin as a variation of the spool pin, and say that both cause a false set and counter-rotation. Some sources say that because of its sloping shape, it is harder to tell how a mushroom pin is caught than a spool pin, and others say that how well it works depends on the turning direction.',
           'Switch between Spool and Mushroom under Pin in the “Open with tools” tab to see this difference.'],
-        'Left: a spool pin pushed up until the step below its waist has passed the shear line. The edge of the plug meets the wide part and is pushed all the way back at once, as the long purple arrows show. Right: a mushroom pin with its bevel at the shear line. The edge of the plug meets the slope and is pushed back little by little, as the short purple arrows show'],
+        'Left: a spool pin pushed up until the step below its waist has passed the shear line. The edge of the plug meets the wide part and is pushed all the way back at once, as the long purple arrows show. Right: a mushroom pin with its bevel at the shear line. The edge of the plug meets the slope and is pushed back little by little, as the short purple arrows show. Below: the part below the waist, marked with a dashed frame above, enlarged. The spool has a square step, and the edge of the plug meets the wide part below it. The mushroom has a bevel, and the edge of the plug meets the middle of the slope'],
       ['Anti-picking pins and tools that strike the pins', 'security-impact',
         ['The waist gets caught by the edge of the plug when the plug has turned a little. While a pick lifts the pins one at a time, the turning force is on, and the plug turns a little each time a driver pin stays up. So the waist is caught when it reaches the shear line ({19}).',
           'With a pick gun ({10}) or a bump key ({15}), the struck key pins hardly move, and only the driver pins leave them and jump up. All five driver pins jump at once, and the plug turns in the instant when each whole driver pin, waist included, is above the shear line ({11}). So the driver pin is already above the shear line before its waist can be caught. This explanation is worked out from how the pins jump in this model, following a source that says security pins do not hinder the movement of the pins unless tension is applied too early.',
@@ -304,7 +304,8 @@
   // Each question: text, three choices, index of the right one, the reason
   // shown after a right answer, the card to read after a wrong one, and an
   // optional hint for a wrong answer that does not give the answer away.
-  // The right answers are placed so that each position is used seven times.
+  // The right answers are spread over the three positions (7, 7, 8), never
+  // three in a row at the same one.
   const quizzes = {
     ja: [
       ['鍵と|一緒に|回る|筒を、|何と|呼びますか。', ['内筒', '外筒', 'シアライン'], 0,
@@ -344,6 +345,8 @@
         '切れ目より先に、くびれがシアラインに来ます。くびれは細いので内筒が数度回り、開けかけたように感じます。これを「フォールスセット」と呼びます。', 19, ''],
       ['この模型では、|ピックガンや|バンプキーで|たたくと、|くびれが|挟まれにくいのは|なぜですか。', ['くびれが|太くなるから', '上ピン全体が|一度に|シアラインを|越えるから', '回す力が|かからないから'], 1,
         'この模型では、5本の上ピンが一度に跳ね、くびれも含めた上ピン全体がシアラインを越えた一瞬に、内筒が回ります。資料の見方は分かれます。', 22, ''],
+      ['この模型では、|ピックで|押し上げたとき、|内筒が|少しずつ|押し戻されるのは|どのピンですか。', ['スプールピン', 'ふつうのピン', 'マッシュルーム|ピン'], 2,
+        'この模型では、マッシュルームピンは、くびれの下の斜めの面がシアラインを通る間、押し上げるにつれて内筒が少しずつ押し戻されます。スプールピンは、くびれの下が段なので、一度に戻ります。', 21, ''],
       ['鍵の「腹」は、|どこですか。', ['鍵山を|刻む側の|縁', '鍵山の|反対側の|まっすぐな|縁', '鍵の先'], 0,
         'ブランクキーで見たとき、鍵山を刻む側のまっすぐな縁が腹、その反対側の縁が背中です。', 23, ''],
       ['鍵山の|高さは、|どこから|測りますか。', ['腹', '鍵の先', '背中'], 2,
@@ -389,6 +392,8 @@
         'The waist reaches the shear line before the break does. The waist is narrow, so the plug turns a few degrees, and the lock feels almost open. This is called a false set.', 19, ''],
       ['In this model, why is the waist hard to catch with a pick gun or a bump key?', ['The waist becomes wider', 'The whole driver pin passes the shear line at once', 'No turning force is applied'], 1,
         'In this model, all five driver pins jump at once, and the plug turns in the instant when each whole driver pin, waist included, is above the shear line. The sources do not agree on this.', 22, ''],
+      ['In this model, when a pick pushes the pin up, with which pin is the plug pushed back little by little?', ['A spool pin', 'A standard pin', 'A mushroom pin'], 2,
+        'In this model, while the bevel below the waist of a mushroom pin passes the shear line, the plug is pushed back little by little as the pin is pushed up. A spool pin has a step below its waist, so the plug goes back at once.', 21, ''],
       ['Which edge of a key is the cut edge?', ['The edge where the cuts are made', 'The straight edge opposite the cuts', 'The tip of the key'], 0,
         'On a key blank, the straight edge where the cuts are made is the cut edge, and the edge on the other side is the back.', 23, ''],
       ['Where is the cut height measured from?', ['The cut edge', 'The tip of the key', 'The back'], 2,
@@ -399,8 +404,8 @@
   };
   // The questions are read in four groups: [heading, number of questions].
   const quizGroups = {
-    ja: [['部品の名前', 4], ['開く仕組み', 4], ['道具で開ける', 10], ['鍵の形を読む言葉', 3]],
-    en: [['Names of the parts', 4], ['How the lock opens', 4], ['Open with tools', 10], ['Words for the shape of a key', 3]]
+    ja: [['部品の名前', 4], ['開く仕組み', 4], ['道具で開ける', 11], ['鍵の形を読む言葉', 3]],
+    en: [['Names of the parts', 4], ['How the lock opens', 4], ['Open with tools', 11], ['Words for the shape of a key', 3]]
   };
 
   function quiz(lang) {
@@ -444,7 +449,7 @@
         '<h2 id="quiz-group-' + (i + 1) + '">' + escape(group[0]) + '</h2>' +
         '<div class="card quiz">' + part + '</div></section>';
     }).join('');
-    return '<p class="guide" id="quiz-title" tabindex="-1">' + (en ? 'Twenty-one questions check what the cards in “Learn” explain. Choose one of the three answers. If you get one wrong, you can choose again as many times as you like.' : '「座学」のカードの内容を、21問で確かめます。3つの中から1つ選んでください。まちがえても、何度でも選び直せます。') + '</p>' +
+    return '<p class="guide" id="quiz-title" tabindex="-1">' + (en ? 'Twenty-two questions check what the cards in “Learn” explain. Choose one of the three answers. If you get one wrong, you can choose again as many times as you like.' : '「座学」のカードの内容を、22問で確かめます。3つの中から1つ選んでください。まちがえても、何度でも選び直せます。') + '</p>' +
       groupHTML +
       '<div class="card quiz-end"><p id="quiz-score" role="status"></p><button type="button" id="quiz-reset">' + (en ? 'Start the questions over' : '最初からやり直す') + '</button></div>';
   }
@@ -479,7 +484,7 @@
         (group[3] ? '<ul class="reading">' + group[3].map(function (word) { return '<li>' + escape(word) + '</li>'; }).join('') + '</ul>' : '') +
         '<div class="cards-grid">' + part + '</div></section>';
     }).join('');
-    return '<p class="guide">' + (en ? 'Short texts and diagrams explain how the lock works. Check what you have read with the <a class="quiz-jump" href="#panel-quiz">twenty-one questions in “Quiz”</a>.' : '図と短い文で、錠前の仕組みを説明します。読んだことは、<a class="quiz-jump" href="#panel-quiz">「確認問題」の21問</a>で確かめられます。') + '</p>' +
+    return '<p class="guide">' + (en ? 'Short texts and diagrams explain how the lock works. Check what you have read with the <a class="quiz-jump" href="#panel-quiz">twenty-two questions in “Quiz”</a>.' : '図と短い文で、錠前の仕組みを説明します。読んだことは、<a class="quiz-jump" href="#panel-quiz">「確認問題」の22問</a>で確かめられます。') + '</p>' +
       groupHTML +
       '<section class="card" aria-labelledby="sources-title"><h2 id="sources-title">' + (en ? 'This model and sources' : 'この模型と参考資料') + '</h2>' +
       '<p>' + (en ? 'This model is a fictional lock with five pairs of pins. It covers the mechanism up to the point where the plug turns. Its dimensions do not come from any real product. The diagrams were drawn for this tool.' : 'この模型は、5組のピンを持つ架空の錠前です。内筒が回るまでの仕組みを扱います。寸法は実在の製品のものではありません。図は、この教材のために描いたものです。') + '</p>' +
@@ -520,7 +525,7 @@
           'Open with tools: lift the pins one at a time with a pick, strike all five at once with a pick gun, let an electric pick gun keep shaking, or strike a bump key',
           'Compare keys: change one cut and compare with the matching key',
           'Learn: twenty-seven cards',
-          'Quiz: twenty-one questions with three choices each, in four groups']],
+          'Quiz: twenty-two questions with three choices each, in four groups']],
       ['Moving the key and the pick',
         ['Key: drag the key in the diagram left or right. The “Insert key” button moves it too',
           'Plug: when the key is all the way in and all five pins are lined up, “Turn the plug” turns it. Press “Turn back” before pulling the key out',
@@ -563,7 +568,7 @@
           '道具で開ける：ピックでピンを1本ずつ押し上げる。ピックガンで5本を一度にたたく。電動ピックガンで針を震わせ続ける。バンプキーをたたく',
           '鍵を比べる：鍵山を1か所だけ変えて、合う鍵と見比べる',
           '座学：27枚のカード',
-          '確認問題：3つの中から選ぶ21問。4つの区分に分けてある']],
+          '確認問題：3つの中から選ぶ22問。4つの区分に分けてある']],
       ['鍵とピックの動かし方',
         ['鍵：図の鍵を左右にドラッグする。「鍵を入れる」のボタンでも動く',
           '内筒：鍵を奥まで入れてピンが5本そろうと、「内筒を回す」で回せる。鍵を抜く前に「元に戻す」を押す',
