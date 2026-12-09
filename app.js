@@ -40,7 +40,7 @@
     // is pinched right now. Off at first; not saved.
     hint: false,
     view: 'side', frontSeen: false, tried: { A: false, B: false, C: false },
-    open: { edit: false, slow: false, top: false, toolSlow: false, gunSlow: false, notes: false, legend: false },
+    open: { edit: false, slow: false, top: false, toolSlow: false, gunSlow: false, notes: false, legend: false, keyLegend: false, compareLegend: false },
     // Comparison tab: the cut that was put back when another number was chosen.
     compareNote: null,
     // Where the key that is not A, B, or C came from, and what was changed
@@ -139,6 +139,9 @@
           <div id="key-status" class="status status-fixed" role="status"><div class="status-head"><strong id="alignment"></strong><span id="key-custom" class="custom-key" hidden><span id="key-custom-name"></span><span id="key-custom-cuts" class="custom-key-cuts"></span></span></div><p id="reason"></p><p id="aha" class="aha"><b class="aha-label">${U('なるほど', 'Aha')}</b><span id="aha-text"></span></p></div>
           <div class="actions">${button('key-action','鍵を入れる','Insert key')}<button type="button" id="turn-action" aria-describedby="key-why">${U('内筒を回す','Turn the plug')}</button></div>
           <p id="key-why" class="why"></p>
+          <details id="key-legend"${state.open.keyLegend?' open':''}><summary>${U('凡例（色と印）', 'Legend (colors and marks)')}</summary><div class="fold">
+            <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="key">${U('金：鍵','Gold: key')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="aligned-mark">${U('緑の丸：そろったピン','Green circle: lined-up pin')}</span><span class="blocked-mark">${U('赤茶の×：内筒を止めているピン','Red-brown ×: pin stopping the plug')}</span></div>
+          </div></details>
           <details id="key-slow"${state.open.slow?' open':''}><summary>${U('鍵の位置と速さ', 'Key position and speed')}</summary><div class="fold">
             <div class="progress-control"><label class="progress-label" for="insertion"><span>${U('鍵の位置','Key position')}</span><output id="insertion-value">0%</output></label><input id="insertion" type="range" min="0" max="1000" step="1" value="0"></div>
             <div class="speed-row"><label for="speed">${U('動きの速さ','Speed')}</label><select id="speed"><option value="slow">${U('ゆっくり（奥まで4秒）','Slow (4 seconds)')}</option><option value="normal">${U('ふつう（奥まで1.5秒）','Normal (1.5 seconds)')}</option><option value="fast">${U('はやい（奥まで0.7秒）','Fast (0.7 seconds)')}</option></select>${button('reset','最初に戻す','Start over')}</div>
@@ -149,7 +152,6 @@
             <div class="edit-grid">${state.key.map((v,i)=>`<label>${U(`${i+1}番`,`Cut ${i+1}`)}<input id="cut-${i}" type="number" min="1" max="5" step="1" value="${v}" inputmode="numeric"></label>`).join('')}</div>
             <p class="small">${U('この模型の鍵は、5×5×5×5×5＝3125通りあります。この錠前に合うのは、そのうち1本だけです。', 'This model has 5×5×5×5×5 = 3,125 possible keys. Only one of them fits this lock.')}</p>
           </div></details>
-          <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="key">${U('金：鍵','Gold: key')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="aligned-mark">${U('緑の丸：そろったピン','Green circle: lined-up pin')}</span><span class="blocked-mark">${U('赤茶の×：内筒を止めているピン','Red-brown ×: pin stopping the plug')}</span></div>
           <p class="small">${U('図の中の番号の丸を押すと、そのピンを正面（鍵を入れる側）から見た図に替わります。「内筒を回す」を押したときは、最後に選んだ番号（最初は3番）のピンの図になります。ピンの長さは変わりません。上下に動くだけです。', 'Select a numbered circle in the diagram to switch to a view of that pin from the front (the side where the key goes in). When you press “Turn the plug,” the view shows the pin you chose last (pin 3 at first). The pins never change length. They only move up and down.')}</p>
         </div>
       </section>
@@ -225,7 +227,9 @@
           <div id="compare-status" class="status status-fixed status-compare" role="status"><strong id="compare-title"></strong><p id="compare-body"></p><p id="compare-aha" class="aha"><b class="aha-label">${U('なるほど', 'Aha')}</b><span id="compare-aha-text"></span></p></div>
           <div class="actions">${button('transfer','この鍵を入れてみる','Try this key in the lock')}${button('cut-correct','合う鍵に戻す','Back to the matching key')}</div>
           <p class="why">${U('「この鍵を入れてみる」を押すと、「鍵で開ける」のタブに移ります。', '“Try this key in the lock” takes you to the “Open with a key” tab.')}</p>
-          <div class="legend"><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="aligned-line">${U('緑の線：シアラインにそろった切れ目','Green line: break lined up with the shear line')}</span><span class="blocked-mark">${U('赤茶の×：内筒を止めているピン','Red-brown ×: pin stopping the plug')}</span></div>
+          <details id="compare-legend"${state.open.compareLegend?' open':''}><summary>${U('凡例（色と印）', 'Legend (colors and marks)')}</summary><div class="fold">
+            <div class="legend"><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="aligned-line">${U('緑の線：シアラインにそろった切れ目','Green line: break lined up with the shear line')}</span><span class="blocked-mark">${U('赤茶の×：内筒を止めているピン','Red-brown ×: pin stopping the plug')}</span></div>
+          </div></details>
           <p class="small">${U('2つの図は、選んだ番号のピンを正面から見た図です。変えられる鍵山は1か所だけです。', 'Both diagrams show the pin with the chosen number, seen from the front. Only one cut can be changed at a time.')}</p>
         </div>
       </section>
@@ -958,6 +962,8 @@
     on('tool-slow','toggle',e=>{state.open.toolSlow=e.target.open;});
     on('tool-notes','toggle',e=>{state.open.notes=e.target.open;});
     on('tool-legend','toggle',e=>{state.open.legend=e.target.open;});
+    on('key-legend','toggle',e=>{state.open.keyLegend=e.target.open;});
+    on('compare-legend','toggle',e=>{state.open.compareLegend=e.target.open;});
     bindKeyDiagram();bindToolDiagram();
     const editComparison=delta=>{const i=state.compareSelected,value=clamp(state.comparison[i]+delta,1,5);state.comparison=[...C.CORRECT];state.comparison[i]=value;state.compareNote=null;render();};
     on('cut-lower','click',()=>editComparison(-1));on('cut-higher','click',()=>editComparison(1));on('cut-correct','click',()=>{state.comparison=[...C.CORRECT];state.compareNote=null;render();});

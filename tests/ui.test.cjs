@@ -523,13 +523,38 @@ test('the tool tab folds its legend right below the turn button and its reason, 
     assert.match(fold, /<span id="legend-binding" class="binding-mark" data-tool-mode="pick electric">/);
     assert.equal((fold.match(/data-tool-mode="/g) || []).length, 8);
     assert.doesNotMatch(fold.slice(fold.indexOf('</summary>')), /<(button|input|select)\b/);
-    // The other tabs keep their legends as they were, not folded.
-    const key = markup.slice(markup.indexOf('<section id="panel-key"'), markup.indexOf('<section id="panel-tool"'));
-    const compare = markup.slice(markup.indexOf('<section id="panel-compare"'), markup.indexOf('<section id="panel-learn"'));
-    assert.match(compare, /<\/p>\s*<div class="legend"><span class="shear">/);
-    assert.doesNotMatch(key + compare, /tool-legend|凡例（色と印）|Legend \(colors and marks\)/);
   }
   assert.doesNotMatch(read('app.js'), /save\('legend'/);
+});
+
+test('the key tab and the compare tab fold their legends too, below their buttons and reason lines, closed at first and not saved', () => {
+  for (const lang of ['ja', 'en']) {
+    const markup = boot(lang).markup();
+    const ja = lang === 'ja';
+    const summary = '<summary>' + (ja ? '凡例（色と印）' : 'Legend (colors and marks)') + '</summary><div class="fold">';
+    const key = markup.slice(markup.indexOf('<section id="panel-key"'), markup.indexOf('<section id="panel-tool"'));
+    const compare = markup.slice(markup.indexOf('<section id="panel-compare"'), markup.indexOf('<section id="panel-learn"'));
+    // Key tab: right below the reason line, above the other folds.
+    assert.match(key, new RegExp('<p id="key-why" class="why"></p>\\s*<details id="key-legend">' + summary.replace(/[()]/g, '\\$&') + '\\s*<div class="legend"><span class="upper">'));
+    for (const id of ['key-slow', 'key-edit']) assert.ok(key.indexOf('id="key-legend"') < key.indexOf('id="' + id + '"'), id);
+    // Compare tab: below its buttons and the line under them.
+    assert.match(compare, new RegExp('<p class="why">[^<]+</p>\\s*<details id="compare-legend">' + summary.replace(/[()]/g, '\\$&') + '\\s*<div class="legend"><span class="shear">'));
+    for (const part of [key, compare]) {
+      assert.equal((part.match(/<div class="legend">/g) || []).length, 1);
+      const fold = part.match(/<details id="(key|compare)-legend">[\s\S]*?<\/details>/)[0];
+      assert.match(fold, /<div class="legend">/);
+      assert.doesNotMatch(fold.slice(fold.indexOf('</summary>')), /<(button|input|select)\b/);
+    }
+  }
+  // The open state is kept like the other folds across a language change.
+  const page = boot('ja');
+  const tag = id => (page.markup().match(new RegExp('<details id="' + id + '"[^>]*>')) || [''])[0];
+  for (const id of ['key-legend', 'compare-legend']) {
+    page.listeners.get(id + ':toggle')({ target: { open: true } });
+  }
+  page.listeners.get('language:click')();
+  for (const id of ['key-legend', 'compare-legend']) assert.match(tag(id), /\sopen>/, id);
+  assert.doesNotMatch(read('app.js'), /save\('(keyLegend|compareLegend)'/);
 });
 
 test('the note on the fictional lock is only in the help, not at the bottom of every tab', () => {
