@@ -954,10 +954,11 @@
       'security-pins': en ? 'A standard, a spool, and a mushroom driver pin' : 'ふつうの上ピン、スプールピン、マッシュルームピンの形',
       'false-set': en ? 'The waist of a spool pin caught at the shear line, and the plug turned a little' : 'シアラインでくびれが引っかかり、内筒が少し回ったスプールピン',
       'counter-rotation': en ? 'The wide part below the waist pushes the plug back, and another driver pin that had stayed up drops' : 'くびれの下の太い所が内筒を押し戻し、上に残っていたほかの上ピンが落ちる',
+      mushroom: en ? 'Below the waist, a spool pin has a step and a mushroom pin has a bevel: the step pushes the plug back at once, the bevel little by little' : 'くびれの下は、スプールピンは段、マッシュルームピンは斜めの面。段は内筒を一度に、斜めの面は少しずつ押し戻す',
       'security-impact': en ? 'Lifted by a pick, the waist is caught at the shear line; struck, the whole driver pin jumps above it' : 'ピックで押し上げるとくびれがシアラインで挟まれ、たたくと上ピン全体がシアラインの上へ跳ねる'
     };
     if (!Object.prototype.hasOwnProperty.call(titles, example)) throw new RangeError('Unknown learning diagram.');
-    const heights = { 'key-edges': 300, 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'no-tension': 262, 'gun-set': 262, electric: 240, 'bump-tools': 240, 'bump-ways': 326, 'bump-principle': 470, 'bump-pullout': 430, bump: 256, 'security-pins': 222, 'false-set': 216, 'counter-rotation': 344, 'security-impact': 340 };
+    const heights = { 'key-edges': 300, 'key-bitting': 200, 'key-height': 280, key: 280, pitch: 274, aligned: 308, return: 284, binding: 318, pickgun: 322, tools: 230, set: 262, 'no-tension': 262, 'gun-set': 262, electric: 240, 'bump-tools': 240, 'bump-ways': 326, 'bump-principle': 470, 'bump-pullout': 430, bump: 256, 'security-pins': 222, 'false-set': 216, 'counter-rotation': 344, mushroom: 344, 'security-impact': 340 };
     reset(svg, 400, heights[example] || 250, titles[example], '');
     svg.setAttribute('data-learning-example', example);
     const label = function (x, y, content, extra) {
@@ -1482,7 +1483,7 @@
       line(svg, 388, 104, 388, 140, { stroke: C.shear, 'stroke-width': 4, 'data-part': 'gun-set-arrow' });
       el(svg, 'polygon', { points: '379,140 397,140 388,156', fill: C.shear });
       label(200, 252, en ? 'Purple arrow: the force that turns the plug' : '紫の矢印：内筒を回す力', { 'font-size': 18, fill: C.muted });
-    } else if (example === 'security-pins' || example === 'false-set' || example === 'counter-rotation' || example === 'security-impact') {
+    } else if (example === 'security-pins' || example === 'false-set' || example === 'counter-rotation' || example === 'mushroom' || example === 'security-impact') {
       // The edge of the plug reaching into the waist at the shear line, as
       // in the "Open with tools" tab.
       const wedges = function (x, y, reach, outer) {
@@ -1514,6 +1515,36 @@
         (en ? ['The waist is caught,', 'and the plug turns', 'a few degrees'] : ['くびれが引っかかり、', '内筒が数度回る']).forEach(function (content, i) {
           label(200, 154 + i * 24, content, { 'font-size': 18, 'text-anchor': 'start', fill: C.muted });
         });
+      } else if (example === 'mushroom') {
+        // A spool pin and a mushroom pin, each pushed up until the part below
+        // the waist is at the shear line. The spool has a step there, so the
+        // edge of the plug is pushed all the way back at once (long arrows);
+        // the mushroom has a bevel, so the edge meets a slope and is pushed
+        // back only part of the way so far (short arrows).
+        const shearY = 170, unit = 15, core = root.PinCore;
+        [[110, 'spool', 1.3], [290, 'mushroom', 1.0]].forEach(function (column) {
+          const x = column[0], kind = column[1], r = column[2];
+          const bottom = shearY + r * unit, top = bottom - 6 * unit, width = core.securityWidth(kind, r);
+          el(svg, 'rect', { x: x - 17, y: 44, width: 34, height: 232, rx: 5, fill: C.plug, stroke: '#9aaeb7', 'stroke-width': 1 });
+          spring(svg, x, 48, top, 8);
+          driverPin(svg, x, bottom, top, 13, kind, { fill: C.upper, stroke: C.blocked, 'stroke-width': 2.5, 'data-part': 'learning-' + kind + '-pin' });
+          lowerPin(svg, x, bottom, 274, 13);
+          label(x, 20, kind === 'spool' ? (en ? 'Spool' : 'スプール') : (en ? 'Mushroom' : 'マッシュルーム'), { 'font-size': 18, 'font-weight': 700 });
+          label(x, 39, kind === 'spool' ? (en ? 'a step below the waist' : 'くびれの下が段') : (en ? 'a bevel below the waist' : 'くびれの下が斜めの面'), { 'font-size': 15, fill: C.muted });
+          // The edge of the plug at the part below the waist.
+          wedges(x, shearY, 13 * width + 1.5, 32);
+          const push = kind === 'spool' ? 30 : 12;
+          [-1, 1].forEach(function (side) {
+            const from = x + side * 36, to = x + side * (36 + push);
+            line(svg, from, shearY + 18, to - side * 8, shearY + 18, { stroke: C.shear, 'stroke-width': 3, 'data-part': 'learning-push-arrow' });
+            el(svg, 'polygon', { points: n(to - side * 10) + ',' + n(shearY + 11) + ' ' + n(to - side * 10) + ',' + n(shearY + 25) + ' ' + n(to) + ',' + n(shearY + 18), fill: C.shear, 'data-part': 'learning-push-arrow' });
+          });
+          (kind === 'spool' ? (en ? ['Pushes the plug', 'back at once'] : ['内筒を', '一度に押し戻す']) : (en ? ['Pushes the plug back', 'little by little'] : ['内筒を', '少しずつ押し戻す'])).forEach(function (content, i) {
+            label(x, 316 + i * 22, content, { 'font-size': 17, fill: C.muted });
+          });
+        });
+        line(svg, 8, shearY, 392, shearY, { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '7 4' });
+        label(200, shearY - 10, en ? 'Shear line' : 'シアライン', { 'font-size': 16, fill: C.shear });
       } else if (example === 'counter-rotation') {
         // Left: lifted further, the wide part below the waist reaches the
         // shear line and pushes the edge of the plug back (purple arrows).
