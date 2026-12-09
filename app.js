@@ -37,7 +37,7 @@
     // is pinched right now. Off at first; not saved.
     hint: false,
     view: 'side', frontSeen: false, tried: { A: false, B: false, C: false },
-    open: { edit: false, slow: false, top: false, toolSlow: false, gunSlow: false, notes: false },
+    open: { edit: false, slow: false, top: false, toolSlow: false, gunSlow: false, notes: false, legend: false },
     // Comparison tab: the cut that was put back when another number was chosen.
     compareNote: null,
     // Where the key that is not A, B, or C came from, and what was changed
@@ -171,6 +171,9 @@
           <div id="bump-row" class="actions" data-tool-mode="bump">${button('bump-insert','鍵を入れる','Insert key')}${button('bump-strike','たたく','Strike')}</div>
           <div id="tool-actions" class="actions actions-one"><button type="button" id="gun-fire" data-tool-mode="gun">${U('引き金を引く','Pull the trigger')}</button><button type="button" id="tool-turn" aria-describedby="tool-why">${U('内筒を回す','Turn the plug')}</button></div>
           <p id="tool-why" class="why"></p>
+          <details id="tool-legend"${state.open.legend?' open':''}><summary>${U('凡例（色と印）', 'Legend (colors and marks)')}</summary><div class="fold">
+            <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="pick" data-tool-mode="pick">${U('灰色の棒：ピック','Gray rod: pick')}</span><span class="pick" data-tool-mode="gun">${U('灰色：ピックガンと、その先の平たい棒（針）','Gray: pick gun and the flat rod at its tip (the needle)')}</span><span class="key" data-tool-mode="bump">${U('金：バンプキー（肩の黒っぽい輪はゴムの輪）。灰色：バンプハンマー','Gold: bump key (the dark ring on its shoulder is the rubber ring). Gray: bump hammer')}</span><span class="pick" data-tool-mode="electric">${U('濃い灰色：電動ピックガン（赤いつまみがスイッチ）と、その先の平たい棒（針）','Dark gray: electric pick gun (the red knob is its switch) and the flat rod at its tip (the needle)')}</span><span class="wrench" data-tool-mode="pick gun electric">${U('紫の棒：テンションレンチ','Purple bar: tension wrench')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="set-mark">${U('緑：上に残った上ピン（下にすきまができる）','Green: driver pin that stayed up (a gap opens below it)')}</span><span id="legend-binding" class="binding-mark" data-tool-mode="pick electric">${U('赤茶の矢印：いま挟まれているピン','Red-brown arrow: pin pinched right now')}</span><span class="blocked-mark" data-tool-mode="pick electric">${U('赤茶の×：上げすぎた下ピン','Red-brown ×: key pin lifted too far')}</span><span class="blocked-mark" data-tool-mode="gun bump">${U('赤茶の×：シアラインまで届かなかった上ピン','Red-brown ×: driver pin that fell short of the shear line')}</span></div>
+          </div></details>
           <details id="gun-slow" data-tool-mode="gun electric bump"${state.open.gunSlow?' open':''}><summary>${U('速さと最初に戻す', 'Speed and start over')}</summary><div class="fold">
             <p class="small">${U('「ゆっくり」にすると、上ピンが跳ねる様子を見やすくなります。','“Slow” makes it easier to watch the driver pins jump.')}</p>
             <div class="speed-row"><label for="gun-speed">${U('動きの速さ','Speed')}</label><select id="gun-speed"><option value="slow">${U('ゆっくり','Slow')}</option><option value="normal">${U('ふつう','Normal')}</option><option value="fast">${U('はやい','Fast')}</option></select>${button('gun-reset','最初に戻す','Start over')}</div>
@@ -191,7 +194,6 @@
             <label for="tool-layout">${U('穴のずれ方','Hole offsets')}<select id="tool-layout"><option value="a">${U('ずれ方A','Pattern A')}</option><option value="b">${U('ずれ方B','Pattern B')}</option></select></label></div>
             <p class="small">${U('回す向きや穴のずれ方を変えると、挟まれる順番が変わります。順番は錠前1個ごとに違い、外からは見えません。変えたときは、上に残った上ピンがすべて元に戻ります。', 'Changing the turning direction or the hole offsets changes the order in which the pins get pinched. Every lock has its own order, and it cannot be seen from outside. When you change either one, every driver pin that stayed up drops back.')}</p>
           </div></details>
-          <div class="legend"><span class="upper">${U('青：上ピン','Blue: driver pin')}</span><span class="lower">${U('橙：下ピン','Orange: key pin')}</span><span class="pick" data-tool-mode="pick">${U('灰色の棒：ピック','Gray rod: pick')}</span><span class="pick" data-tool-mode="gun">${U('灰色：ピックガンと、その先の平たい棒（針）','Gray: pick gun and the flat rod at its tip (the needle)')}</span><span class="key" data-tool-mode="bump">${U('金：バンプキー（肩の黒っぽい輪はゴムの輪）。灰色：バンプハンマー','Gold: bump key (the dark ring on its shoulder is the rubber ring). Gray: bump hammer')}</span><span class="pick" data-tool-mode="electric">${U('濃い灰色：電動ピックガン（赤いつまみがスイッチ）と、その先の平たい棒（針）','Dark gray: electric pick gun (the red knob is its switch) and the flat rod at its tip (the needle)')}</span><span class="wrench" data-tool-mode="pick gun electric">${U('紫の棒：テンションレンチ','Purple bar: tension wrench')}</span><span class="shear">${U('紫の点線：シアライン','Purple dashes: shear line')}</span><span class="set-mark">${U('緑：上に残った上ピン（下にすきまができる）','Green: driver pin that stayed up (a gap opens below it)')}</span><span id="legend-binding" class="binding-mark" data-tool-mode="pick electric">${U('赤茶の矢印：いま挟まれているピン','Red-brown arrow: pin pinched right now')}</span><span class="blocked-mark" data-tool-mode="pick electric">${U('赤茶の×：上げすぎた下ピン','Red-brown ×: key pin lifted too far')}</span><span class="blocked-mark" data-tool-mode="gun bump">${U('赤茶の×：シアラインまで届かなかった上ピン','Red-brown ×: driver pin that fell short of the shear line')}</span></div>
           <div id="tool-desc" hidden><p id="tool-drag-hint">${howTo.pick}</p><p id="gun-hint">${howTo.gun}</p><p id="bump-hint">${howTo.bump}</p><p id="elec-hint">${howTo.electric}</p></div>
           <details id="tool-notes"${state.open.notes?' open':''}><summary>${U('操作と、この模型で簡単にした所', 'How to operate, and what this model simplifies')}</summary><div class="fold">
             <p class="small" data-tool-mode="pick">${howTo.pick}</p>
@@ -951,6 +953,7 @@
     on('tool-top-fold','toggle',e=>{state.open.top=e.target.open;});
     on('tool-slow','toggle',e=>{state.open.toolSlow=e.target.open;});
     on('tool-notes','toggle',e=>{state.open.notes=e.target.open;});
+    on('tool-legend','toggle',e=>{state.open.legend=e.target.open;});
     bindKeyDiagram();bindToolDiagram();
     const editComparison=delta=>{const i=state.compareSelected,value=clamp(state.comparison[i]+delta,1,5);state.comparison=[...C.CORRECT];state.comparison[i]=value;state.compareNote=null;render();};
     on('cut-lower','click',()=>editComparison(-1));on('cut-higher','click',()=>editComparison(1));on('cut-correct','click',()=>{state.comparison=[...C.CORRECT];state.compareNote=null;render();});

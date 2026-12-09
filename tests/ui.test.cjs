@@ -107,8 +107,9 @@ for (const lang of ['ja', 'en']) {
       .replace(/<(div|button|p|span|label)\b[^>]*data-tool-mode="([^"]+)"[^>]*>[\s\S]*?<\/\1>/g, (match, tag, modes) => modes.split(' ').includes(mode) ? match : '');
     // Controls inside <details> are folded away; count what is always shown.
     // A fold counts once for its summary when it holds controls. A fold that
-    // holds only sentences (the notes on how to operate and what the model
-    // simplifies) replaces text that was always shown, and is not counted.
+    // holds only text (the legend, and the notes on how to operate and what
+    // the model simplifies) replaces text that was always shown, and is not
+    // counted.
     // A radio group is one stop for the Tab key, like the row of numbered
     // circles, so it counts once.
     const controls = /<(button|input|select)\b/;
@@ -405,7 +406,7 @@ test('the style sheet covers forced colors and print, and has no rules for parts
 
 test('folded sections stay open across a language change', () => {
   const page = boot('ja');
-  const folds = ['key-edit', 'key-slow', 'tool-slow', 'tool-top-fold', 'gun-slow', 'tool-notes'];
+  const folds = ['key-edit', 'key-slow', 'tool-slow', 'tool-top-fold', 'gun-slow', 'tool-notes', 'tool-legend'];
   const tag = id => (page.markup().match(new RegExp('<details id="' + id + '"[^>]*>')) || [''])[0];
   for (const id of folds) {
     assert.doesNotMatch(tag(id), /\sopen>/, id);
@@ -455,6 +456,34 @@ test('the tool tab folds the notes on how to operate each tool and what the mode
   }
   // The open state is kept in state.open like the other folds, and not saved.
   assert.doesNotMatch(read('app.js'), /save\('(open|notes)'/);
+});
+
+test('the tool tab folds its legend right below the turn button and its reason, above the other folds, closed at first and not saved', () => {
+  for (const lang of ['ja', 'en']) {
+    const markup = boot(lang).markup();
+    const ja = lang === 'ja';
+    const panel = markup.slice(markup.indexOf('<section id="panel-tool"'), markup.indexOf('<section id="panel-compare"'));
+    const fold = (panel.match(/<details id="tool-legend">[\s\S]*?<\/details>/) || [''])[0];
+    assert.ok(fold, lang);
+    assert.ok(fold.startsWith('<details id="tool-legend"><summary>' + (ja ? '凡例（色と印）' : 'Legend (colors and marks)') + '</summary><div class="fold">'), fold.slice(0, 120));
+    // Right after the line that says why the plug cannot turn, and before the other folds.
+    assert.match(panel, /<p id="tool-why" class="why"><\/p>\s*<details id="tool-legend">/);
+    for (const id of ['gun-slow', 'tool-slow', 'tool-top-fold', 'tool-notes']) {
+      assert.ok(panel.indexOf(fold) < panel.indexOf('<details id="' + id + '"'), id);
+    }
+    // The whole legend is inside, with each tool's lines kept; no legend outside.
+    assert.equal((panel.match(/<div class="legend">/g) || []).length, 1);
+    assert.match(fold, /<div class="legend">/);
+    assert.match(fold, /<span id="legend-binding" class="binding-mark" data-tool-mode="pick electric">/);
+    assert.equal((fold.match(/data-tool-mode="/g) || []).length, 8);
+    assert.doesNotMatch(fold.slice(fold.indexOf('</summary>')), /<(button|input|select)\b/);
+    // The other tabs keep their legends as they were, not folded.
+    const key = markup.slice(markup.indexOf('<section id="panel-key"'), markup.indexOf('<section id="panel-tool"'));
+    const compare = markup.slice(markup.indexOf('<section id="panel-compare"'), markup.indexOf('<section id="panel-learn"'));
+    assert.match(compare, /<\/p>\s*<div class="legend"><span class="shear">/);
+    assert.doesNotMatch(key + compare, /tool-legend|凡例（色と印）|Legend \(colors and marks\)/);
+  }
+  assert.doesNotMatch(read('app.js'), /save\('legend'/);
 });
 
 test('the note on the fictional lock is only in the help, not at the bottom of every tab', () => {

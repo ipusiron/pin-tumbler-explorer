@@ -45,7 +45,7 @@ For local use, open [index.html](index.html) from this folder in your browser.
 - Controls inside the diagrams: drag the key left and right, drag the pick in any direction, select the numbered circles 1 to 5, press the pick gun (its trigger), drag the electric pick gun in any direction and press its red knob (the switch), and drag the bump key left and right and press the head of the key or the bump hammer (strike)
 - Few buttons: the "Open with a key" tab has two, Insert key / Pull key out and Turn the plug / Turn back. While something is moving, the button you pressed becomes Stop
 - Status text: right under the diagram, it says what just happened and what to do next, with the reason added in an “Aha” note of one or two sentences
-- Folded sections: a key position slider, speed (slow, normal, fast), cut editing, pick height, turning direction and hole offsets, and the speed of the pick gun, the electric pick gun, and the bump key, and how to operate each tool and what this model simplifies (“How to operate, and what this model simplifies”)
+- Folded sections: a key position slider, speed (slow, normal, fast), cut editing, pick height, turning direction and hole offsets, and the speed of the pick gun, the electric pick gun, and the bump key, the colors and marks in the "Open with tools" diagrams (“Legend (colors and marks)”), and how to operate each tool and what this model simplifies (“How to operate, and what this model simplifies”)
 - Japanese and English, light and dark modes
 - Keyboard operation, with support for the operating system's reduced-motion setting
 
@@ -107,7 +107,9 @@ Change the turning direction or the hole offsets below that diagram, and the pin
 Open “Move it with a slider” for a pick height slider, Lower the pick, and Take the pick out and start over.
 A pick raised with the slider stays up when you let go.
 A slider moved with a finger or a mouse also rests at the height where the driver pin stays up.
-Open “How to operate, and what this model simplifies” below the color key to read how to operate the tool you have chosen and what this model simplifies. It is closed at first.
+Open “Legend (colors and marks)” below Turn the plug to see what the colors and marks in the diagram mean.
+Open “How to operate, and what this model simplifies” at the bottom to read how to operate the tool you have chosen and what this model simplifies.
+Both are closed at first.
 
 ### Push up an anti-picking pin with the pick
 
