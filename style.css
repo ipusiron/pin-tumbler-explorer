@@ -200,3 +200,4 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 .elec-switch-target{cursor:pointer}
 .bump-body:focus{outline:none}
 .bump-body:focus-visible [data-part=key-blade]{stroke:var(--focus);stroke-width:4px}
+.theory-card h3{word-break:keep-all;overflow-wrap:anywhere}

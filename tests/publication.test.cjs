@@ -108,7 +108,7 @@ test('card 08 says that with no tension no pin is pinched, and the card before i
   vm.runInNewContext(read('content.js'), context);
   for (const lang of ['ja', 'en']) {
     const html = context.PinContent.learning(lang);
-    const card = id => html.slice(html.indexOf('id="theory-' + id + '"'), html.indexOf('</article>', html.indexOf('id="theory-' + id + '"')));
+    const card = id => html.slice(html.indexOf('id="theory-' + id + '"'), html.indexOf('</article>', html.indexOf('id="theory-' + id + '"'))).replace(/<wbr>/g, '');
     const card08 = card('08');
     assert.match(card08, lang === 'en' ? /<h3><span class="kicker">08<\/span> With no tension, no pin gets pinched<\/h3>/ : /<h3><span class="kicker">08<\/span> テンションがないと、どのピンも挟まれない<\/h3>/);
     assert.match(card08, /data-example="no-tension"/);
@@ -275,7 +275,7 @@ test('card 13 on the bump key tools keeps three paragraphs, and card 14 tells th
   for (const lang of ['ja', 'en']) {
     const ja = lang === 'ja';
     const html = context.PinContent.learning(lang);
-    const card = id => html.slice(html.indexOf('id="theory-' + id + '"'), html.indexOf('</article>', html.indexOf('id="theory-' + id + '"')));
+    const card = id => html.slice(html.indexOf('id="theory-' + id + '"'), html.indexOf('</article>', html.indexOf('id="theory-' + id + '"'))).replace(/<wbr>/g, '');
     const card13 = card('13'), card14 = card('14');
     assert.match(card13, /data-example="bump-tools"/);
     assert.equal((card13.match(/<p>/g) || []).length, 3);
@@ -297,7 +297,7 @@ test('the anti-picking pins take three cards: the shapes, the false set, and cou
   for (const lang of ['ja', 'en']) {
     const ja = lang === 'ja';
     const html = context.PinContent.learning(lang);
-    const card = id => html.slice(html.indexOf('id="theory-' + id + '"'), html.indexOf('</article>', html.indexOf('id="theory-' + id + '"')));
+    const card = id => html.slice(html.indexOf('id="theory-' + id + '"'), html.indexOf('</article>', html.indexOf('id="theory-' + id + '"'))).replace(/<wbr>/g, '');
     const [shapes, falseSet, counter] = [card('18'), card('19'), card('20')];
     assert.match(shapes, ja ? /<span class="kicker">18<\/span> アンチピッキングピン：くびれた形のピン<\/h3>/ : /<span class="kicker">18<\/span> Anti-picking pins: pins with a narrow waist<\/h3>/);
     assert.match(shapes, /data-example="security-pins"/);
@@ -317,6 +317,27 @@ test('the anti-picking pins take three cards: the shapes, the false set, and cou
     assert.match(counter, ja ? /aria-label="左は、スプールピンをさらに押し上げて/ : /aria-label="Left: a spool pin lifted further/);
     assert.match(card('21'), /data-example="security-impact"/);
   }
+});
+
+test('Japanese card titles break only between phrases: <wbr> at each break, and keep-all for the rest', () => {
+  const context = {};
+  vm.runInNewContext(read('content.js'), context);
+  const titles = [...context.PinContent.learning('ja').matchAll(/<h3><span class="kicker">\d+<\/span> (.+?)<\/h3>/g)].map(m => m[1]);
+  assert.equal(titles.length, 26);
+  for (const title of titles) {
+    const parts = title.split('<wbr>');
+    assert.ok(parts.length >= 2, title);
+    // Each phrase is short enough to stay on one line, and a full-width colon
+    // or comma always ends a phrase.
+    for (const part of parts) {
+      assert.ok(part.length <= 13, part);
+      assert.doesNotMatch(part.slice(0, -1), /[：、]/, part);
+    }
+  }
+  assert.ok(titles.includes('カウンターローテーション：<wbr>太い所が<wbr>内筒を<wbr>押し戻す'));
+  // English titles have no marks.
+  assert.doesNotMatch(context.PinContent.learning('en').match(/<h3>[\s\S]*<\/h3>/)[0], /<wbr>|\|/);
+  assert.match(read('style.css'), /\.theory-card h3\{word-break:keep-all;overflow-wrap:anywhere\}/);
 });
 
 test('the card on the cut edge and the back: Japanese names in Japanese only, and the peak is not the cut edge', () => {
