@@ -47,9 +47,8 @@
     // in the comparison tab before it was brought to the key tab.
     customFrom: 'edit', keyNote: null,
     // Questions: wrong choices so far, whether it is solved, and whether the
-    // first choice was right. quizBack is the question or the card that a card
-    // was opened from.
-    quiz: globalThis.PinContent.quiz('ja').map(() => ({ wrong: [], right: false, first: false })), quizBack: null
+    // first choice was right. Each step back leads to a question or a card.
+    quiz: globalThis.PinContent.quiz('ja').map(() => ({ wrong: [], right: false, first: false })), reviewPath: []
   };
   let raf = 0, last = null, toolDrag = null, keyDrag = null;
   // A drag has just ended: the click that may follow must not choose a pin.
@@ -996,10 +995,14 @@
         // The visible message is switched with CSS; this one is read aloud.
         $('quiz-feedback-'+q).textContent=$('quiz-q-'+q).querySelector(record.right?'.quiz-right':'.quiz-wrong span').textContent;
       });
-      on('quiz-review-'+q,'click',event=>{event.preventDefault();state.quizBack={card:answer.card,q};switchTab('learn');renderQuiz();showCard(answer.card);});
+      on('quiz-review-'+q,'click',event=>{event.preventDefault();state.reviewPath=[{card:answer.card,q}];switchTab('learn');renderQuiz();showCard(answer.card);});
     });
     on('quiz-reset','click',()=>{
-      state.quiz.forEach(record=>{record.wrong=[];record.right=false;record.first=false;});state.quizBack=null;renderQuiz();
+      state.quiz.forEach((record,q)=>{
+        record.wrong=[];record.right=false;record.first=false;
+        $('quiz-feedback-'+q).textContent='';
+      });
+      state.reviewPath=[];renderQuiz();
       $('quiz-title').scrollIntoView({block:'start'});$('quiz-title').focus({preventScroll:true});
     });
     // Links from one card to another, and the way back from a card to the
@@ -1009,8 +1012,9 @@
       if(!link||link.classList.contains('quiz-review'))return;
       if(link.classList.contains('quiz-back')){
         event.preventDefault();
-        const back=state.quizBack||{q:0};
-        state.quizBack=null;renderQuiz();
+        const back=state.reviewPath.pop();
+        if(!back)return;
+        renderQuiz();
         if(back.from)showCard(back.from);
         else{switchTab('quiz');const item=$('quiz-q-'+back.q);item.scrollIntoView({block:'start'});item.focus({preventScroll:true});}
       }else if(link.getAttribute('href')==='#panel-quiz'){
@@ -1018,8 +1022,17 @@
         switchTab('quiz');$('quiz-title').focus({preventScroll:true});
       }else if(/^#theory-\d\d$/.test(link.getAttribute('href'))){
         event.preventDefault();
-        const number=link.getAttribute('href').slice(8),from=link.closest('.theory-card');
-        state.quizBack=from?{card:number,from:from.id.slice(7)}:null;renderQuiz();showCard(number);
+        const number=link.getAttribute('href').slice(8),from=link.closest('.theory-card')?.id.slice(7);
+        const path=state.reviewPath;
+        // Following a link in an unrelated card starts a fresh path.
+        if(!from||path[path.length-1]?.card!==from)path.length=0;
+        if(from){
+          // A link back to an earlier card closes a loop. Keep each card only once.
+          const previous=path.findIndex(step=>step.from===number);
+          if(previous<0)path.push({card:number,from});
+          else path.length=previous;
+        }
+        renderQuiz();showCard(number);
       }
     });
   }
@@ -1030,7 +1043,7 @@
       for(let j=0;j<3;j++){
         const option=$(`quiz-opt-${q}-${j}`),right=record.right&&j===answer.correct,wrong=record.wrong.includes(j);
         option.setAttribute('aria-pressed',right);
-        option.setAttribute('aria-disabled',wrong||(record.right&&!right));
+        option.setAttribute('aria-disabled',wrong||record.right);
         option.dataset.mark=right?'right':wrong?'wrong':'none';
         // A mark as well as a color: a circle or check for right, a cross for wrong.
         setText(`quiz-mark-${q}-${j}`,right?U('○','✓'):wrong?'×':'');
@@ -1040,10 +1053,11 @@
     const total=state.quiz.length,solved=state.quiz.filter(record=>record.right).length,first=state.quiz.filter(record=>record.first).length;
     setText('quiz-score',solved<total?U(`正解した問題：${solved}/${total}問`,`Solved: ${solved} of ${total}`):
       U(`1回目の答えで正解：${total}問中${first}問`,`Right on the first try: ${first} of ${total}`)+(first===total?U('。全問正解です。','. A perfect score.'):''));
+    const back=state.reviewPath[state.reviewPath.length-1];
     for(let n=1;n<=globalThis.PinContent.cardCount;n++){
-      const number=String(n).padStart(2,'0'),show=state.quizBack!==null&&state.quizBack.card===number;
+      const number=String(n).padStart(2,'0'),show=back?.card===number;
       $('theory-back-'+number).hidden=!show;
-      if(show)setText('theory-back-'+number,state.quizBack.from?U(`カード${state.quizBack.from}に戻る`,`Back to card ${state.quizBack.from}`):U(`問${state.quizBack.q+1}に戻る`,`Back to question ${state.quizBack.q+1}`));
+      if(show)setText('theory-back-'+number,back.from?U(`カード${back.from}に戻る`,`Back to card ${back.from}`):U(`問${back.q+1}に戻る`,`Back to question ${back.q+1}`));
     }
   }
 

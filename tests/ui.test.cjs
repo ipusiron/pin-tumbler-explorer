@@ -37,7 +37,8 @@ function boot(lang, options = {}) {
       contains() { return false; },
       get innerHTML() { return id === 'app' ? markup : ''; },
       set innerHTML(value) { if (id === 'app') markup = String(value); },
-      textContent: '', dataset: {}, hidden: false, disabled: false,
+      textContent: '', dataset: {}, hidden: false, disabled: false, attributes: {},
+      setAttribute(name, value) { own.attributes[name] = String(value); },
       // What setRich() draws: strings, spans that do not break, and <wbr>.
       parts: [], replaceChildren(...nodes) { own.parts = nodes; }
     };
@@ -339,6 +340,83 @@ test('five tabs: the quiz is right of Learn, the arrow keys, Home and End move a
   assert.match(css, /@media\(max-width:359px\)\{\.tab-long\{display:none\}\.tab-short\{display:inline\}\}/);
   // The switch is CSS only: the template writes both names for every width.
   assert.ok(read('app.js').includes('<span class="tab-long" aria-hidden="true">${U(ja,en)}</span><span class="tab-short" aria-hidden="true">${U(shortJa,shortEn)}</span>'));
+});
+
+test('following related cards keeps the path back to the original question across languages', () => {
+  const page = boot('ja');
+  const click = id => page.listeners.get(id + ':click')({ preventDefault() {} });
+  const follow = (from, to) => page.listeners.get('panel-learn:click')({
+    target: { closest() { return {
+      classList: { contains: name => name === 'quiz-back' && !to },
+      getAttribute() { return to ? '#theory-' + to : '#panel-quiz'; },
+      closest() { return { id: 'theory-' + from }; }
+    }; } },
+    preventDefault() {}
+  });
+  const back = number => page.elements.get('theory-back-' + number);
+  click('tab-quiz');
+  click('quiz-review-3');
+  assert.equal(back('03').textContent, '問4に戻る');
+  follow('03', '24');
+  assert.equal(back('03').hidden, true);
+  assert.equal(back('24').textContent, 'カード03に戻る');
+  click('language');
+  follow('24');
+  assert.equal(back('24').hidden, true);
+  assert.equal(back('03').hidden, false);
+  assert.equal(back('03').textContent, 'Back to question 4');
+  follow('03');
+  assert.equal(page.elements.get('panel-quiz').hidden, false);
+  assert.equal(back('03').hidden, true);
+
+  // The reciprocal links should not make the user retrace the loop.
+  click('quiz-review-12');
+  follow('11', '22');
+  follow('22', '11');
+  assert.equal(back('11').textContent, 'Back to question 13');
+  follow('11', '12');
+  follow('12', '10');
+  follow('10');
+  assert.equal(back('12').hidden, false);
+  assert.equal(back('12').textContent, 'Back to card 11');
+  follow('12');
+  assert.equal(back('11').hidden, false);
+  assert.equal(back('11').textContent, 'Back to question 13');
+  // A link in a different card starts a new path.
+  follow('03', '24');
+  follow('24');
+  assert.equal(back('11').hidden, true);
+  assert.equal(back('03').hidden, true);
+});
+
+test('all choices are unavailable once solved, only the right answer is pressed, and starting over unlocks them', () => {
+  const page = boot('ja');
+  const click = id => page.listeners.get(id + ':click')({ preventDefault() {} });
+  const states = name => [0, 1, 2].map(i => page.elements.get('quiz-opt-0-' + i).attributes[name]);
+  click('tab-quiz');
+  click('quiz-opt-0-1');
+  assert.deepEqual(states('aria-disabled'), ['false', 'true', 'false']);
+  click('quiz-opt-0-0');
+  assert.deepEqual(states('aria-disabled'), ['true', 'true', 'true']);
+  assert.deepEqual(states('aria-pressed'), ['true', 'false', 'false']);
+  click('quiz-reset');
+  assert.deepEqual(states('aria-disabled'), ['false', 'false', 'false']);
+  assert.deepEqual(states('aria-pressed'), ['false', 'false', 'false']);
+});
+
+test('starting over clears answer announcements and the review path', () => {
+  const page = boot('en');
+  const click = id => page.listeners.get(id + ':click')({ preventDefault() {} });
+  click('tab-quiz');
+  click('quiz-opt-0-0');
+  const feedback = page.elements.get('quiz-feedback-0');
+  feedback.textContent = 'Previous result';
+  click('quiz-review-3');
+  click('tab-quiz');
+  click('quiz-reset');
+  assert.equal(feedback.textContent, '');
+  assert.equal(page.elements.get('theory-back-03').hidden, true);
+  assert.equal(page.elements.get('quiz-q-0').dataset.result, 'none');
 });
 
 test('a link from one card to another leaves a way back to the first card', () => {
