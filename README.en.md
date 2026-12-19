@@ -365,9 +365,16 @@ Put in the lock, the springs push the key back so that it rests `4.5` past where
 Every key pin then rests just past the flat bottom, a little way up the shoulder-side ramp of its own cut, at a height of about `1.13`.
 A strike squeezes the ring by `3` (about 0.5 mm) and drives the key in by as much; all five key pins climb their ramps at the same moment (to about `1.88`), and only then do the driver pins jump. Afterward, the ring pushes the key back.
 The filing and the thickness of the ring are larger than on a real key, so that they can be seen.
-The jump heights, the driver pins that fall short, and the rule for staying up are the same as for the pick gun (the same function).
+The jump heights and the rule for staying up are the same as for the pick gun, but each driver pin jumps from the top of its key pin at the moment of the strike (the key pin length plus about `1.88`). Because the key pins rest on the key, the driver pins reach the shear line more easily than with the pick gun.
+
+| Strength | Jump height | Driver pins that fall short | Result with tension |
+|---|---|---|---|
+| Weak | `3` | 2 (`5+1.875+3=9.875`) | All five drop back |
+| Normal | `4` | None | All five stay up |
+| Strong | `6` | None | All five stay up |
+
 Striking a key that is not in the lock does nothing.
-Turning the key lightly is treated the same as tension (only on or off).
+Turning the key lightly is treated the same as tension (only on or off). While the key is out of the lock, there is nothing to turn, so there is no turning force and the switch cannot be used.
 The two keys to compare have their shoulders filed by as much. With Thick ring, the ring where the key rests is `10` thick (about 1.7 mm), and the key stops `2` short of where a normal key is all the way in. Squeezed by `3`, it goes only `1` past that, and the key pins do not leave the flat bottoms of the cuts (`4` to each side of the middle).
 With Unfiled tip, the tip keeps its length before filing, `152`, and hits the back of the plug where a normal key is all the way in. The key goes no further, and a strike cannot move it.
 In both, the key pins are not pushed up, so the driver pins do not jump (`bumpStrike` returns `nopush`).

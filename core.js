@@ -573,14 +573,18 @@
   //           sit across the shear line, the plug cannot turn, and every
   //           driver pin comes back down;
   // 'dropped' no tension: the springs push every driver pin back down.
-  function pickGun(state, strength) {
+  // bases: where the bottom of each driver pin is when it starts to jump
+  // (the top of its key pin). The pick gun strikes key pins that rest at 0,
+  // so the bases are the key pin lengths; a bump key lifts them first.
+  function pickGun(state, strength) { return gunShot(state, strength, LENGTHS); }
+  function gunShot(state, strength, bases) {
     const before = copyToolState(state);
     validateStrength(strength);
     const jump = GUN_JUMPS[strength];
     const next = copyToolState(before);
     next.contact = { selected: before.contact.selected, inserted: 0, lift: 0 };
     const allSet = before.tension && before.set.every(Boolean) && before.overset.every(function (h) { return h === null; });
-    const peaks = LENGTHS.map(function (length) { return length + jump; });
+    const peaks = bases.map(function (base) { return base + jump; });
     const crossed = peaks.map(function (bottom) { return bottom >= H - ALIGNMENT_EPSILON; });
     const missed = [];
     crossed.forEach(function (value, i) { if (!value) missed.push(i); });
@@ -598,7 +602,7 @@
     }
     return Object.freeze({
       strength: strength, jump: jump, result: result,
-      needed: GUN_NEEDED.slice(), peaks: peaks, crossed: crossed, missed: missed,
+      needed: bases.map(function (base) { return H - base; }), bases: bases.slice(), peaks: peaks, crossed: crossed, missed: missed,
       before: freezeToolState(before), state: freezeToolState(next)
     });
   }
@@ -719,7 +723,7 @@
   // strike works only on a key that rests in the lock; otherwise there is
   // nothing to strike ('notin'). If the strike does not push the key pins
   // up (the ramps do not move under them), the driver pins do not jump
-  // ('nopush'). Otherwise the results are those of the pick gun.
+  // ('nopush'). Otherwise the driver pins jump as with the pick gun, but from the tops of the lifted key pins.
   function bumpStrike(state, strength, position, name) {
     copyToolState(state);
     validateStrength(strength);
@@ -728,7 +732,9 @@
     if (position !== 1) return Object.freeze({ strength: strength, result: 'notin', state: freezeToolState(copyToolState(state)) });
     const rest = bumpSample(1, 0, name).pins, hit = bumpSample(1, 1, name).pins;
     const pushed = hit.every(function (pin, i) { return pin.lift - rest[i].lift > ALIGNMENT_EPSILON; });
-    if (pushed) return pickGun(state, strength);
+    // The driver pins jump from where the strike has pushed the key pins
+    // (the top of each key pin at that moment), as with the pick gun.
+    if (pushed) return gunShot(state, strength, hit.map(function (pin) { return pin.boundary; }));
     const before = copyToolState(state);
     const allSet = before.tension && before.set.every(Boolean) && before.overset.every(function (h) { return h === null; });
     return Object.freeze({

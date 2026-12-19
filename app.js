@@ -705,8 +705,12 @@
       if(toolDrag&&toolDrag.pointerId===event.pointerId){finishToolDrag(true);renderTool();}
     });
   }
+  // With the bump key, the turning force is the key itself turned lightly:
+  // there is none while the key is out of the lock.
+  const bumpKeyOut=()=>state.toolMode==='bump'&&state.bumpP===0;
   function configureTool(settings) {
     if(state.toolAngle>0)return;
+    if(settings.tension===true&&bumpKeyOut()){renderTool();return;}
     pause();state.toolLift=0;contactTool();
     const before=sampleMech();
     setToolMechanism(C.updateTool(state.toolMechanism,{type:'configure',...settings}));
@@ -717,14 +721,15 @@
     state.phase=state.toolInserted===1?'toolReady':'toolInsert';state.toolPhase=state.phase;render();
   }
   // Switching between the pick and the pick gun takes the pick out and drops
-  // every driver pin back. The turning force stays as it was.
+  // every driver pin back. The turning force stays as it was, except with the
+  // bump key, which starts out of the lock and so cannot be turned.
   function setToolMode(mode) {
     if(state.toolAngle>0||state.toolMode===mode||!['pick','gun','electric','bump'].includes(mode))return;
     pause();stopElec();
     state.toolMode=mode;state.toolInserted=0;state.toolLift=0;state.toolSelected=2;state.toolView='side';
     // The anti-picking pin belongs to the pick only; the other tools pick a
     // lock with standard pins.
-    setToolMechanism(C.updateTool(C.updateTool(state.toolMechanism,{type:'reset'}),{type:'configure',security:lockSecurity()}));
+    setToolMechanism(C.updateTool(C.updateTool(state.toolMechanism,{type:'reset'}),{type:'configure',security:lockSecurity(),...(mode==='bump'?{tension:false}:{})}));
     state.toolOrder=[];state.toolLastSet=null;state.toolNote='';clearSecurityNotes();state.gunShot=null;state.gunNote='';state.elecNote='';state.bumpP=0;state.bumpNote='';
     state.phase=mode==='gun'||mode==='bump'?'toolReady':'toolInsert';state.toolPhase=state.phase;render();
     // The pick gun adds a row of strengths. When the buttons have moved
@@ -1365,10 +1370,10 @@
         body:U('上ピンは跳ねましたが、回す力がないので、バネに押されて元に戻りました。上のスイッチで鍵を軽く回してから、もう一度たたいてください。','The driver pins jumped, but with no turning force the springs pushed them back down. Turn the key lightly with the switch above, then strike again.'),
         aha:U('跳ねた上ピンを上に残すのは、わずかに回った内筒のふちです。','What keeps a jumping driver pin up is the edge of the plug, turned a tiny bit.')};
       const short=shot.missed,many=short.length>1;
-      const sums=short.map(i=>U(`${i+1}番が${nw(`${C.LENGTHS[i]}＋${jump}＝${C.LENGTHS[i]+jump}`)}`,`pin ${i+1}: ${nw(`${C.LENGTHS[i]}+${jump}=${C.LENGTHS[i]+jump}`)}`)).join(U('、','; '));
+      const lift=i=>+(shot.bases[i]-C.LENGTHS[i]).toFixed(3),sums=short.map(i=>U(`${i+1}番が${nw(`${C.LENGTHS[i]}＋${lift(i)}＋${jump}＝${+shot.peaks[i].toFixed(3)}`)}`,`pin ${i+1}: ${nw(`${C.LENGTHS[i]}+${lift(i)}+${jump}=${+shot.peaks[i].toFixed(3)}`)}`)).join(U('、','; '));
       return {tone:'warn',title:U(`越えきれなかった上ピン：${pinNames(short)}`,`Driver ${many?'pins':'pin'} that fell short: ${short.map(i=>i+1).join(', ')}`),
         body:U(`上ピンは${jump}段跳ねましたが、${pinNames(short)}はシアラインに届かず、内筒と外筒をまたいだままでした。そのため内筒は回れず、5本とも戻りました。`,`The driver pins jumped ${jump} steps, but ${pinNames(short)} did not reach the shear line and stayed across the plug and the housing. So the plug could not turn, and all five dropped back.`),
-        aha:U(`上ピンの下端は、${sums}で、シアラインの10に届きません。`,`Bottom of the driver ${many?'pins':'pin'}: ${sums}. That is short of the shear line at 10.`)};
+        aha:U(`上ピンの下端（下ピンの長さ＋鍵に押し上げられた分＋跳ねた高さ）は、${sums}で、シアラインの10に届きません。`,`Bottom of the driver ${many?'pins':'pin'} (key pin length + lift from the key + jump): ${sums}. That is short of the shear line at 10.`)};
     }
     if(state.bumpP===0)return {tone:'',title:count,
       body:U('まず、バンプキーを鍵穴に入れます。図の鍵を右へドラッグするか、「鍵を入れる」を押してください。','First, put the bump key in the lock. Drag the key in the diagram to the right, or press “Insert key.”'),
@@ -1533,6 +1538,7 @@
     $('tool-stage').dataset.view=state.toolView;$('tool-view-toggle').setAttribute('aria-checked',state.toolView==='front');
     $('tool-tension').checked=model.tension;$('tool-hint').checked=state.hint;panel.dataset.hint=state.hint;$('tool-direction').value=model.direction;$('tool-layout').value=state.toolMechanism.layout;
     ['tool-tension','tool-direction','tool-layout'].forEach(id=>$(id).disabled=turning||state.playing);
+    if(bumpKeyOut())$('tool-tension').disabled=true;
     $('tool-lift').value=state.toolLift;$('tool-lift-value').textContent=state.toolLift.toFixed(2);$('tool-lift').disabled=state.playing||turning;
     $('tool-release').disabled=state.toolLift===0||state.playing||turning;
     panel.dataset.inserted=state.toolInserted;panel.dataset.elecOn=state.elecOn;panel.dataset.bump=state.bumpP===0?'out':state.bumpP===1?'in':'partly';panel.dataset.variant=state.bumpVariant;panel.dataset.order=state.toolOrder.map(i=>i+1).join(' ');
