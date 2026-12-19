@@ -956,11 +956,11 @@ test('the bump key goes all the way in and rests there, a strike works from ther
     assert.deepEqual([panel.dataset.gunResult, panel.dataset.setCount], ['dropped', 0]);
     assert.match(text('tool-body'), lang === 'ja' ? /上のスイッチで鍵を軽く回してから、もう一度たたいてください。$/ : /Turn the key lightly with the switch above, then strike again\.$/);
     tension(true);
+    // The driver pins jump from the tops of the key pins the strike has lifted (5 + 1.875 for pin 2).
     click('gun-weak'); click('bump-strike');
-    assert.deepEqual([panel.dataset.gunResult, panel.dataset.short], ['blocked', '2 4']);
-    click('gun-normal'); click('bump-strike');
     assert.deepEqual([panel.dataset.gunResult, panel.dataset.short], ['blocked', '2']);
-    click('gun-strong'); click('bump-strike');
+    assert.equal(text('tool-aha-text'), lang === 'ja' ? '上ピンの下端（下ピンの長さ＋鍵に押し上げられた分＋跳ねた高さ）は、2番が5＋1.875＋3＝9.875で、シアラインの10に届きません。' : 'Bottom of the driver pin (key pin length + lift from the key + jump): pin 2: 5+1.875+3=9.875. That is short of the shear line at 10.');
+    click('gun-normal'); click('bump-strike');
     // The ring pushes the key back: it is still resting in the lock and can be struck again.
     assert.deepEqual([panel.dataset.gunResult, panel.dataset.setCount, panel.dataset.bump], ['set', 5, 'in']);
     click('tool-turn');
@@ -988,6 +988,28 @@ test('the bump key has no ring switch and no pull-back step; the keyboard moves 
   assert.equal(panel.dataset.bump, 'in');
   key('Home');
   assert.equal(panel.dataset.bump, 'out');
+});
+
+test('with the bump key out of the lock there is no key to turn: no turning force, and the switch is off', () => {
+  const { page, click, tension, panel } = gunPage('ja');
+  // Tension on with the pick, then switch to the bump key: it starts out of the lock.
+  tension(true);
+  assert.equal(panel.dataset.tension, true);
+  click('tool-mode-bump');
+  assert.deepEqual([panel.dataset.bump, panel.dataset.tension, page.elements.get('tool-tension').disabled], ['out', false, true]);
+  // The switch cannot turn it on while the key is out.
+  tension(true);
+  assert.equal(panel.dataset.tension, false);
+  click('bump-insert');
+  assert.equal(page.elements.get('tool-tension').disabled, false);
+  tension(true);
+  assert.equal(panel.dataset.tension, true);
+  // Back to the pick: the switch works without a key.
+  click('bump-insert');
+  click('tool-mode-pick');
+  assert.equal(page.elements.get('tool-tension').disabled, false);
+  tension(true);
+  assert.equal(panel.dataset.tension, true);
 });
 
 test('the three keys to compare: only the filed key with a thin ring opens; the thick ring and the unfiled tip say why not', () => {

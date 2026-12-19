@@ -160,7 +160,7 @@ test('without an anti-picking pin, the pick, the pick gun, the electric pick gun
   assert.equal(core.sampleTool(s).canTurn, true);
   const plain = core.createToolState({ tension: true });
   assert.deepEqual(['weak', 'normal', 'strong'].map(k => core.pickGun(plain, k).result), ['blocked', 'blocked', 'set']);
-  assert.deepEqual(['weak', 'normal', 'strong'].map(k => core.bumpStrike(plain, k, 1).result), ['blocked', 'blocked', 'set']);
+  assert.deepEqual(['weak', 'normal', 'strong'].map(k => core.bumpStrike(plain, k, 1).result), ['blocked', 'set', 'set']);
   const model = core.sampleTool(plain);
   assert.deepEqual([model.security, model.caught, model.extra], [null, false, 0]);
   assert.ok(model.pins.every(pin => pin.shape === null && pin.caught === false));

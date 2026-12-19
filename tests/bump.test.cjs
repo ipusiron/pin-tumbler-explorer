@@ -65,21 +65,31 @@ test('in the lock, every key pin rests a little way up the ramp of its own cut, 
   assert.throws(() => core.bumpSample(1, 2));
 });
 
-test('a strike on a key resting in the lock gives the same results as the pick gun', function () {
+test('a strike on a key resting in the lock: the driver pins jump as with the pick gun, from the tops of the key pins the strike has lifted', function () {
+  const hit = core.bumpSample(1, 1).pins;
   for (const tension of [false, true]) {
     for (const strength of ['weak', 'normal', 'strong']) {
       const start = tension ? withTension() : core.createToolState();
       const bump = core.bumpStrike(start, strength, 1), gun = core.pickGun(start, strength);
-      assert.equal(bump.result, gun.result, strength + ' ' + tension);
-      assert.deepEqual(bump.missed, gun.missed);
-      assert.deepEqual(bump.state.set, gun.state.set);
+      assert.equal(bump.jump, gun.jump);
+      // The key pins rest on the key, so the driver pins start higher than with the pick gun.
+      assert.deepEqual(bump.bases, hit.map(pin => pin.boundary));
+      assert.deepEqual(bump.peaks, hit.map(pin => pin.boundary + bump.jump));
+      assert.deepEqual(bump.needed, hit.map(pin => core.H - pin.boundary));
+      if (!tension) assert.equal(bump.result, 'dropped');
     }
   }
   const shot = core.bumpStrike(withTension(), 'strong', 1);
   assert.equal(shot.result, 'set');
   assert.equal(core.sampleTool(shot.state).canTurn, true);
-  assert.deepEqual(core.bumpStrike(withTension(), 'weak', 1).missed, [1, 3]);
-  assert.deepEqual(core.bumpStrike(withTension(), 'normal', 1).missed, [1]);
+  // Pin 2 (5 long) starts at 5 + 1.875 = 6.875: a jump of 3 leaves it short of 10, a jump of 4 does not.
+  assert.deepEqual(core.bumpStrike(withTension(), 'weak', 1).missed, [1]);
+  assert.equal(core.bumpStrike(withTension(), 'weak', 1).peaks[1], 9.875);
+  assert.equal(core.bumpStrike(withTension(), 'normal', 1).result, 'set');
+  // The pick gun is unchanged: its key pins rest at 0.
+  assert.deepEqual(core.pickGun(withTension(), 'weak').missed, [1, 3]);
+  assert.deepEqual(core.pickGun(withTension(), 'normal').missed, [1]);
+  assert.deepEqual(core.pickGun(withTension(), 'weak').bases, core.LENGTHS);
 });
 
 test('a strike on a key that is not in the lock does nothing', function () {
@@ -129,7 +139,7 @@ test('three keys to compare: only the filed key with a thin ring pushes the key 
     }
   }
   assert.deepEqual(counts, {
-    'filed weak': ['blocked', 0], 'filed normal': ['blocked', 0], 'filed strong': ['set', 5],
+    'filed weak': ['blocked', 0], 'filed normal': ['set', 5], 'filed strong': ['set', 5],
     'thick weak': ['nopush', 0], 'thick normal': ['nopush', 0], 'thick strong': ['nopush', 0],
     'tipless weak': ['nopush', 0], 'tipless normal': ['nopush', 0], 'tipless strong': ['nopush', 0]
   });
